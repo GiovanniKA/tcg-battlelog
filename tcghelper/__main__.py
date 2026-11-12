@@ -6,7 +6,6 @@
   python3 -m tcghelper chance N K n            # N desconhecidas, K cópias, n compras (ou prizes restantes)
 """
 
-import json
 import sys
 
 from . import analise, historico
@@ -33,17 +32,14 @@ def main(args):
         return 0
     con = historico.conectar()
     if args[0] == "painel":
-        print(analise.painel(historico.listar(con), analise.ler_deck(), analise.ler_arquetipos()))
+        print(analise.painel([p for _, _, p in historico.listar(con)], analise.ler_deck(), analise.ler_arquetipos()))
     elif args[0] == "registrar":
         log = open(args[1], encoding="utf-8").read() if len(args) > 1 else sys.stdin.read()
         p, nova = historico.registrar(con, log)
         print(("Registrada: " if nova else "Já estava registrada: ") + resumo(p))
     else:
-        for r in historico.listar(con):
-            ordem = "1º" if r["comecei"] else "2º"
-            pokes = ", ".join(json.loads(r["pokemon_oponente"]))
-            print(f"#{r['id']} {r['registrada_em'][:10]} {r['resultado']:8} vs {r['oponente']} ({pokes}) | "
-                  f"fui {ordem} | prizes {r['prizes_eu']}x{r['prizes_oponente']} | {r['turnos']} turnos")
+        for i, data, p in historico.listar(con):
+            print(f"#{i} {data[:10]} {resumo(p)}")
     return 0
 
 

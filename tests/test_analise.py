@@ -14,9 +14,10 @@ class TestAnalise(unittest.TestCase):
 
     def test_ler_deck_com_codigo_de_set(self):
         import tempfile
-        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
-            f.write("Pokémon: 4\n4 Mega Kangaskhan ex MEG 182\n")
-        self.assertEqual(analise.ler_deck(f.name), {"Mega Kangaskhan ex": 4})
+        with tempfile.TemporaryDirectory() as d:
+            arquivo = Path(d) / "deck.txt"
+            arquivo.write_text("Pokémon: 4\n4 Mega Kangaskhan ex MEG 182\n", encoding="utf-8")
+            self.assertEqual(analise.ler_deck(arquivo), {"Mega Kangaskhan ex": 4})
 
     def test_arquetipo(self):
         regras = [("Alakazam", "Alakazam / Dudunsparce")]
@@ -25,14 +26,17 @@ class TestAnalise(unittest.TestCase):
 
     def test_painel_com_amostras(self):
         con = historico.conectar(":memory:")
-        for f in sorted(AMOSTRAS.glob("*.txt")):
-            historico.registrar(con, f.read_text(encoding="utf-8"))
-        texto = analise.painel(historico.listar(con), analise.ler_deck(), analise.ler_arquetipos())
-        self.assertIn("Geral: 0V 3D (0%)", texto)
-        self.assertIn("Indo em 1º: 0V 2D (0%)", texto)
+        for nome in ("2026-11-11_vs-alakazam_derrota", "2026-11-11_vs-zacian_derrota_mulligan",
+                     "2026-11-11_vs-kangaskhan-talonflame_derrota", "2026-11-11_vs-iron-thorns_vitoria"):
+            historico.registrar(con, (AMOSTRAS / f"{nome}.txt").read_text(encoding="utf-8"))
+        texto = analise.painel([p for _, _, p in historico.listar(con)], analise.ler_deck(), analise.ler_arquetipos())
+        self.assertIn("Geral: 1V 3D (25%)", texto)
+        self.assertIn("Indo em 2º: 1V 1D (50%)", texto)
         self.assertIn("- Alakazam / Dudunsparce: 0V 1D (0%)", texto)
-        self.assertIn("Dwebble | 3 | 3 | 2/3 | 2", texto)
-        self.assertIn("Special Red Card | 1 | 0 | 0/3 | 0", texto)
+        self.assertIn("Dwebble | 3 | 3 | 2/4 | 2 | 0", texto)
+        self.assertIn("Special Red Card | 1 | 0 | 0/4 | 0 | 0", texto)
+        self.assertIn("Growing Grass Energy | 4 | 3 | 2/4 | 1 | 1", texto)
+        self.assertIn("(lista desatualizada?): Zinnia's Trust", texto)
 
 
 if __name__ == "__main__":

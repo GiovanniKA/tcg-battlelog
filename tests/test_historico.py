@@ -1,4 +1,3 @@
-import json
 import unittest
 from pathlib import Path
 
@@ -15,10 +14,15 @@ class TestHistorico(unittest.TestCase):
         _, de_novo = historico.registrar(con, log + "\n")
         self.assertTrue(nova)
         self.assertFalse(de_novo)
-        [r] = historico.listar(con)
-        self.assertEqual(r["resultado"], "derrota")
-        self.assertEqual(r["comecei"], 0)
-        self.assertEqual(json.loads(r["jogadas"])[0], [0, "Dwebble"])
+        [(_, _, p)] = historico.listar(con)
+        self.assertEqual(p.resultado, "derrota")
+        self.assertEqual(p.jogadas[0], (0, "Dwebble"))
+
+    def test_log_invalido_nao_e_salvo(self):
+        con = historico.conectar(":memory:")
+        with self.assertRaises(ValueError):
+            historico.registrar(con, "isto não é um log")
+        self.assertEqual(historico.listar(con), [])
 
 
 if __name__ == "__main__":

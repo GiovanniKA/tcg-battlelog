@@ -21,6 +21,12 @@ Data: 2026-11-11. Base: um Battle Log real ([amostra](../amostras/logs/2026-11-1
 - `~/Library/Caches/com.pokemon.pokemontcgl/`: cache de assets (~3.900 itens).
 - `tou_en.txt` na mesma pasta: cópia local dos Termos de Uso (versão de out/2021), fonte da linha sobre termos acima.
 
+### Teste com partida em andamento (2026-11-11)
+Listei tudo o que mudou no disco durante uma partida (mirror de Crustle):
+- `Player.log` cresceu, mas só com mensagens do Unity.
+- `~/Library/Caches/com.pokemon.pokemontcgl/<código>/__info` é marcado quando a arte de uma carta é carregada (ex.: `me6_en_067` = coleção + número). Também aparecem itens do avatar (`eyes_m_...`, `shoe_m_...`). Não diz de quem é a carta, quantas cópias, nem o evento. Não serve para rastrear.
+- Nada mais do jogo mudou. **Caminho A confirmado como inviável.**
+
 ## Formato do Battle Log
 
 ### Estrutura
@@ -50,8 +56,10 @@ Data: 2026-11-11. Base: um Battle Log real ([amostra](../amostras/logs/2026-11-1
 4. **Instâncias com mesmo nome.** `GiovanniKA's Dwebble was switched with GiovanniKA's Dwebble`. O parser precisa rastrear cada Pokémon pela posição, não pelo nome.
 5. **Apóstrofo curvo.** `GiovanniKA’s` (U+2019) aparece na linha de ataque; o resto usa `'`. Normalizar antes de casar padrões.
 6. **Energia básica com prefixo.** `Basic Psychic Energy` no log vs. `Psychic Energy` nas listas.
-7. **Habilidade aparece como "played".** `Oponente1 played Dudunsparce.` é o uso da habilidade de um Dudunsparce em jogo, não uma carta saindo da mão. O parser ignora "played X." quando X já está no campo do jogador.
-8. **Apóstrofo dentro do nome da carta.** `Oponente9's Hop's Zacian ex used ...`. O parser separa pelo nome do jogador, não pelo primeiro `'s`.
+7. **Habilidade aparece como "played".** `Oponente1 played Dudunsparce.` é o uso da habilidade de um Dudunsparce em jogo, não uma carta saindo da mão. O mesmo vale para Estádio: `GiovanniKA played Team Rocket's Factory.` logo depois de colocá-lo em jogo. O parser ignora "played X." quando X já está em jogo do lado do jogador.
+8. **Busca que não acha nada.** Pokégear 3.0 sem Apoiador aparece só como `- GiovanniKA shuffled their deck.`
+9. **Dono errado também na Spiky Energy:** `Oponente6 put 2 damage counters on GiovanniKA's Iron Thorns ex`.
+10. **Apóstrofo dentro do nome da carta.** `Oponente9's Hop's Zacian ex used ...`. O parser separa pelo nome do jogador, não pelo primeiro `'s`.
 
 ### Mulligan (2ª amostra)
 ```
@@ -61,17 +69,19 @@ GiovanniKA took a mulligan.
 ```
 - A mão revelada no mulligan é pública (aparece a do oponente também).
 - **A nova mão depois do mulligan não aparece no log.** Só se sabe o Pokémon que foi para o Ativo/Banco. Nesse caso a mão inicial fica como desconhecida.
-- Ainda não visto: compra extra pelo mulligan do oponente (aqui os dois deram mulligan).
+- Compra extra pelo mulligan do outro: `X drew 1 more card because Y took at least 1 mulligan.` seguido de `- X drew a card.` (ou o nome da carta, se X for eu).
 
 ### O que o log NÃO mostra
-- **Quais cartas foram para os prizes**, nem as que eu pego (a confirmar com uma partida em que eu pegue prize).
+- **Os prizes que sobram.** Os que **eu pego** vêm nomeados (`Hilda was added to GiovanniKA's hand.`, após `GiovanniKA took 2 Prize cards.`); os do oponente aparecem só como `A card was added to ...`.
 - **O conteúdo do deck quando eu busco.** Só aparece o que escolhi. Logo, a dedução de prizes do M3 não sai do log: o log só dá "deck + prizes" juntos. Precisa de entrada manual (protótipo) ou captura de tela da busca (Fase 4).
 - Horário e cronômetro. Duração só em turnos.
 - Compras e mão do oponente (correto: é informação oculta).
 
+### Desistência
+`Opponent conceded. GiovanniKA wins.` ("Opponent" é o outro jogador, do ponto de vista de quem copiou o log).
+
 ### Ainda não visto (precisa de mais amostras)
-- Compra extra por mulligan, vitória por prizes, vitória por deck-out, desistência, derrota por tempo, Bo3.
-- Eu pegando prize.
+- Vitória pegando o último prize, eu desistindo, vitória por deck-out, desistência, derrota por tempo, Bo3.
 - Busca minha com carta nomeada (ex.: Ultra Ball, Buddy-Buddy Poffin).
 - Log de outro idioma do cliente.
 

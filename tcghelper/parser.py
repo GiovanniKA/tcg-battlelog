@@ -12,6 +12,8 @@ VITORIA = re.compile(r"^(.*?)\s*(\S+) wins\.$")
 POKEMON_NO_CAMPO = re.compile(r"^(.+?) to the (?:Active Spot|Bench)\.$")
 EVOLUCAO = re.compile(r"^.+? to (.+?) (?:on the Bench|in the Active Spot)\.$")
 POSSESSIVO = re.compile(r"^(.+?) (?:used |is now in the Active Spot\.)")
+ADICIONADA = re.compile(r"^(.+) was added to (.+)'s hand\.$")
+COMPRA_NOMEADA = re.compile(r"^drew (?!a card\.)(?!\d+ cards)(?!\d+ more card)(.+)\.$")
 
 
 @dataclass
@@ -27,6 +29,8 @@ class Partida:
     mao_inicial: list | None = None
     jogadas: list = field(default_factory=list)  # (turno, carta) que saíram da minha mão; turno 0 = Setup
     pokemon_oponente: list = field(default_factory=list)
+    meus_prizes: list = field(default_factory=list)  # o log nomeia os prizes que eu pego (os do oponente, não)
+    cartas_vistas: set = field(default_factory=set)  # nomes de cartas minhas que apareceram no log
 
     @property
     def resultado(self):
@@ -52,6 +56,7 @@ def parse(texto: str) -> Partida:
             if i + 2 < len(linhas) and linhas[i + 2].strip().startswith("•"):
                 p.eu = m[1]
                 p.mao_inicial = _bullets(linhas[i + 2])
+                p.cartas_vistas.update(p.mao_inicial)
     if p.eu is None or len(jogadores) != 2:
         raise ValueError("Não encontrei a mão inicial listada de um dos jogadores.")
     p.oponente = next(j for j in jogadores if j != p.eu)
@@ -59,17 +64,35 @@ def parse(texto: str) -> Partida:
     p.mulligans = {p.eu: 0, p.oponente: 0}
 
     turno = 0
-    meus_pokemon = set()  # para distinguir habilidade ("played Dudunsparce.") de carta jogada
+    meus_em_jogo = set()  # Pokémon e Estádios: "played X." com X em jogo é habilidade, não carta da mão
+    prizes_a_nomear = 0
+    lista_e_minha = False  # a próxima linha "   • ..." mostra cartas minhas (compra, busca, mulligan)
+    ultimo_mulligan = None
 
     def ver_pokemon_oponente(nome):
         if nome not in p.pokemon_oponente:
             p.pokemon_oponente.append(nome)
 
     for linha in linhas:
-        if not linha.strip() or linha.startswith(" "):
-            continue  # linha em branco ou lista de cartas (tratadas acima)
+        if linha.strip().startswith("•"):
+            if lista_e_minha:
+                p.cartas_vistas.update(_bullets(linha))
+            continue
+        if not linha.strip():
+            continue
         sub = linha.startswith("- ")
         texto_linha = linha[2:] if sub else linha
+        lista_e_minha = (
+            texto_linha.startswith(f"{p.eu} drew ")
+            or (texto_linha.startswith("Cards revealed from Mulligan") and ultimo_mulligan == p.eu)
+        )
+
+        if prizes_a_nomear and (m := ADICIONADA.match(linha)) and m[2] == p.eu:
+            p.meus_prizes.append(m[1])
+            p.cartas_vistas.add(m[1])
+            prizes_a_nomear -= 1
+            continue
+        prizes_a_nomear = 0
 
         if m := TURNO.match(linha):
             turno += 1
@@ -80,11 +103,15 @@ def parse(texto: str) -> Partida:
             continue
         if m := MULLIGAN.match(linha):
             p.mulligans[m[1]] += 1
+            ultimo_mulligan = m[1]
             if m[1] == p.eu:
                 p.mao_inicial = None  # o log não mostra a nova mão
             continue
         if m := PRIZE.match(linha):
-            p.prizes[m[1]] += 1 if m[2] == "a" else int(m[2])
+            qtd = 1 if m[2] == "a" else int(m[2])
+            p.prizes[m[1]] += qtd
+            if m[1] == p.eu:
+                prizes_a_nomear = qtd
             continue
         if m := VITORIA.match(linha):
             p.motivo, p.vencedor = m[1] or None, m[2]
@@ -104,27 +131,37 @@ def parse(texto: str) -> Partida:
         if acao is None:
             continue
 
+        if ator == p.eu and (m := COMPRA_NOMEADA.match(acao)):
+            p.cartas_vistas.add(m[1])
+            continue
+
         carta = None
         if acao.startswith("played "):
             resto = acao[len("played "):]
             if m := POKEMON_NO_CAMPO.match(resto):
                 carta = m[1]
-                (meus_pokemon.add if ator == p.eu else ver_pokemon_oponente)(carta)
+                (meus_em_jogo.add if ator == p.eu else ver_pokemon_oponente)(carta)
             elif resto.endswith(" to the Stadium spot."):
                 carta = resto[: -len(" to the Stadium spot.")]
+                if ator == p.eu:
+                    meus_em_jogo.add(carta)
             else:
                 carta = resto.rstrip(".")
-                if ator == p.eu and carta in meus_pokemon:
+                if ator == p.eu and carta in meus_em_jogo:
                     carta = None  # habilidade mostrada como "played"
         elif acao.startswith("attached "):
             carta = acao[len("attached "):].split(" to ")[0]
+            if sub and ator == p.eu:
+                p.cartas_vistas.add(carta)  # veio do deck (ex.: Azurill) ou foi movida (Handheld Fan)
         elif acao.startswith("evolved ") and (m := EVOLUCAO.match(acao)):
             carta = m[1]
-            (meus_pokemon.add if ator == p.eu else ver_pokemon_oponente)(carta)
+            (meus_em_jogo.add if ator == p.eu else ver_pokemon_oponente)(carta)
             if sub:
+                p.cartas_vistas.add(carta)
                 carta = None  # evolução por efeito (ex.: Ascension): a carta veio do deck
 
         if carta and ator == p.eu and not sub:
             p.jogadas.append((turno, carta))
+            p.cartas_vistas.add(carta)
 
     return p

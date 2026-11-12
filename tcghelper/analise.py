@@ -1,6 +1,5 @@
 """Painel de análise (M2): resume o histórico em texto, pronto para ler ou colar numa conversa com o Claude."""
 
-import json
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -42,45 +41,50 @@ def _vd(lista):
     return f"{v}V {d}D ({pct})"
 
 
-def painel(linhas, deck, regras):
-    if not linhas:
+def painel(partidas, deck, regras):
+    """partidas: lista de Partida (do parser)."""
+    if not partidas:
         return "Nenhuma partida registrada."
-    n = len(linhas)
-    resultados = [r["resultado"] for r in linhas]
-    out = [f"# Painel — {n} partida(s)", "", f"Geral: {_vd(resultados)}"]
-    out.append(f"Indo em 1º: {_vd([r['resultado'] for r in linhas if r['comecei']])}")
-    out.append(f"Indo em 2º: {_vd([r['resultado'] for r in linhas if not r['comecei']])}")
-    out.append(f"Turnos por partida: média {sum(r['turnos'] for r in linhas) / n:.1f}, "
-               f"máx {max(r['turnos'] for r in linhas)}")
-    out.append(f"Prizes por partida: eu {sum(r['prizes_eu'] for r in linhas) / n:.1f}, "
-               f"oponente {sum(r['prizes_oponente'] for r in linhas) / n:.1f}")
-    out.append(f"Mulligans: {sum(r['mulligans_eu'] for r in linhas)} em {n} partida(s)")
+    n = len(partidas)
+    out = [f"# Painel — {n} partida(s)", "", f"Geral: {_vd([p.resultado for p in partidas])}"]
+    out.append(f"Indo em 1º: {_vd([p.resultado for p in partidas if p.comecou == p.eu])}")
+    out.append(f"Indo em 2º: {_vd([p.resultado for p in partidas if p.comecou != p.eu])}")
+    out.append(f"Turnos por partida: média {sum(p.turnos for p in partidas) / n:.1f}, "
+               f"máx {max(p.turnos for p in partidas)}")
+    out.append(f"Prizes por partida: eu {sum(p.prizes[p.eu] for p in partidas) / n:.1f}, "
+               f"oponente {sum(p.prizes[p.oponente] for p in partidas) / n:.1f}")
+    out.append(f"Mulligans: {sum(p.mulligans[p.eu] for p in partidas)} em {n} partida(s)")
 
-    motivos = Counter(r["motivo"] or "?" for r in linhas)
+    motivos = Counter(f"{p.motivo or '?'} ({p.resultado})" for p in partidas)
     out += ["", "## Como as partidas terminaram"]
     out += [f"- {m}: {c}" for m, c in motivos.most_common()]
 
     por_arq = defaultdict(list)
-    for r in linhas:
-        por_arq[arquetipo(json.loads(r["pokemon_oponente"]), regras)].append(r["resultado"])
+    for p in partidas:
+        por_arq[arquetipo(p.pokemon_oponente, regras)].append(p.resultado)
     out += ["", "## Matchups"]
     out += [f"- {a}: {_vd(rs)}" for a, rs in sorted(por_arq.items(), key=lambda x: -len(x[1]))]
 
-    jogadas_total, partidas_com, na_mao = Counter(), Counter(), Counter()
+    jogadas_total, partidas_com, na_mao, nos_prizes = Counter(), Counter(), Counter(), Counter()
     maos_conhecidas = 0
-    for r in linhas:
-        cartas = [c for _, c in json.loads(r["jogadas"])]
+    for p in partidas:
+        cartas = [c for _, c in p.jogadas]
         jogadas_total.update(cartas)
         partidas_com.update(set(cartas))
-        mao = json.loads(r["mao_inicial"])
-        if mao is not None:
+        nos_prizes.update(p.meus_prizes)
+        if p.mao_inicial is not None:
             maos_conhecidas += 1
-            na_mao.update(set(mao))
+            na_mao.update(set(p.mao_inicial))
     out += ["", f"## Uso das cartas do deck (mão inicial conhecida em {maos_conhecidas} partida(s))",
-            "carta | cópias | jogada (vezes) | partidas em que foi jogada | na mão inicial"]
+            "Prizes: só os que eu peguei (o log não mostra os que sobram).",
+            "carta | cópias | jogada (vezes) | partidas em que foi jogada | na mão inicial | saiu nos prizes"]
     for carta, copias in sorted(deck.items(), key=lambda x: (jogadas_total[x[0]], x[0])):
-        out.append(f"{carta} | {copias} | {jogadas_total[carta]} | {partidas_com[carta]}/{n} | {na_mao[carta]}")
-    fora = sorted(set(jogadas_total) - set(deck))
+        out.append(f"{carta} | {copias} | {jogadas_total[carta]} | {partidas_com[carta]}/{n} | "
+                   f"{na_mao[carta]} | {nos_prizes[carta]}")
+
+    vistas = set().union(*(p.cartas_vistas for p in partidas))
+    fora = sorted(vistas - set(deck))
     if fora:
-        out += ["", "Jogadas que não estão na lista do deck (lista desatualizada?): " + ", ".join(fora)]
+        out += ["", "Cartas que apareceram nas partidas mas não estão na lista do deck "
+                "(lista desatualizada?): " + ", ".join(fora)]
     return "\n".join(out)

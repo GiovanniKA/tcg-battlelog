@@ -1,8 +1,11 @@
 # Nome do arquétipo do oponente a partir dos Pokémon que ele jogou.
-# Formato: Pokémon-chave = Nome do arquétipo. A primeira linha cujo Pokémon apareceu na partida vence.
-# Sem correspondência, o painel usa o primeiro Pokémon visto.
+# Formato: Pokémon-chave = Nome do arquétipo. A primeira linha cujo Pokémon apareceu na partida vence,
+# então as regras mais específicas vêm primeiro. Sem correspondência, o painel usa o primeiro Pokémon visto.
 Alakazam = Alakazam / Dudunsparce
 Kadabra = Alakazam / Dudunsparce
 Hop's Zacian ex = Hop's Zacian
 Talonflame ex = Talonflame
+Iron Thorns ex = Iron Thorns
+Dwebble = Mega Kangaskhan / Crustle (mirror)
+Crustle = Mega Kangaskhan / Crustle (mirror)
 Mega Kangaskhan ex = Mega Kangaskhan

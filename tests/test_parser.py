@@ -6,6 +6,35 @@ from tcghelper.parser import parse
 AMOSTRAS = Path(__file__).parent.parent / "amostras" / "logs"
 
 
+class TestAmostraDesistencia(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        texto = (AMOSTRAS / "2026-11-11_vs-kangaskhan-crustle_vitoria_desistencia.txt").read_text(encoding="utf-8")
+        cls.p = parse(texto)
+
+    def test_partida(self):
+        p = self.p
+        self.assertEqual(p.comecou, "Oponente12")
+        self.assertEqual((p.resultado, p.motivo), ("vitoria", "Opponent conceded."))
+        self.assertEqual(p.turnos, 6)
+        self.assertEqual(p.prizes, {"GiovanniKA": 0, "Oponente12": 1})
+        self.assertEqual(p.mulligans, {"GiovanniKA": 1, "Oponente12": 0})
+        self.assertIsNone(p.mao_inicial)
+        self.assertEqual(p.pokemon_oponente, ["Mega Kangaskhan ex", "Dwebble"])
+
+    def test_jogadas_sem_energia_do_azurill(self):
+        self.assertEqual(self.p.jogadas, [
+            (0, "Azurill"),
+            (2, "Dwebble"), (2, "Growing Grass Energy"), (2, "Team Rocket's Petrel"), (2, "Hero's Cape"),
+            (4, "Lillie's Determination"), (4, "Crustle"), (4, "Ultra Ball"), (4, "Dwebble"),
+            (6, "Pokégear 3.0"), (6, "Boss's Orders"),
+        ])
+
+    def test_cartas_vistas(self):
+        for carta in ("Eri", "Spiky Energy", "Boss's Orders", "Jumbo Ice Cream"):
+            self.assertIn(carta, self.p.cartas_vistas)
+
+
 class TestAmostraAlakazam(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -99,6 +128,47 @@ class TestAmostraKangaskhanTalonflame(unittest.TestCase):
         self.assertEqual(p.pokemon_oponente, ["Mega Kangaskhan ex", "Talonflame ex"])
 
 
+class TestAmostraIronThornsVitoria(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        texto = (AMOSTRAS / "2026-11-11_vs-iron-thorns_vitoria.txt").read_text(encoding="utf-8")
+        cls.p = parse(texto)
+
+    def test_resultado(self):
+        p = self.p
+        self.assertEqual(p.resultado, "vitoria")
+        self.assertEqual(p.motivo, "No Benched Pokémon for backup.")
+        self.assertEqual(p.turnos, 14)
+        self.assertEqual(p.prizes, {"GiovanniKA": 4, "Oponente6": 0})
+        self.assertEqual(p.pokemon_oponente, ["Iron Thorns ex"])
+
+    def test_meus_prizes_tem_nome(self):
+        self.assertEqual(self.p.meus_prizes,
+                         ["Team Rocket's Petrel", "Hilda", "Growing Grass Energy", "Mega Kangaskhan ex"])
+
+    def test_jogadas(self):
+        # Inclui as duas Pokégear que não acharam nada; exclui a habilidade do Team Rocket's Factory
+        # e as Energias movidas pelo Handheld Fan.
+        self.assertEqual(self.p.jogadas, [
+            (0, "Mega Kangaskhan ex"),
+            (2, "Buddy-Buddy Poffin"), (2, "Growing Grass Energy"), (2, "Team Rocket's Petrel"), (2, "Hero's Cape"),
+            (4, "Mist Energy"), (4, "Lillie's Determination"), (4, "Crustle"),
+            (6, "Tasty Rice Ball"), (6, "Tasty Rice Ball"), (6, "Lillie's Determination"), (6, "Crustle"),
+            (6, "Spiky Energy"),
+            (8, "Festival Grounds"), (8, "Team Rocket's Petrel"),
+            (10, "Hilda"), (10, "Growing Grass Energy"),
+            (12, "Spiky Energy"), (12, "Team Rocket's Petrel"), (12, "Team Rocket's Factory"),
+            (14, "Pokégear 3.0"), (14, "Pokégear 3.0"), (14, "Lillie's Determination"), (14, "Spiky Energy"),
+            (14, "Switch"),
+        ])
+
+    def test_cartas_vistas_inclui_compras_buscas_e_prizes(self):
+        vistas = self.p.cartas_vistas
+        for carta in ("Zinnia's Trust", "Hero's Cape", "Dwebble", "Team Rocket's Factory", "Hilda"):
+            self.assertIn(carta, vistas)
+        self.assertNotIn("Iron Thorns ex", vistas)
+
+
 class TestCasosSinteticos(unittest.TestCase):
     def test_habilidade_jogada_como_played_nao_conta_como_carta(self):
         # O log mostra a habilidade do Dudunsparce como "played Dudunsparce."
@@ -122,6 +192,16 @@ class TestCasosSinteticos(unittest.TestCase):
         p = parse(log)
         self.assertEqual(p.turnos, 1)
         self.assertEqual(p.pokemon_oponente, ["Fan Rotom"])
+
+    def test_compra_extra_por_mulligan_do_oponente(self):
+        log = (
+            "Setup\nEu drew 7 cards for the opening hand.\n- 7 drawn cards.\n   • Abra\n"
+            "Ele drew 7 cards for the opening hand.\n- 7 drawn cards.\n"
+            "Ele took a mulligan.\n- Cards revealed from Mulligan 1\n   • Switch\n"
+            "Eu drew 1 more card because Ele took at least 1 mulligan.\n- Eu drew Hilda.\n"
+        )
+        p = parse(log)
+        self.assertEqual(p.cartas_vistas, {"Abra", "Hilda"})
 
 
 if __name__ == "__main__":
