@@ -112,7 +112,7 @@ def reconstruir(texto: str, lista: dict):
             continue
 
         # quem é o ator
-        ator = next((j for j in (eu, op) if t.startswith(j + " ")), None)
+        ator = next((j for j in sorted((eu, op), key=len, reverse=True) if t.startswith(j + " ")), None)
         acao = t[len(ator) + 1:] if ator else None
         S = L[ator] if ator else None
 
@@ -137,8 +137,6 @@ def reconstruir(texto: str, lista: dict):
             ko_pendente[dono] = m[2]
             L[dono].campo = _menos(L[dono].campo, [m[2]])
             L[dono].descarte[m[2]] += 1
-            if dono == op:
-                L[op].revelados[m[2]] += 0
         elif m := DESCARTADO_DE.match(t):
             dono = m[3]
             cartas = proxima_lista(i) if m[1] else [m[2]]
@@ -147,7 +145,11 @@ def reconstruir(texto: str, lista: dict):
         elif m := ATIVO.match(t):
             L[m[1]].ativo = m[2]
         elif ator:
-            if m := COMPROU_1.match(acao):
+            if m := re.match(r"^drew (.+) and played it to the (Bench|Active Spot)\.$", acao):
+                S.deck -= 1  # busca que põe o Pokémon direto em jogo
+                S.campo[m[1]] += 1
+                S.revelados[m[1]] += 1
+            elif m := COMPROU_1.match(acao):
                 S.mao[m[1]] += 1
                 S.deck -= 1
                 S.revelados[m[1]] += 1
@@ -241,8 +243,7 @@ def reconstruir(texto: str, lista: dict):
                     _tira_da_mao(S, carta)
                     S.descarte[carta] += 1
                     S.revelados[carta] += 1
-            elif m := re.match(r"^retreated (.+) to the Bench\.$", acao):
-                pass
+            # Recuo não muda a contagem: a Energia descartada vem na linha "discarded from".
 
         if turno and foto_pendente and t.startswith(f"{eu} drew") and not sub:
             fotos.append(foto())

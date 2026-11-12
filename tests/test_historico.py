@@ -24,6 +24,11 @@ class TestHistorico(unittest.TestCase):
             historico.registrar(con, "isto não é um log")
         self.assertEqual(historico.listar(con), [])
 
+    def test_log_grande_demais_e_recusado(self):
+        con = historico.conectar(":memory:")
+        with self.assertRaises(ValueError):
+            historico.registrar(con, "x" * (historico.MAX_LOG + 1))
+
 
 if __name__ == "__main__":
     unittest.main()

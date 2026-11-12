@@ -18,9 +18,17 @@ def energia_basica(nome):
     return nome in {f"{t} Energy" for t in TIPOS_BASICOS}
 
 
+def arquivo_da_carta(nome):
+    """Caminho de cartas/<nome>.md, ou None se o nome tentar sair da pasta (ex.: "../x")."""
+    if not nome or "/" in nome or "\\" in nome or nome.startswith("."):
+        return None
+    f = (CARTAS / f"{nome}.md").resolve()
+    return f if f.parent == CARTAS.resolve() else None
+
+
 def ace_spec(nome):
-    f = CARTAS / f"{nome}.md"
-    return f.exists() and "ACE SPEC" in f.read_text(encoding="utf-8").upper()
+    f = arquivo_da_carta(nome)
+    return bool(f and f.exists()) and "ACE SPEC" in f.read_text(encoding="utf-8").upper()
 
 
 def validar(deck: dict):

@@ -16,6 +16,7 @@ from pathlib import Path
 from .parser import parse
 
 DB_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "historico.db"
+MAX_LOG = 1_000_000  # caracteres; um Battle Log real tem ~5–30 mil. Evita entradas absurdas (ex.: pela web).
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS partidas (
@@ -101,6 +102,8 @@ def atribuir(con, deck_id, partida_ids):
 
 def registrar(con, log: str):
     """Registra a partida ligada ao deck atual. Devolve (partida, nova); nova=False se o log já estava salvo."""
+    if len(log) > MAX_LOG:
+        raise ValueError(f"texto grande demais ({len(log)} caracteres; máximo {MAX_LOG}).")
     log = log.strip().replace("\r\n", "\n")
     p = parse(log)  # valida antes de salvar
     h = hashlib.sha256(log.encode()).hexdigest()

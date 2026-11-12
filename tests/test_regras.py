@@ -29,6 +29,12 @@ class TestRegras(unittest.TestCase):
         _, prob = regras.aplicar_troca(self.deck, ["-1 Special Red Card"])
         self.assertTrue(prob)
 
+    def test_nome_de_carta_nao_sai_da_pasta(self):
+        for nome in ("../PROJETO", "..", "a/b", "a\\b", ".oculto", ""):
+            self.assertIsNone(regras.arquivo_da_carta(nome), nome)
+        self.assertFalse(regras.ace_spec("../README"))
+        self.assertIsNotNone(regras.arquivo_da_carta("Hero's Cape"))
+
 
 if __name__ == "__main__":
     unittest.main()

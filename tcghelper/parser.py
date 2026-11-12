@@ -8,12 +8,13 @@ MULLIGAN = re.compile(r"^(.+) took a mulligan\.$")
 PRIMEIRO = re.compile(r"^(.+) decided to go (first|second)\.$")
 TURNO = re.compile(r"^(.+)'s Turn$")
 PRIZE = re.compile(r"^(.+) took (a|\d+) Prize cards?\.$")
-VITORIA = re.compile(r"^(.*?)\s*(\S+) wins\.$")
 POKEMON_NO_CAMPO = re.compile(r"^(.+?) to the (?:Active Spot|Bench)\.$")
 EVOLUCAO = re.compile(r"^.+? to (.+?) (?:on the Bench|in the Active Spot)\.$")
 POSSESSIVO = re.compile(r"^(.+?) (?:used |is now in the Active Spot\.)")
 ADICIONADA = re.compile(r"^(.+) was added to (.+)'s hand\.$")
-COMPRA_NOMEADA = re.compile(r"^drew (?!a card\.)(?!\d+ cards)(?!\d+ more card)(.+)\.$")
+COMPRA_NOMEADA = re.compile(r"^drew (?!a card\.)(?!\d+ cards)(?!\d+ more card)(.+?)\.$")
+# Busca que põe o Pokémon direto em jogo (ex.: Toxel "Call for Family"): "drew X and played it to the Bench."
+BUSCA_PARA_CAMPO = re.compile(r"^drew (.+) and played it to the (?:Bench|Active Spot)\.$")
 
 
 @dataclass
@@ -114,11 +115,16 @@ def parse(texto: str) -> Partida:
             if m[1] == p.eu:
                 prizes_a_nomear = qtd
             continue
-        if m := VITORIA.match(linha):
-            p.motivo, p.vencedor = m[1] or None, m[2]
+        if linha.endswith(" wins."):
+            # "<motivo> <jogador> wins." — compara com os nomes conhecidos (nomes podem ter espaços)
+            for j in jogadores:
+                if linha.endswith(f" {j} wins.") or linha == f"{j} wins.":
+                    p.vencedor = j
+                    p.motivo = linha[: -len(f"{j} wins.")].strip() or None
             continue
 
-        for jogador in (p.eu, p.oponente):
+        # O nome mais longo primeiro: evita confundir "Ash" com "Ash Ketchum".
+        for jogador in sorted((p.eu, p.oponente), key=len, reverse=True):
             if texto_linha.startswith(jogador + " "):
                 ator, acao = jogador, texto_linha[len(jogador) + 1:]
                 break
@@ -132,6 +138,13 @@ def parse(texto: str) -> Partida:
         if acao is None:
             continue
 
+        if m := BUSCA_PARA_CAMPO.match(acao):
+            if ator == p.eu:
+                p.cartas_vistas.add(m[1])
+                meus_em_jogo.add(m[1])
+            else:
+                ver_pokemon_oponente(m[1])
+            continue
         if ator == p.eu and (m := COMPRA_NOMEADA.match(acao)):
             p.cartas_vistas.add(m[1])
             continue
@@ -147,7 +160,7 @@ def parse(texto: str) -> Partida:
                 if ator == p.eu:
                     meus_em_jogo.add(carta)
             else:
-                carta = resto.rstrip(".")
+                carta = resto.removesuffix(".")
                 if ator == p.eu and carta in meus_em_jogo:
                     carta = None  # habilidade mostrada como "played"
         elif acao.startswith("attached "):

@@ -188,6 +188,16 @@ class TestAmostraDragapultZinnia(unittest.TestCase):
         self.assertIn((10, "Zinnia's Trust"), p.jogadas)
 
 
+class TestAmostraMalamarVitoriaPorPrizes(unittest.TestCase):
+    def test_vitoria_por_prizes_e_busca_direto_ao_banco(self):
+        p = parse((AMOSTRAS / "2026-11-12_vs-malamar-toxtricity_vitoria.txt").read_text(encoding="utf-8"))
+        self.assertEqual((p.resultado, p.motivo), ("vitoria", "All Prize cards taken."))
+        self.assertEqual(p.prizes, {"GiovanniKA": 6, "Oponente2": 1})
+        self.assertEqual(len(p.meus_prizes), 6)
+        self.assertIn("Fezandipiti ex", p.pokemon_oponente)
+        self.assertIn((8, "Zinnia's Trust"), p.jogadas)
+
+
 class TestCasosSinteticos(unittest.TestCase):
     def test_habilidade_jogada_como_played_nao_conta_como_carta(self):
         # O log mostra a habilidade do Dudunsparce como "played Dudunsparce."
