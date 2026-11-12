@@ -80,6 +80,25 @@ class TestAmostraZacianMulligan(unittest.TestCase):
         self.assertEqual(self.p.pokemon_oponente, ["Hop's Zacian ex", "Hop's Snorlax", "Beldum"])
 
 
+class TestAmostraKangaskhanTalonflame(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        texto = (AMOSTRAS / "2026-11-11_vs-kangaskhan-talonflame_derrota.txt").read_text(encoding="utf-8")
+        cls.p = parse(texto)
+
+    def test_partida(self):
+        p = self.p
+        self.assertEqual((p.eu, p.oponente, p.comecou), ("GiovanniKA", "Oponente11", "GiovanniKA"))
+        self.assertEqual(p.resultado, "derrota")
+        self.assertEqual(p.turnos, 2)
+        self.assertEqual(p.prizes, {"GiovanniKA": 0, "Oponente11": 1})
+        self.assertEqual(p.mulligans, {"GiovanniKA": 0, "Oponente11": 0})
+        self.assertEqual(len(p.mao_inicial), 7)
+        self.assertEqual(p.jogadas, [(0, "Dwebble")])
+        # O Mega Kangaskhan ex descartado pelo Ultra Ball não entra em duplicidade.
+        self.assertEqual(p.pokemon_oponente, ["Mega Kangaskhan ex", "Talonflame ex"])
+
+
 class TestCasosSinteticos(unittest.TestCase):
     def test_habilidade_jogada_como_played_nao_conta_como_carta(self):
         # O log mostra a habilidade do Dudunsparce como "played Dudunsparce."
