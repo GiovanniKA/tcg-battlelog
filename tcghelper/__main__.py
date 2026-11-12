@@ -123,6 +123,10 @@ def cmd_registrar(con, args):
         print(f"Aviso: {SEM_DECK} (e deck atribuir para esta partida).")
     elif fora := sorted(p.cartas_vistas - set(analise.ler_lista(atual[2]))):
         print(f"Aviso: cartas fora da lista do deck atual ({', '.join(fora)}). Trocou de deck ou de lista?")
+    arquetipos = analise.ler_arquetipos()
+    if p.pokemon_oponente and not any(chave in p.pokemon_oponente for chave, _ in arquetipos):
+        print(f"Dica: arquétipo do oponente não reconhecido ({', '.join(p.pokemon_oponente)}). "
+              f"Para nomeá-lo, acrescente ao arquetipos.txt uma linha como: {p.pokemon_oponente[-1]} = <Nome do deck>")
 
 
 def cmd_listar(con, args):
@@ -228,5 +232,10 @@ def main(args, caminho_db=historico.DB_PADRAO):
         return 0
 
 
-if __name__ == "__main__":
+def run():
+    """Ponto de entrada do comando `tcghelper` (instalado com pip install -e .)."""
     sys.exit(main(sys.argv[1:]))
+
+
+if __name__ == "__main__":
+    run()

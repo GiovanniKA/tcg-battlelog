@@ -9,13 +9,15 @@ cria uma nova versão; as partidas antigas continuam ligadas à versão em que f
 """
 
 import hashlib
+import os
 import sqlite3
 from datetime import datetime
 from pathlib import Path
 
 from .parser import parse
 
-DB_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "historico.db"
+# O banco fica em dados/ na raiz do projeto; TCGHELPER_DB permite apontar para outro arquivo.
+DB_PADRAO = Path(os.environ.get("TCGHELPER_DB") or Path(__file__).resolve().parent.parent / "dados" / "historico.db")
 MAX_LOG = 1_000_000  # caracteres; um Battle Log real tem ~5–30 mil. Evita entradas absurdas (ex.: pela web).
 
 SCHEMA = """

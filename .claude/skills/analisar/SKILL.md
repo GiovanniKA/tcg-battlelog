@@ -15,7 +15,8 @@ Só análise **pós-partida**. Durante uma partida, recuse (seção 3 do PROJETO
 - **Mudança de lista:** só com 5 ou mais partidas da versão atual do deck, e justificada por dados **e** teoria.
 - **Leitura do oponente:** a partir das cartas que ele revelou, comparadas com o meta.
 - **O porquê antes do veredito:** sem conselho genérico. Quando faltar contexto, pergunte ao jogador.
-- **Base:** `conhecimento/` (regras, fundamentos, guia do deck, jogadas de pros) e `cartas/`.
+- **Base:** `conhecimento/` (regras, regras avançadas, fundamentos, teoria de jogo, estatística, meta, guia do deck, jogadas de pros, como analisar e ensinar) e `cartas/`.
+- Fluxo e papéis: `docs/conselho.md`.
 
 ## Passos
 
@@ -34,18 +35,21 @@ Só análise **pós-partida**. Durante uma partida, recuse (seção 3 do PROJETO
    - quando os analistas discordarem, confira no dossiê e decida, dizendo por quê;
    - corte o que não tiver base no log, numa carta ou numa fonte.
 
-4. **Revisão.** Chame o `revisor` com o rascunho e o dossiê.
+4. **Professor.** Chame o `professor` com o rascunho, o dossiê e os caminhos das respostas dos especialistas. Ele reescreve o rascunho como relatório que ensina, sem mudar fatos nem vereditos.
+
+5. **Revisão.** Chame o `revisor` com o texto do professor e o dossiê.
    - Corrija cada problema apontado.
    - Se ele reprovar por erro de regra ou por hindsight, revise de novo até aprovar (no máximo 2 rodadas).
    - O que não der para resolver vai para "Perguntas para o jogador".
 
-5. **Relatório final.** `relatorios/<AAAA-MM-DD>-<escopo>.md`:
+6. **Relatório final.** `relatorios/<AAAA-MM-DD>-<escopo>.md`:
    ```
    # Relatório — <escopo> (<data>) — deck <nome vN>, <n> partidas
    ## Veredito
    ## Padrões de decisão (o que se repete entre as partidas, com turnos e princípio)
    ## Revisão das decisões-chave (por partida)
    ## Matchups e leitura dos oponentes
+   ## Exercício para as próximas partidas
    ## A lista (sinais, chances, mudanças só se ≥5 partidas; saída do validador)
    ## Perguntas para o jogador
    ## O que observar nas próximas partidas
@@ -53,4 +57,4 @@ Só análise **pós-partida**. Durante uma partida, recuse (seção 3 do PROJETO
    ```
    Apague o rascunho.
 
-6. **Resposta.** Mostre ao jogador o veredito, os padrões principais, as perguntas e as mudanças de lista (se houver), com o link do relatório.
+7. **Resposta.** Mostre ao jogador o veredito, os padrões principais, as perguntas e as mudanças de lista (se houver), com o link do relatório.

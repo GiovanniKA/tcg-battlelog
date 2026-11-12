@@ -1,0 +1,17 @@
+[project]
+name = "tcghelper"
+version = "0.1.0"
+description = "Companheiro de partidas do Pokémon TCG Live: registra o Battle Log, analisa o histórico e calcula probabilidades."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+tcghelper = "tcghelper.__main__:run"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tcghelper"]

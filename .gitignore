@@ -1,3 +1,6 @@
 .DS_Store
 dados/
 __pycache__/
+*.egg-info/
+build/
+.venv/
