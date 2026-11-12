@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Professor de Bolso</title>
+<!--
+  Rascunho do site do TCG Helper (beta web). Arquivo único, sem dependências.
+  Os dados abaixo são reais (partidas #4, #6, #7, #8 e o relatório de 2026-11-12) e estão
+  embutidos só para o protótipo; na versão de verdade virão da API local (tcghelper web).
+  Ideias principais:
+    - Importar o Battle Log (colar/arrastar).
+    - Trilha: cada padrão de decisão do jogador vira uma unidade com lições e treinos.
+    - Treino "O que você faria?": um turno real congelado (sem hindsight) com alternativas.
+    - Progresso estilo Duolingo: XP, sequência de dias, padrões novo → em treino → corrigido.
+-->
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --ink: #18202f; --muted: #5b6577; --line: #dde3ee;
+    --accent: #e3350d; --accent-ink: #ffffff; --ok: #1f9d55; --ok-bg: #e5f6ec;
+    --warn: #c47c00; --warn-bg: #fff3d6; --bad: #c62828; --bad-bg: #fde8e8;
+    --grass: #3f9b4a; --shadow: 0 1px 2px rgba(20,30,50,.06), 0 4px 16px rgba(20,30,50,.06);
+    --r: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f141d; --card: #171e2b; --ink: #e8edf6; --muted: #9aa6bb; --line: #2a3446;
+      --ok-bg: #12301f; --warn-bg: #352a0d; --bad-bg: #3a1616; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141d; --card: #171e2b; --ink: #e8edf6; --muted: #9aa6bb; --line: #2a3446;
+    --ok-bg: #12301f; --warn-bg: #352a0d; --bad-bg: #3a1616; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
+  .logo { font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+  .ball { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink);
+          background: linear-gradient(var(--accent) 0 46%, var(--ink) 46% 54%, var(--card) 54%); }
+  .stats { margin-left: auto; display: flex; gap: 14px; font-weight: 700; font-size: 14px; }
+  .stat { display: flex; align-items: center; gap: 4px; }
+  nav { max-width: 1040px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; }
+  nav button { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600;
+               padding: 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+  nav button[aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 60px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 2fr 1fr; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .stats .hide-sm { display: none; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.02em; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer;
+         background: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn:focus-visible, nav button:focus-visible, .opt:focus-visible, textarea:focus-visible { outline: 3px solid #4c8dff; outline-offset: 2px; }
+  textarea { width: 100%; min-height: 120px; border-radius: 10px; border: 1px dashed var(--line); background: var(--bg);
+             color: var(--ink); padding: 12px; font: 13px/1.4 ui-monospace, Menlo, monospace; resize: vertical; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+  .t-novo { background: var(--warn-bg); color: var(--warn); }
+  .t-treino { background: #e6efff; color: #2457c5; }
+  .t-ok { background: var(--ok-bg); color: var(--ok); }
+  .t-v { background: var(--ok-bg); color: var(--ok); } .t-d { background: var(--bad-bg); color: var(--bad); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .list li { padding: 10px 0; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+  .list li:first-child { border-top: 0; }
+  /* trilha */
+  .path { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0; }
+  .node { width: 76px; height: 76px; border-radius: 50%; border: 0; cursor: pointer; font-size: 28px;
+          background: var(--accent); color: #fff; box-shadow: 0 6px 0 #a5260a; }
+  .node.done { background: var(--ok); box-shadow: 0 6px 0 #146b3a; }
+  .node.lock { background: var(--line); color: var(--muted); box-shadow: 0 6px 0 #b9c2d3; cursor: default; }
+  .node:nth-child(4n+2) { transform: translateX(60px); } .node:nth-child(4n) { transform: translateX(-60px); }
+  .unit { width: 100%; background: var(--grass); color: #fff; border-radius: var(--r); padding: 14px 18px; }
+  /* treino */
+  .board { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin: 12px 0; }
+  @media (max-width: 560px) { .board { grid-template-columns: 1fr; } }
+  .side { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 14px; }
+  .side b { display: block; margin-bottom: 4px; }
+  .hand { display: flex; gap: 6px; flex-wrap: wrap; }
+  .c { font-size: 12px; font-weight: 600; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; background: var(--bg); }
+  .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; border-radius: 10px;
+         border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+  .opt[aria-pressed="true"] { border-color: #4c8dff; }
+  .opt.right { border-color: var(--ok); background: var(--ok-bg); } .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .feedback { border-radius: 10px; padding: 12px 14px; margin-top: 10px; display: none; }
+  .feedback.show { display: block; } .feedback.ok { background: var(--ok-bg); } .feedback.no { background: var(--bad-bg); }
+  .meter { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--ok); }
+  .lesson { border-left: 4px solid var(--accent); padding: 4px 0 4px 12px; margin: 14px 0; }
+  .lesson h3 { margin: 0 0 6px; font-size: 16px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo"><span class="ball" aria-hidden="true"></span>Professor de Bolso</div>
+    <div class="stats" aria-label="Seu progresso">
+      <span class="stat" title="Dias seguidos estudando">🔥 <span id="streak">3</span></span>
+      <span class="stat" title="Pontos de experiência">⭐ <span id="xp">240</span> XP</span>
+      <span class="stat hide-sm" title="Partidas registradas">🃏 8</span>
+      <button class="btn ghost" id="tema" aria-label="Alternar tema claro/escuro">◐</button>
+    </div>
+  </div>
+  <nav role="tablist" aria-label="Seções">
+    <button role="tab" aria-selected="true" data-tab="inicio">Início</button>
+    <button role="tab" aria-selected="false" data-tab="trilha">Trilha</button>
+    <button role="tab" aria-selected="false" data-tab="treino">Treino</button>
+    <button role="tab" aria-selected="false" data-tab="relatorio">Relatório</button>
+  </nav>
+</header>
+
+<main>
+  <!-- INÍCIO -->
+  <section id="inicio" role="tabpanel">
+    <div class="grid">
+      <div class="card">
+        <h1>Bom dia, treinador!</h1>
+        <p class="muted">Cole o Battle Log da sua última partida. O professor registra, monta o que você sabia em cada turno e prepara o treino de hoje.</p>
+        <label for="log" class="muted" style="font-size:14px">Battle Log (copiado no fim da partida)</label>
+        <textarea id="log" placeholder="Setup&#10;GiovanniKA chose tails for the opening coin flip.&#10;..."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="importar">Analisar partida</button>
+          <span class="muted" id="msg" role="status" style="font-size:14px"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Lição do dia</h2>
+        <p style="margin:0 0 8px"><b>Pokégear antes de escolher o Apoiador.</b></p>
+        <p class="muted" style="margin:0 0 12px;font-size:14px">Apareceu em 4 partidas suas. Na #4, valia 32% de vitória imediata.</p>
+        <button class="btn" data-ir="treino">Treinar agora (+20 XP)</button>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card">
+        <h2>Suas partidas — Mega Kangaskhan ex / Crustle v1</h2>
+        <ul class="list" id="partidas"></ul>
+      </div>
+      <div class="card">
+        <h2>Seus padrões</h2>
+        <ul class="list" id="padroes"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRILHA -->
+  <section id="trilha" role="tabpanel" hidden>
+    <div class="card">
+      <div class="path" id="caminho"></div>
+    </div>
+  </section>
+
+  <!-- TREINO -->
+  <section id="treino" role="tabpanel" hidden>
+    <div class="card" style="max-width:720px;margin:0 auto">
+      <div class="row" style="justify-content:space-between">
+        <span class="muted" style="font-size:14px">Treino 1 de 3 · partida #4, T8 · sem hindsight</span>
+        <div class="meter" style="width:120px" aria-hidden="true"><i style="width:33%"></i></div>
+      </div>
+      <h1 style="margin-top:8px">O que você faria?</h1>
+      <p class="muted">O Iron Thorns ex dele está <b>sozinho em jogo, com 90 HP</b>. Seu Crustle tem Mist e Spiky, mas nenhuma Energia G (a Handheld Fan dele tirou a Growing Grass).</p>
+      <div class="board">
+        <div class="side"><b>Você · 6 prizes</b>
+          Ativo: Crustle (Mist, Spiky) · Banco: Crustle, Kangaskhan<br>
+          <span class="muted">Mão:</span>
+          <div class="hand"><span class="c">Boss's Orders</span><span class="c">Festival Grounds</span><span class="c">Mega Kangaskhan ex</span><span class="c">Pokégear 3.0</span><span class="c">Team Rocket's Petrel</span></div>
+        </div>
+        <div class="side"><b>Oponente · 6 prizes</b>
+          Ativo: Iron Thorns ex (90 HP restantes) · Banco: vazio<br>
+          Estádio: Legendary Pyroduct<br>
+          <span class="muted">Mão: 3 cartas (contadas)</span>
+        </div>
+      </div>
+      <div id="opcoes" role="group" aria-label="Alternativas"></div>
+      <div class="feedback" id="fb" role="status"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="conferir" disabled>Conferir</button>
+        <button class="btn ghost" id="refazer" hidden>Tentar de novo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section id="relatorio" role="tabpanel" hidden>
+    <div class="card" style="max-width:820px;margin:0 auto">
+      <span class="muted" style="font-size:14px">Relatório do conselho · 12/11/2026 · 8 partidas</span>
+      <h1>4 vitórias, 4 derrotas — e as 4 derrotas acabaram com o Banco vazio.</h1>
+      <p class="muted">O padrão que mais custou foi escolher o Apoiador com um Pokégear ainda na mão.</p>
+      <div class="lesson"><h3>1 · Pokégear antes de escolher o Apoiador</h3>
+        <p>Exceção: o Apoiador que você já tem resolve o turno. <b>Partida #4, T8:</b> Hilda nas 7 cartas = 32,3%, e com ela o Crustle vencia na hora.</p>
+        <button class="btn ghost" data-ir="treino">Treinar esta lição</button></div>
+      <div class="lesson"><h3>2 · Com 1 Pokémon em jogo, a primeira busca vai para o Banco</h3>
+        <p>Seu deck é um stall: ceder o Kangaskhan pode ser bom. Mas na #6 o oponente tinha o Paldean Tauros (360 no Crustle) e a partida virou corrida de prizes.</p></div>
+      <div class="lesson"><h3>3 · Ganhou a moeda? Vá em 2º</h3>
+        <p>Indo em 1º, você não joga Apoiador no T1. Com um Básico só, a compra salva em 17,3%.</p></div>
+      <p class="muted" style="font-size:14px">Fonte de cada afirmação: log, texto da carta ou conta do app. O revisor do conselho aprovou depois das correções.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ---------- dados do protótipo (reais, do histórico de 2026-11-12) ----------
+  const PARTIDAS = [
+    [8, "vitoria", "Mega Malamar / Toxtricity", "6×1"], [7, "vitoria", "Dragapult / Dusknoir", "3×2"],
+    [6, "derrota", "Mega Kangaskhan / Flareon", "1×5"], [5, "vitoria", "Espelho", "0×1"],
+    [4, "vitoria", "Iron Thorns", "4×0"], [3, "derrota", "Mega Kangaskhan / Talonflame", "0×1"],
+    [2, "derrota", "Hop's Zacian", "0×1"], [1, "derrota", "Alakazam / Dudunsparce", "0×2"],
+  ];
+  const PADROES = [
+    ["Pokégear antes do Apoiador", "novo"], ["Banco com 1 Pokémon só", "novo"],
+    ["Ir em 2º ao ganhar a moeda", "treino"], ["Cura que entra inteira", "ok"],
+  ];
+  const TRILHA = [
+    { unidade: "Unidade 1 · Sequência do turno", nos: ["done", "done", "atual", "lock"] },
+    { unidade: "Unidade 2 · Banco e prizes no stall", nos: ["lock", "lock", "lock"] },
+    { unidade: "Unidade 3 · Ler o oponente", nos: ["lock", "lock", "lock"] },
+  ];
+  const OPCOES = [
+    { t: "Festival Grounds, depois Petrel → Hilda. Ataca no T10.", certo: false,
+      fb: "Foi o que você fez. Funciona, mas desperdiça a janela: o Thorns está sozinho e com 90 HP, e você deixou de olhar 7 cartas de graça." },
+    { t: "Festival Grounds, depois Pokégear. Se vier Hilda: Hilda → Growing Grass, Energia no Crustle e Superb Scissors.", certo: true,
+      fb: "Isso! Hilda nas 7 cartas = 32,3% (chance 40 2 7). Se vier, o Crustle bate 120 no Thorns sem Banco e você vence agora. Se não vier, você ainda tem o Petrel → Hilda. O custo é só um Pokégear." },
+    { t: "Boss's Orders para ganhar tempo.", certo: false,
+      fb: "Não há alvo: ele não tem Banco. E o Boss gasta o Apoiador do turno." },
+  ];
+
+  // ---------- utilitários ----------
+  const $ = (s, el = document) => el.querySelector(s);
+  // textContent em vez de innerHTML para todo dado que, na versão real, virá do log (texto de terceiros).
+  function el(tag, attrs = {}, ...filhos) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) k === "class" ? (e.className = v) : e.setAttribute(k, v);
+    for (const f of filhos) e.append(f);
+    return e;
+  }
+  function ganharXP(n) { const x = $("#xp"); x.textContent = Number(x.textContent) + n; }
+
+  // ---------- abas ----------
+  function abrir(id) {
+    document.querySelectorAll("nav [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
+    document.querySelectorAll("main > section").forEach(s => (s.hidden = s.id !== id));
+    try { localStorage.setItem("aba", id); } catch (_) {}
+  }
+  document.querySelectorAll("nav [role=tab]").forEach(b => b.addEventListener("click", () => abrir(b.dataset.tab)));
+  document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => abrir(b.dataset.ir)));
+
+  // ---------- início ----------
+  for (const [id, res, arq, prz] of PARTIDAS) {
+    $("#partidas").append(el("li", {},
+      el("span", { class: "tag " + (res === "vitoria" ? "t-v" : "t-d") }, res === "vitoria" ? "V" : "D"),
+      el("span", {}, `#${id} vs ${arq}`), el("span", { class: "muted", style: "margin-left:auto" }, prz)));
+  }
+  const ROT = { novo: ["t-novo", "novo"], treino: ["t-treino", "em treino"], ok: ["t-ok", "corrigido"] };
+  for (const [nome, st] of PADROES) {
+    $("#padroes").append(el("li", {}, el("span", {}, nome),
+      el("span", { class: "tag " + ROT[st][0], style: "margin-left:auto" }, ROT[st][1])));
+  }
+  $("#importar").addEventListener("click", () => {
+    const txt = $("#log").value.trim();
+    const ok = /drew 7 cards for the opening hand/.test(txt);
+    $("#msg").textContent = ok
+      ? "Protótipo: na versão real, a partida é registrada e o conselho começa a análise."
+      : "Isso não parece um Battle Log do Pokémon TCG Live.";
+  });
+
+  // ---------- trilha ----------
+  for (const u of TRILHA) {
+    $("#caminho").append(el("div", { class: "unit" }, el("b", {}, u.unidade)));
+    u.nos.forEach((estado, i) => {
+      const b = el("button", { class: "node" + (estado === "done" ? " done" : estado === "lock" ? " lock" : ""),
+        "aria-label": `${u.unidade}, lição ${i + 1}: ${estado === "done" ? "concluída" : estado === "lock" ? "bloqueada" : "disponível"}` },
+        estado === "done" ? "✓" : estado === "lock" ? "🔒" : "★");
+      if (estado === "lock") b.disabled = true; else b.addEventListener("click", () => abrir("treino"));
+      $("#caminho").append(b);
+    });
+  }
+
+  // ---------- treino ----------
+  let escolhida = null;
+  function montarOpcoes() {
+    $("#opcoes").replaceChildren();
+    OPCOES.forEach((o, i) => {
+      const b = el("button", { class: "opt", "aria-pressed": "false" }, o.t);
+      b.addEventListener("click", () => {
+        escolhida = i;
+        document.querySelectorAll(".opt").forEach((x, j) => x.setAttribute("aria-pressed", j === i));
+        $("#conferir").disabled = false;
+      });
+      $("#opcoes").append(b);
+    });
+  }
+  $("#conferir").addEventListener("click", () => {
+    const o = OPCOES[escolhida], fb = $("#fb");
+    document.querySelectorAll(".opt").forEach((x, j) => {
+      x.disabled = true;
+      if (OPCOES[j].certo) x.classList.add("right"); else if (j === escolhida) x.classList.add("wrong");
+    });
+    fb.className = "feedback show " + (o.certo ? "ok" : "no");
+    fb.textContent = (o.certo ? "✓ " : "✗ ") + o.fb;
+    if (o.certo) ganharXP(20);
+    $("#conferir").hidden = true; $("#refazer").hidden = false;
+  });
+  $("#refazer").addEventListener("click", () => {
+    escolhida = null; $("#fb").className = "feedback"; $("#conferir").hidden = false;
+    $("#conferir").disabled = true; $("#refazer").hidden = true; montarOpcoes();
+  });
+  montarOpcoes();
+
+  // ---------- tema ----------
+  $("#tema").addEventListener("click", () => {
+    const r = document.documentElement;
+    const escuro = r.dataset.theme ? r.dataset.theme === "light" : !matchMedia("(prefers-color-scheme: dark)").matches;
+    r.dataset.theme = escuro ? "dark" : "light";
+  });
+
+  try { const a = localStorage.getItem("aba"); if (a && document.getElementById(a)) abrir(a); } catch (_) {}
+</script>
+</body>
+</html>

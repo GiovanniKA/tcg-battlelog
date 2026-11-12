@@ -53,6 +53,9 @@ class Lado:
     deck: int = 47  # 60 − 7 da mão − 6 prizes
     prizes: int = 6
     revelados: Counter = field(default_factory=Counter)  # para o oponente: tudo que já mostrou
+    mao_n: int = 7  # tamanho da mão, contado jogada a jogada (para o oponente é a única informação)
+    ocultas_usadas: list = field(default_factory=list)  # cartas que saíram da parte não nomeada da mão
+    mao_deduzida: bool = False  # a parte escondida da mão foi reconstruída pelas jogadas posteriores
 
 
 @dataclass
@@ -65,8 +68,24 @@ class Foto:
     acoes: list
 
 
+# Cartas que embaralham no deck cartas do DESCARTE, não da mão.
+RECICLAM_DO_DESCARTE = ("Energy Recycler", "Super Rod", "Night Stretcher", "Pal Pad", "Sacred Ash")
+
+
 def reconstruir(texto: str, lista: dict):
-    """Devolve [Foto] — uma por turno do jogador, tirada logo depois da compra do turno."""
+    """Devolve [Foto] — uma por turno do jogador, tirada logo depois da compra do turno.
+
+    Se o jogador deu mulligan, o log não nomeia a nova mão. Toda carta que ele jogou dessa parte
+    escondida estava nela desde o começo, então uma segunda passada já começa com essas cartas na mão.
+    Isso não é hindsight: o jogador conhecia a própria mão.
+    """
+    fotos, ocultas = _reconstruir(texto, lista, None)
+    if ocultas:
+        fotos, _ = _reconstruir(texto, lista, ocultas)
+    return fotos
+
+
+def _reconstruir(texto, lista, ocultas_iniciais):
     p = parse(texto)
     eu, op = p.eu, p.oponente
     L = {eu: Lado(), op: Lado()}
@@ -88,9 +107,14 @@ def reconstruir(texto: str, lista: dict):
         if sum(d.values()) != esperado:
             aviso = (f"Contagem não fecha: lista − cartas conhecidas = {sum(d.values())}, mas deck + prizes"
                      f"{' + mão oculta' if L[eu].mao_oculta else ''} = {esperado}. Lista desatualizada ou evento não entendido.")
+        if L[eu].mao_n != sum(L[eu].mao.values()) + L[eu].mao_oculta:
+            aviso = (aviso + " " if aviso else "") + (
+                f"Tamanho da mão não fecha: contado {L[eu].mao_n}, nomeado "
+                f"{sum(L[eu].mao.values()) + L[eu].mao_oculta}.")
         resumo = lambda s: {"mao": dict(s.mao), "mao_oculta": s.mao_oculta, "campo": dict(s.campo),
                             "descarte": dict(s.descarte), "estadio": s.estadio, "ativo": s.ativo,
-                            "deck": s.deck, "prizes": s.prizes, "revelados": dict(s.revelados)}
+                            "deck": s.deck, "prizes": s.prizes, "revelados": dict(s.revelados),
+                            "mao_n": s.mao_n, "mao_deduzida": s.mao_deduzida}
         return Foto(turno, resumo(L[eu]), resumo(L[op]), d, aviso, [])
 
     for i, linha in enumerate(linhas):
@@ -123,6 +147,10 @@ def reconstruir(texto: str, lista: dict):
         if ator and acao == "took a mulligan.":
             if ator == eu:
                 S.mao, S.mao_oculta = Counter(), 7
+                if ocultas_iniciais:
+                    S.mao = Counter(ocultas_iniciais)
+                    S.mao_oculta = 7 - len(ocultas_iniciais)
+                    S.mao_deduzida = True
             continue
         if ator and acao.startswith("drew 1 more card because"):
             continue  # a carta vem na sub-linha seguinte
@@ -130,6 +158,7 @@ def reconstruir(texto: str, lista: dict):
         if m := PRIZE.match(t):
             L[m[1]].prizes -= 1 if m[2] == "a" else int(m[2])
         elif m := ADICIONADA.match(t):
+            L[m[2]].mao_n += 1
             if m[1] != "A card":
                 L[m[2]].mao[m[1]] += 1
         elif m := KO.match(t):
@@ -151,6 +180,7 @@ def reconstruir(texto: str, lista: dict):
                 S.revelados[m[1]] += 1
             elif m := COMPROU_1.match(acao):
                 S.mao[m[1]] += 1
+                S.mao_n += 1
                 S.deck -= 1
                 S.revelados[m[1]] += 1
             elif m := COMPROU_N.match(acao):
@@ -158,34 +188,52 @@ def reconstruir(texto: str, lista: dict):
                 S.deck -= n
                 if m[2]:
                     S.campo.update(cs)
-                elif ator == eu:
-                    S.mao.update(cs)
+                else:
+                    S.mao_n += n
+                    if ator == eu:
+                        S.mao.update(cs)
                 S.revelados.update(cs)
             elif acao == "drew a card.":
                 S.deck -= 1
+                S.mao_n += 1
             elif m := EMBARALHOU_N.match(acao):
                 n, cs = int(m[1]), proxima_lista(i)
                 S.deck += n
-                if ator == eu:
-                    for c in cs:  # da mão nomeada; senão da parte não nomeada; senão do descarte
+                if any(r in contexto for r in RECICLAM_DO_DESCARTE):
+                    S.descarte = _menos(S.descarte, cs)  # veio do descarte (ex.: Energy Recycler)
+                elif (hab := re.match(rf"^{re.escape(ator)} played (.+)\.$", contexto)) and S.campo[hab[1]]:
+                    # habilidade de um Pokémon em jogo que embaralha ele mesmo (ex.: Dudunsparce)
+                    S.campo = _menos(S.campo, cs)
+                else:
+                    S.mao_n -= n  # Lillie's, Judge, Unfair Stamp: a mão volta ao deck
+                    for c in cs:  # da mão nomeada; senão da parte não nomeada
                         if S.mao[c] > 0:
                             S.mao[c] -= 1
                         elif S.mao_oculta > 0:
                             S.mao_oculta -= 1
-                        else:
-                            S.descarte = _menos(S.descarte, [c])
+                            S.ocultas_usadas.append(c)
                     S.mao = +S.mao
-                    if not cs:
+                    if not cs and ator == eu:
                         S.mao_oculta = max(0, S.mao_oculta - n)
             elif m := EMBARALHOU_1.match(acao):
                 S.deck += 1
-                if S.mao[m[1]]:
-                    S.mao = _menos(S.mao, [m[1]])
+                if S.campo[m[1]]:
+                    S.campo = _menos(S.campo, [m[1]])  # ex.: Teleporter do Abra
+                elif S.mao[m[1]] or S.mao_oculta:
+                    _tira_da_mao(S, m[1])
                 else:
                     S.descarte = _menos(S.descarte, [m[1]])
             elif m := DESCARTOU_N.match(acao):
                 cs = proxima_lista(i)
-                S.mao = _menos(S.mao, cs) if ator == eu else S.mao
+                S.mao_n -= int(m[1])
+                if ator == eu:
+                    for c in cs:
+                        if S.mao[c] > 0:
+                            S.mao[c] -= 1
+                        elif S.mao_oculta > 0:
+                            S.mao_oculta -= 1
+                            S.ocultas_usadas.append(c)
+                    S.mao = +S.mao
                 S.descarte.update(cs)
                 S.revelados.update(cs)
             elif m := DESCARTOU_1.match(acao):
@@ -196,6 +244,7 @@ def reconstruir(texto: str, lista: dict):
             elif m := MOVEU_MAO.match(acao):
                 L[m[1]].descarte = _menos(L[m[1]].descarte, [m[2]])
                 L[m[1]].mao[m[2]] += 1
+                L[m[1]].mao_n += 1
             elif m := POKEMON_CAMPO.match(acao):
                 carta = m[1]
                 if not sub:
@@ -223,6 +272,8 @@ def reconstruir(texto: str, lista: dict):
                 S.revelados[m[2]] += 1
                 if acao.endswith("in the Active Spot."):
                     S.ativo = m[2]
+            elif not sub and (m := re.match(r"^attached (.+) to (.+)\.$", acao)) and m[1] == m[2]:
+                _tira_da_mao(S, m[1])  # Estádio Lendário: junta as duas metades (2 cartas saem da mão)
             elif m := LIGOU.match(acao):
                 carta = m[1]
                 if not sub:
@@ -252,15 +303,18 @@ def reconstruir(texto: str, lista: dict):
             continue
         if acoes is not None and linha.strip():
             acoes.append(linha)
-    return fotos
+    return fotos, L[eu].ocultas_usadas[:7]
 
 
 def _tira_da_mao(S: Lado, carta):
+    """Uma carta sai da mão: da parte nomeada, ou da parte escondida (e então fica registrada)."""
+    S.mao_n -= 1
     if S.mao[carta] > 0:
         S.mao[carta] -= 1
         S.mao = +S.mao
     elif S.mao_oculta > 0:
         S.mao_oculta -= 1
+        S.ocultas_usadas.append(carta)
 
 
 def formatar(f: Foto, eu: str, op: str):
@@ -271,11 +325,13 @@ def formatar(f: Foto, eu: str, op: str):
     out = [
         f"### T{f.turno} — início do turno de {eu} (depois da compra)",
         f"- Prizes restantes: {eu} {E['prizes']} · {op} {O['prizes']}",
-        f"- Minha mão ({mao_n}): {cartas(E['mao'])}" + (f" + {E['mao_oculta']} não nomeadas (mulligan)" if E["mao_oculta"] else ""),
+        f"- Minha mão ({mao_n}){' [parte deduzida das jogadas, após mulligan]' if E['mao_deduzida'] else ''}: "
+        f"{cartas(E['mao'])}" + (f" + {E['mao_oculta']} não nomeadas (mulligan)" if E["mao_oculta"] else ""),
         f"- Meu Ativo: {E['ativo'] or '?'} · Em jogo: {cartas(E['campo'])}",
         f"- Meu descarte: {cartas(E['descarte'])}",
         f"- Deck: {E['deck']} cartas · Desconhecidas (deck + prizes): {sum(f.desconhecidas.values())} → {cartas(f.desconhecidas)}",
         f"- Oponente: Ativo {O['ativo'] or '?'} · em jogo: {cartas(O['campo'])} · Estádio: {O['estadio'] or E['estadio'] or '—'}",
+        f"- Mão do oponente: {O['mao_n']} cartas (contadas jogada a jogada)",
         f"- Oponente já revelou (nomes): {', '.join(sorted(O['revelados'])) or '—'}",
         f"- Oponente descarte: {cartas(O['descarte'])}",
     ]

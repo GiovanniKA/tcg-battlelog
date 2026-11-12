@@ -40,3 +40,13 @@ Levantamento feito em 2026-11-12. Formato Standard (marcas H, I, J). O DLR é le
 - **Parte 2 (arquétipos 6 a 10), outro agente:** Alakazam/Dudunsparce, Talonflame/Dusknoir, N's Zoroark, Dhelmise, Mega Excadrill. Use os nomes de arquivo da tabela.
 - **Formato de cada arquivo:** listas de referência, plano por fase, cartas que revelam o deck, motor, atacantes e contas, mapa de prizes, fraquezas, e o matchup contra Mega Kangaskhan ex / Crustle (`../decks/mega-kangaskhan-crustle.md`).
 - **Textos de carta:** ficam em `cartas/<Nome>.md`. Não sobrescreva arquivos existentes.
+
+## Achados da parte 1 que afetam o deck do usuário
+- **Legendary Pyroduct (DLR):** é um Estádio de duas metades. Enquanto está em jogo, Pokémon de Evolução não têm Habilidades, e isso **desliga o Mysterious Rock Inn do Crustle**.
+  - O Mega Rayquaza joga 2 montagens dele. Isso explica o 33-16 do Rayquaza contra o Crustle.
+  - O `../decks/mega-kangaskhan-crustle.md` diz que "o Crustle bloqueia tudo" contra o Rayquaza. Isso vale só sem o Pyroduct em jogo.
+  - Detalhes em `mega-rayquaza.md`.
+- **Slowking:** todos os atacantes são não-ex. A Superb Scissors (120) nocauteia o Slowking (120) exatamente.
+- **Basic Box:** a única resposta ao Crustle é o Passimian (não-ex, 20 por Básico, com Banco de 8 pela Area Zero).
+- **Dragapult:** a ameaça é o Banco (contadores e Risky Ruins), não o Ativo.
+- **Ogerpon/Meganium/Hydrapple:** a ameaça é o Tapu Bulu (Wood Hammer 220, não-ex).

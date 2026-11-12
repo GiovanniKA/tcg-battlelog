@@ -24,6 +24,20 @@ Pesquisa feita em 2026-11-11/12. Formato Standard 2026 com **Delta Reign (DLR)**
 
 ---
 
+## 0. Papel do deck: stall, muralha contra ex (ler antes de julgar qualquer jogada)
+Fonte: o jogador (2026-11-12), coerente com as seções 1 e 3.
+
+- **O deck é quase um stall.** O plano principal é o Crustle (Mysterious Rock Inn) segurar os atacantes ex do oponente enquanto o jogador acumula recursos e pega prizes devagar. O Mega Kangaskhan ex é motor (Run Errand) e atacante de apoio, não o centro do plano.
+- **Perder o Kangaskhan pode ser bom.** Ele dá 3 prizes, mas:
+  - um Kangaskhan nocauteado deixa de poder ser preso no Ativo (recuo 3) por Boss's Orders ou Catcher;
+  - contra um oponente **sem respostas ao Crustle** (só atacantes ex, sem contadores por habilidade, sem Pyroduct, sem ataque que ignore habilidade), ceder 3 prizes não aproxima a vitória dele. Ele ainda precisa passar pelo Crustle, e o jogo vira contagem de recursos e de deck.
+- **Quando o Kangaskhan deve ser protegido:** quando o oponente **tem resposta ao Crustle** (Paldean Tauros, Cursed Blast, Phantom Dive no Banco, Legendary Pyroduct, Lopunny/Dudunsparce, Metagross, Slowking etc.) ou quando a partida virou corrida de prizes. Aí os 3 prizes do Kangaskhan são o caminho mais curto para a vitória dele.
+- **Pergunta obrigatória do analista antes de chamar de erro uma exposição do Kangaskhan:** o oponente tem, ou pode ter pela lista típica, resposta ao Crustle? Quantos prizes ele precisa depois disso, e por qual caminho?
+- **Consequências para a análise:**
+  - "Proteger o Banco" e "não expor o Mega" não são regras absolutas neste deck: dependem do matchup;
+  - numa partida de stall, gastar recursos cedo e afinar o deck demais pode levar a deck-out (ver `conhecimento/thinning-sequencia-banco.md`);
+  - o que nunca é aceitável é ficar sem Pokémon no Banco quando o Crustle pode cair, ou deixar o Crustle sem Energia contra quem tem resposta não-ex.
+
 ## 1. O que o deck faz e por que funciona
 
 ### O muro: Crustle
@@ -340,7 +354,7 @@ O restante desta seção é **[inferência]** a partir do texto das cartas e das
 **Mega Rayquaza ex (o deck nº 1 online no DLR)**
 - Rayquaza, Kangaskhan, Talonflame, Ethan's Ho-Oh ex, Latias e Meowth são todos ex. A lista também tem **1 Iron Thorns ex**, Unfair Stamp, Special Red Card e 15 Energias de Fogo e Raio (https://play.limitlesstcg.com/tournament/6a8723725a30714095575300/player/azulgg/decklist).
 - Storm Emerald causa 50 por Energia [R] e [L] em todos os Pokémon do oponente (https://limitlesstcg.com/cards/DLR/84).
-- O Crustle bloqueia tudo, mas o registro é ruim: 16-33.
+- **Correção (2026-11-12):** o Crustle **não** bloqueia tudo. Enquanto o **Legendary Pyroduct** (Estádio de duas metades do DLR) está em jogo, os Pokémon de Evolução não têm Habilidade, e o Crustle perde o Mysterious Rock Inn. Ver `conhecimento/meta/mega-rayquaza.md` e `cartas/Legendary Pyroduct.md`. Isso já apareceu na partida #4 do jogador (vs Iron Thorns): depois do Pyroduct, o Volt Cyclone bateu 140 e 160 no Crustle. Contramedida: ter um Estádio para substituir o Pyroduct (Festival Grounds, Lumiose City, Team Rocket's Factory). O registro é ruim: 16-33.
 - **[inferência, sem fonte]** O caminho do oponente seria:
   - Boss no Kangaskhan ex (3 prizes) e nocaute com Storm Emerald (6+ Energias = 300+);
   - Iron Thorns desliga o Run Errand;

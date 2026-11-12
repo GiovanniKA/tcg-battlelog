@@ -23,6 +23,8 @@ Este arquivo reúne conceitos com o porquê de cada um e exemplos. Os exemplos u
 
 ## 1. Deck thinning (afinar o deck)
 
+> **Aprofundado e corrigido em `thinning-sequencia-banco.md` §1.** O "~1 ponto" abaixo vale para uma compra com o deck cheio. No meio do jogo, com Run Errand, Lillie's ou Pokégear, remover 4 cartas mortas vale de 4 a 8 pontos. Lá também estão as exceções da Ultra Ball e o thinning contraproducente (deck-out no stall).
+
 ### O que é
 Tirar do deck cartas que você **não** quer comprar, como uma busca que já cumpriu o papel, um Pokémon buscado ou uma Energia ligada. A ideia é que as compras seguintes tenham mais chance de achar as cartas que importam (F3).
 
@@ -101,12 +103,14 @@ Em cada turno da revisão, anote quantos prizes faltam a cada lado e quantos **t
 
 ## 3. Ordem de operações num turno
 
+> **Checklist completa para o deck do projeto, com exceções, em `thinning-sequencia-banco.md` §2.** Decisões de Banco estão no §3 do mesmo arquivo.
+
 **Princípio:** **maximize a informação antes de tomar decisões irreversíveis** (F4). Cada carta comprada ou vista pode mudar a melhor jogada. Por isso a ordem conta.
 
 Ordem de referência, a ser quebrada quando houver motivo:
 1. **Habilidades de compra "grátis" primeiro.** O Run Errand, do Mega Kangaskhan ex no Ativo, compra 2. Mais cartas na mão significa decisões melhores depois.
    - **Exceção:** quando a ordem da Habilidade importa. Um efeito que olha o topo deve vir **depois** de embaralhar.
-2. **Comprar antes de buscar** (F4). Se você vai jogar um Apoiador de compra, jogue-o **antes** das buscas (Ultra Ball, Petrel).
+2. **Comprar antes de buscar** (F4). Se você vai jogar um Apoiador de compra, jogue-o **antes** das buscas para a mão (Ultra Ball). A Petrel também é Apoiador e não entra no mesmo turno. Buscas que vão para o tabuleiro (Poffin) podem vir antes, porque afinam a recompra.
    - **Por quê:** a busca escolhe com base na mão. Se você busca primeiro e depois embaralha a mão com Lillie's Determination, a carta buscada volta ao deck.
    - Com Ultra Ball, comprar primeiro evita descartar algo que seria útil.
    - **Exceção:** quando o Apoiador depende do resultado de um Item. Exemplo: Pokégear 3.0 para **achar** o Apoiador. Aí o Item vem primeiro, de propósito.
@@ -198,7 +202,7 @@ Pergunte o que acontece se o oponente tiver o Boss.
 4. **Revisar também as vitórias** (F9). Erros que não foram punidos se repetem.
 5. **Manter um registro de padrões** (F8). Se o mesmo erro aparece em várias partidas, ele vira prioridade de treino. Exemplos: "bancou o 3-prizer sem necessidade" ou "usou Ultra Ball sem alvo".
 6. **Pedir revisão a alguém mais forte** e aceitar a crítica (F2).
-7. **Amostra pequena engana.** Uma carta "nunca usada" em 3 partidas pode ser acaso. Em 15, como a Zinnia's Trust do projeto, já é evidência.
+7. **Amostra pequena engana.** Uma carta "nunca usada" em 3 partidas pode ser acaso. Em 15 partidas, isso já é evidência para cartas que aparecem com frequência. Para uma carta situacional de 1 cópia, ainda sobra 6,5% de chance de ser acaso. Veja a conta e os níveis de evidência em `estatistica.md` §5.
    - Dê sempre um nível de confiança à conclusão.
 
 ### Checklist do analista para cada ponto crítico

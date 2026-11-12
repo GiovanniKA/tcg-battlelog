@@ -10,7 +10,7 @@ O conselho é o time de agentes do Claude Code que revisa as partidas depois que
 | Analista de jogadas | `.claude/agents/analista-jogadas.md` | Decisões turno a turno, sem hindsight, com leitura do oponente |
 | Analista de deck | `.claude/agents/analista-deck.md` | Lista: sinais, consistência, mudanças (só com 5 partidas ou mais, validadas) |
 | Analista de matchups | `.claude/agents/analista-matchups.md` | Arquétipos, lista provável do oponente, plano de jogo |
-| Professor | `.claude/agents/professor.md` | Transforma as análises num relatório que ensina: prioridades, regras práticas, perguntas |
+| Professor | `.claude/agents/professor.md` | Transforma as análises num relatório que ensina: 3 lições com regra prática, perguntas e acompanhamento entre relatórios (`relatorios/padroes.md`) |
 | Revisor | `.claude/agents/revisor.md` | Reprova erro de regra, hindsight, conta errada, conselho genérico e falta de amostra |
 
 ## Fluxo

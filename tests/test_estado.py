@@ -24,10 +24,30 @@ class TestEstado(unittest.TestCase):
         self.assertEqual(t10.eu["deck"], 41)
         self.assertEqual(sum(t10.desconhecidas.values()), 45)
 
-    def test_mulligan_mao_oculta(self):
+    def test_mao_escondida_apos_mulligan_e_reconstruida(self):
+        # As 7 cartas da mão pós-mulligan saem das jogadas: Azurill (Ativo) + as 6 que foram usadas depois.
         texto = (AMOSTRAS / "2026-11-11_vs-kangaskhan-crustle_vitoria_desistencia.txt").read_text(encoding="utf-8")
         primeira = estado.reconstruir(texto, analise.ler_deck())[0]
-        self.assertGreater(primeira.eu["mao_oculta"], 0)
+        self.assertTrue(primeira.eu["mao_deduzida"])
+        self.assertEqual(primeira.eu["mao_oculta"], 0)
+        self.assertEqual(primeira.eu["mao"], {
+            "Dwebble": 1, "Growing Grass Energy": 1, "Team Rocket's Petrel": 1, "Lillie's Determination": 1,
+            "Mega Kangaskhan ex": 1, "Tasty Rice Ball": 2})  # uma Rice Ball é a compra do T2
+
+    def test_tamanho_da_mao_do_oponente(self):
+        # Partida #1: no T5 o Powerful Hand pôs 26 contadores (2 por carta) => 13 cartas na mão dele.
+        # Na foto do T4 ele tem 8; no T5: +1 compra, -1 Dawn, +3, -1 evolução, +3 (Dudunsparce), -1 Dunsparce,
+        # -1 evolução, +3 (Psychic Draw), -1 Energia = 13.
+        texto = (AMOSTRAS / "2026-11-11_vs-alakazam_derrota.txt").read_text(encoding="utf-8")
+        fotos = {f.turno: f for f in estado.reconstruir(texto, analise.ler_deck())}
+        self.assertEqual(fotos[2].oponente["mao_n"], 6)
+        self.assertEqual(fotos[4].oponente["mao_n"], 8)
+
+    def test_mao_do_oponente_nunca_negativa(self):
+        lista = analise.ler_deck()
+        for f in sorted(AMOSTRAS.glob("*.txt")):
+            for foto in estado.reconstruir(f.read_text(encoding="utf-8"), lista):
+                self.assertGreaterEqual(foto.oponente["mao_n"], 0, f"{f.name} T{foto.turno}")
 
 
 if __name__ == "__main__":

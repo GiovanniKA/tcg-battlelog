@@ -59,7 +59,8 @@ Listei tudo o que mudou no disco durante uma partida (mirror de Crustle):
 7. **Habilidade aparece como "played".** `Oponente1 played Dudunsparce.` é o uso da habilidade de um Dudunsparce em jogo, não uma carta saindo da mão. O mesmo vale para Estádio: `GiovanniKA played Team Rocket's Factory.` logo depois de colocá-lo em jogo. O parser ignora "played X." quando X já está em jogo do lado do jogador.
 8. **Busca que não acha nada.** Pokégear 3.0 sem Apoiador aparece só como `- GiovanniKA shuffled their deck.`
 9. **Dono errado também na Spiky Energy:** `Oponente6 put 2 damage counters on GiovanniKA's Iron Thorns ex`.
-10. **Apóstrofo dentro do nome da carta.** `Oponente9's Hop's Zacian ex used ...`. O parser separa pelo nome do jogador, não pelo primeiro `'s`.
+10. **Estádio Lendário (DLR) em duas metades:** `X attached Legendary Pyroduct to Legendary Pyroduct.` junta as metades, depois `X played Legendary Pyroduct to the Stadium spot.`. São 2 cartas saindo da mão. O `estado.py` hoje conta 1; se o jogador usar um Estádio Lendário, é preciso tratar.
+11. **Apóstrofo dentro do nome da carta.** `Oponente9's Hop's Zacian ex used ...`. O parser separa pelo nome do jogador, não pelo primeiro `'s`.
 
 ### Mulligan (2ª amostra)
 ```

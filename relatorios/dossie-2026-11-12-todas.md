@@ -30,19 +30,20 @@ Lista (60 cartas):
 4 Growing Grass Energy
 ```
 
-# Painel — 7 partida(s)
+# Painel — 8 partida(s)
 
-Geral: 3V 4D (43%)
+Geral: 4V 4D (50%)
 Indo em 1º: 0V 2D (0%)
-Indo em 2º: 3V 2D (60%)
-Turnos por partida: média 9.0, máx 23
-Prizes por partida: eu 1.1, oponente 1.7
-Mulligans: 2 em 7 partida(s)
+Indo em 2º: 4V 2D (67%)
+Turnos por partida: média 9.9, máx 23
+Prizes por partida: eu 1.8, oponente 1.6
+Mulligans: 2 em 8 partida(s)
 
 ## Como as partidas terminaram
 - Knocked Out with no Benched Pokémon. (derrota): 4
 - Opponent conceded. (vitoria): 2
 - No Benched Pokémon for backup. (vitoria): 1
+- All Prize cards taken. (vitoria): 1
 
 ## Matchups
 - Alakazam / Dudunsparce: 0V 1D (0%)
@@ -52,35 +53,36 @@ Mulligans: 2 em 7 partida(s)
 - Mega Kangaskhan / Crustle: 1V 0D (100%)
 - Mega Kangaskhan / Flareon: 0V 1D (0%)
 - Dragapult / Dusknoir: 1V 0D (100%)
+- Mega Malamar / Toxtricity: 1V 0D (100%)
 
-## Uso das cartas do deck (mão inicial conhecida em 5 partida(s))
+## Uso das cartas do deck (mão inicial conhecida em 6 partida(s))
 Prizes: só os que eu peguei (o log não mostra os que sobram).
 carta | cópias | jogada (vezes) | partidas em que foi jogada | na mão inicial | saiu nos prizes
-Eri | 1 | 0 | 0/7 | 0 | 0
-Lumiose City | 1 | 0 | 0/7 | 0 | 0
-Xerosic's Machinations | 1 | 0 | 0/7 | 0 | 0
-Handheld Fan | 1 | 1 | 1/7 | 0 | 0
-Hilda | 2 | 1 | 1/7 | 1 | 1
-Jumbo Ice Cream | 4 | 1 | 1/7 | 4 | 1
-Switch | 2 | 1 | 1/7 | 2 | 0
-Team Rocket's Factory | 1 | 1 | 1/7 | 0 | 0
-Zinnia's Trust | 1 | 1 | 1/7 | 1 | 0
-Azurill | 1 | 2 | 2/7 | 0 | 0
-Buddy-Buddy Poffin | 1 | 2 | 2/7 | 1 | 0
-Festival Grounds | 1 | 2 | 2/7 | 0 | 0
-Ultra Ball | 1 | 2 | 2/7 | 0 | 0
-Mega Kangaskhan ex | 4 | 3 | 3/7 | 3 | 2
-Crustle | 3 | 4 | 3/7 | 0 | 0
-Hero's Cape | 1 | 4 | 4/7 | 0 | 0
-Tasty Rice Ball | 4 | 4 | 2/7 | 1 | 0
-Boss's Orders | 4 | 5 | 4/7 | 5 | 1
-Mist Energy | 4 | 6 | 4/7 | 1 | 1
-Pokégear 3.0 | 3 | 6 | 4/7 | 1 | 0
-Growing Grass Energy | 4 | 7 | 5/7 | 2 | 1
-Lillie's Determination | 4 | 7 | 4/7 | 1 | 0
-Dwebble | 3 | 8 | 4/7 | 3 | 0
-Spiky Energy | 4 | 8 | 3/7 | 3 | 0
-Team Rocket's Petrel | 4 | 8 | 4/7 | 2 | 1
+Eri | 1 | 0 | 0/8 | 1 | 0
+Lumiose City | 1 | 0 | 0/8 | 0 | 0
+Xerosic's Machinations | 1 | 0 | 0/8 | 0 | 0
+Hilda | 2 | 1 | 1/8 | 1 | 1
+Switch | 2 | 1 | 1/8 | 2 | 1
+Team Rocket's Factory | 1 | 1 | 1/8 | 0 | 0
+Azurill | 1 | 2 | 2/8 | 0 | 0
+Handheld Fan | 1 | 2 | 2/8 | 1 | 0
+Zinnia's Trust | 1 | 2 | 2/8 | 2 | 0
+Buddy-Buddy Poffin | 1 | 3 | 3/8 | 1 | 0
+Festival Grounds | 1 | 3 | 3/8 | 0 | 0
+Jumbo Ice Cream | 4 | 3 | 2/8 | 5 | 2
+Ultra Ball | 1 | 3 | 3/8 | 0 | 0
+Crustle | 3 | 5 | 4/8 | 0 | 1
+Hero's Cape | 1 | 5 | 5/8 | 0 | 0
+Mega Kangaskhan ex | 4 | 5 | 4/8 | 4 | 2
+Mist Energy | 4 | 6 | 4/8 | 1 | 2
+Pokégear 3.0 | 3 | 6 | 4/8 | 2 | 0
+Boss's Orders | 4 | 7 | 5/8 | 5 | 1
+Tasty Rice Ball | 4 | 7 | 3/8 | 1 | 0
+Dwebble | 3 | 8 | 4/8 | 3 | 0
+Lillie's Determination | 4 | 9 | 5/8 | 1 | 0
+Growing Grass Energy | 4 | 10 | 6/8 | 2 | 2
+Spiky Energy | 4 | 10 | 4/8 | 3 | 0
+Team Rocket's Petrel | 4 | 10 | 5/8 | 3 | 2
 
 ## Partida #1 (2026-11-11) — derrota vs Oponente1
 - Arquétipo do oponente: Alakazam / Dudunsparce (Fan Rotom, Dunsparce, Abra, Kadabra, Dudunsparce, Pikipek, Alakazam)
@@ -1826,5 +1828,568 @@ Oponente10 attached Basic Psychic Energy to Dragapult ex in the Active Spot.
 Oponente10's Drakloak used Recon Directive.
 - Oponente10 drew a card.
 Opponent conceded. GiovanniKA wins.
+```
+
+## Partida #8 (2026-11-12) — vitoria vs Oponente2
+- Arquétipo do oponente: Mega Malamar / Toxtricity (Toxel, Chi-Yu, Inkay, Toxtricity, Munkidori, Mega Malamar ex, Fezandipiti ex)
+- Eu fui 2º; 16 turnos; prizes 6x1; mulligans meus 0
+- Fim: All Prize cards taken.
+- Mão inicial: Pokégear 3.0, Mega Kangaskhan ex, Zinnia's Trust, Jumbo Ice Cream, Handheld Fan, Team Rocket's Petrel, Eri
+- Prizes que eu peguei: Switch, Team Rocket's Petrel, Growing Grass Energy, Jumbo Ice Cream, Crustle, Mist Energy
+- Cartas que joguei da mão, por turno (turno 0 = Setup):
+  - T0: Mega Kangaskhan ex
+  - T2: Handheld Fan, Team Rocket's Petrel, Buddy-Buddy Poffin
+  - T4: Crustle, Spiky Energy, Festival Grounds, Lillie's Determination, Tasty Rice Ball, Ultra Ball
+  - T6: Mega Kangaskhan ex, Growing Grass Energy, Lillie's Determination, Tasty Rice Ball
+  - T8: Growing Grass Energy, Zinnia's Trust
+  - T10: Growing Grass Energy, Jumbo Ice Cream, Boss's Orders
+  - T12: Boss's Orders
+  - T14: Jumbo Ice Cream, Tasty Rice Ball, Team Rocket's Petrel, Hero's Cape, Spiky Energy
+
+### O que eu sabia no início de cada turno meu (sem hindsight)
+Reconstruído do log e da lista. Use isto para julgar cada decisão só com a informação do momento.
+
+### T2 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 6 · Oponente2 6
+- Minha mão (7): Crustle, Eri, Handheld Fan, Jumbo Ice Cream, Pokégear 3.0, Team Rocket's Petrel, Zinnia's Trust
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Mega Kangaskhan ex
+- Meu descarte: —
+- Deck: 46 cartas · Desconhecidas (deck + prizes): 52 → Azurill, 4x Boss's Orders, Buddy-Buddy Poffin, 2x Crustle, 3x Dwebble, Festival Grounds, 4x Growing Grass Energy, Hero's Cape, 2x Hilda, 3x Jumbo Ice Cream, 4x Lillie's Determination, Lumiose City, 3x Mega Kangaskhan ex, 4x Mist Energy, 2x Pokégear 3.0, 4x Spiky Energy, 2x Switch, 4x Tasty Rice Ball, Team Rocket's Factory, 3x Team Rocket's Petrel, Ultra Ball, Xerosic's Machinations
+- Oponente: Ativo Toxel · em jogo: Basic Darkness Energy, Inkay, Risky Ruins, 2x Toxel · Estádio: Risky Ruins
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Inkay, Janine's Secret Art, Lillie's Determination, Risky Ruins, Secret Box, Toxel
+- Oponente descarte: Accompanying Flute, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Lillie's Determination, Secret Box
+- O que eu fiz neste turno:
+    GiovanniKA attached Handheld Fan to Mega Kangaskhan ex in the Active Spot.
+    GiovanniKA played Team Rocket's Petrel.
+    - GiovanniKA drew Buddy-Buddy Poffin.
+    - GiovanniKA shuffled their deck.
+    GiovanniKA played Buddy-Buddy Poffin.
+    - GiovanniKA drew 2 cards and played them to the Bench.
+       • Dwebble, Azurill
+    - GiovanniKA shuffled their deck.
+    Risky Ruins was activated.
+    - GiovanniKA put 2 damage counters on Oponente2's Dwebble.
+    - GiovanniKA put 2 damage counters on Oponente2's Azurill.
+    GiovanniKA's Mega Kangaskhan ex used Run Errand.
+    - GiovanniKA drew 2 cards.
+       • Boss's Orders, Boss's Orders
+    GiovanniKA ended their turn.
+
+### T4 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 6 · Oponente2 6
+- Minha mão (8): 2x Boss's Orders, Crustle, Eri, Jumbo Ice Cream, Lillie's Determination, Pokégear 3.0, Zinnia's Trust
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Azurill, Dwebble, Handheld Fan, Mega Kangaskhan ex
+- Meu descarte: Buddy-Buddy Poffin, Team Rocket's Petrel
+- Deck: 40 cartas · Desconhecidas (deck + prizes): 46 → 2x Boss's Orders, 2x Crustle, 2x Dwebble, Festival Grounds, 4x Growing Grass Energy, Hero's Cape, 2x Hilda, 3x Jumbo Ice Cream, 3x Lillie's Determination, Lumiose City, 3x Mega Kangaskhan ex, 4x Mist Energy, 2x Pokégear 3.0, 4x Spiky Energy, 2x Switch, 4x Tasty Rice Ball, Team Rocket's Factory, 3x Team Rocket's Petrel, Ultra Ball, Xerosic's Machinations
+- Oponente: Ativo Chi-Yu · em jogo: Air Balloon, 2x Basic Darkness Energy, Chi-Yu, 2x Inkay, Risky Ruins, 2x Toxel, Toxtricity · Estádio: Risky Ruins
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Chi-Yu, Inkay, Janine's Secret Art, Lillie's Determination, Poké Pad, Risky Ruins, Secret Box, Toxel, Toxtricity
+- Oponente descarte: Accompanying Flute, 2x Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, 2x Lillie's Determination, Poké Pad, Secret Box
+- O que eu fiz neste turno:
+    GiovanniKA evolved Dwebble to Crustle on the Bench.
+    GiovanniKA's Mega Kangaskhan ex used Run Errand.
+    - GiovanniKA drew 2 cards.
+       • Festival Grounds, Spiky Energy
+    GiovanniKA attached Spiky Energy to Mega Kangaskhan ex in the Active Spot.
+    GiovanniKA played Festival Grounds to the Stadium spot.
+    - Oponente2 discarded Risky Ruins.
+    GiovanniKA played Lillie's Determination.
+    - GiovanniKA shuffled 6 cards into their deck.
+       • Pokégear 3.0, Zinnia's Trust, Jumbo Ice Cream, Eri, Boss's Orders, Boss's Orders
+    - GiovanniKA drew 8 cards.
+       • Hilda, Growing Grass Energy, Ultra Ball, Dwebble, Tasty Rice Ball, Crustle, Jumbo Ice Cream, Jumbo Ice Cream
+    GiovanniKA played Tasty Rice Ball.
+    - GiovanniKA's Mega Kangaskhan ex healed 30 damage.
+    GiovanniKA played Ultra Ball.
+    - GiovanniKA discarded 2 cards.
+       • Dwebble, Crustle
+    - GiovanniKA drew Mega Kangaskhan ex.
+    - GiovanniKA shuffled their deck.
+    GiovanniKA ended their turn.
+
+### T6 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 6 · Oponente2 5
+- Minha mão (6): Growing Grass Energy, Hilda, 2x Jumbo Ice Cream, Lillie's Determination, Mega Kangaskhan ex
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Crustle, Dwebble, Festival Grounds, Handheld Fan, Mega Kangaskhan ex, Spiky Energy
+- Meu descarte: Azurill, Buddy-Buddy Poffin, Crustle, Dwebble, Lillie's Determination, Tasty Rice Ball, Team Rocket's Petrel, Ultra Ball
+- Deck: 34 cartas · Desconhecidas (deck + prizes): 40 → 4x Boss's Orders, Crustle, Dwebble, Eri, 3x Growing Grass Energy, Hero's Cape, Hilda, 2x Jumbo Ice Cream, 2x Lillie's Determination, Lumiose City, 2x Mega Kangaskhan ex, 4x Mist Energy, 3x Pokégear 3.0, 3x Spiky Energy, 2x Switch, 3x Tasty Rice Ball, Team Rocket's Factory, 3x Team Rocket's Petrel, Xerosic's Machinations, Zinnia's Trust
+- Oponente: Ativo Chi-Yu · em jogo: Air Balloon, 4x Basic Darkness Energy, Chi-Yu, 2x Inkay, Munkidori, Risky Ruins, 2x Toxel, Toxtricity · Estádio: Festival Grounds
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Chi-Yu, Inkay, Janine's Secret Art, Lillie's Determination, Munkidori, Poké Pad, Risky Ruins, Secret Box, Toxel, Toxtricity, Ultra Ball
+- Oponente descarte: Accompanying Flute, 4x Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, 2x Lillie's Determination, Poké Pad, Risky Ruins, Secret Box, Ultra Ball
+- O que eu fiz neste turno:
+    GiovanniKA's Mega Kangaskhan ex used Run Errand.
+    - GiovanniKA drew 2 cards.
+       • Eri, Hilda
+    GiovanniKA played Mega Kangaskhan ex to the Bench.
+    GiovanniKA attached Growing Grass Energy to Mega Kangaskhan ex on the Bench.
+    GiovanniKA played Lillie's Determination.
+    - GiovanniKA shuffled 5 cards into their deck.
+       • Hilda, Jumbo Ice Cream, Jumbo Ice Cream, Eri, Hilda
+    - GiovanniKA drew 8 cards.
+       • Pokégear 3.0, Team Rocket's Petrel, Switch, Pokégear 3.0, Jumbo Ice Cream, Boss's Orders, Tasty Rice Ball, Zinnia's Trust
+    GiovanniKA played Tasty Rice Ball.
+    - GiovanniKA's Mega Kangaskhan ex healed 60 damage.
+    GiovanniKA ended their turn.
+
+### T8 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 6 · Oponente2 5
+- Minha mão (8): Boss's Orders, Jumbo Ice Cream, Mega Kangaskhan ex, 2x Pokégear 3.0, Switch, Team Rocket's Petrel, Zinnia's Trust
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Crustle, Dwebble, Festival Grounds, Growing Grass Energy, Handheld Fan, 2x Mega Kangaskhan ex, Spiky Energy
+- Meu descarte: Azurill, Buddy-Buddy Poffin, Crustle, Dwebble, 2x Lillie's Determination, 2x Tasty Rice Ball, Team Rocket's Petrel, Ultra Ball
+- Deck: 28 cartas · Desconhecidas (deck + prizes): 34 → 3x Boss's Orders, Crustle, Dwebble, Eri, 3x Growing Grass Energy, Hero's Cape, 2x Hilda, 3x Jumbo Ice Cream, 2x Lillie's Determination, Lumiose City, Mega Kangaskhan ex, 4x Mist Energy, Pokégear 3.0, 3x Spiky Energy, Switch, 2x Tasty Rice Ball, Team Rocket's Factory, 2x Team Rocket's Petrel, Xerosic's Machinations
+- Oponente: Ativo Chi-Yu · em jogo: Air Balloon, 4x Basic Darkness Energy, Chi-Yu, 2x Inkay, Munkidori, Risky Ruins, 2x Toxel, Toxtricity · Estádio: Festival Grounds
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, Inkay, Janine's Secret Art, Lillie's Determination, Munkidori, Poké Pad, Risky Ruins, Secret Box, Toxel, Toxtricity, Ultra Ball
+- Oponente descarte: Accompanying Flute, 4x Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Energy Recycler, 2x Lillie's Determination, Poké Pad, Risky Ruins, Secret Box, Ultra Ball
+- O que eu fiz neste turno:
+    GiovanniKA's Mega Kangaskhan ex used Run Errand.
+    - GiovanniKA drew 2 cards.
+       • Jumbo Ice Cream, Growing Grass Energy
+    GiovanniKA attached Growing Grass Energy to Mega Kangaskhan ex on the Bench.
+    GiovanniKA played Zinnia's Trust.
+    - GiovanniKA's Mega Kangaskhan ex was switched with GiovanniKA's Mega Kangaskhan ex to become the Active Pokémon.
+    - GiovanniKA attached Spiky Energy to Mega Kangaskhan ex in the Active Spot.
+    GiovanniKA's Mega Kangaskhan ex is now in the Active Spot.
+    GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2's Chi-Yu for 350 damage.
+    - Damage breakdown:
+       • Base damage: 200 damage
+       • 3 heads: 150 damage
+       • Total damage: 350 damage
+    - GiovanniKA flipped 4 coins, and 3 landed on heads.
+    Oponente2's Chi-Yu was Knocked Out!
+    GiovanniKA took a Prize card.
+    Switch was added to GiovanniKA's hand.
+    Oponente2's Toxtricity is now in the Active Spot.
+
+### T10 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 5 · Oponente2 5
+- Minha mão (10): Boss's Orders, Hilda, 2x Jumbo Ice Cream, Mega Kangaskhan ex, 2x Pokégear 3.0, 2x Switch, Team Rocket's Petrel
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Crustle, Dwebble, Festival Grounds, 2x Growing Grass Energy, Handheld Fan, 2x Mega Kangaskhan ex, Spiky Energy
+- Meu descarte: Azurill, Buddy-Buddy Poffin, Crustle, Dwebble, 2x Lillie's Determination, 2x Tasty Rice Ball, Team Rocket's Petrel, Ultra Ball, Zinnia's Trust
+- Deck: 25 cartas · Desconhecidas (deck + prizes): 30 → 3x Boss's Orders, Crustle, Dwebble, Eri, 2x Growing Grass Energy, Hero's Cape, Hilda, 2x Jumbo Ice Cream, 2x Lillie's Determination, Lumiose City, Mega Kangaskhan ex, 4x Mist Energy, Pokégear 3.0, 3x Spiky Energy, 2x Tasty Rice Ball, Team Rocket's Factory, 2x Team Rocket's Petrel, Xerosic's Machinations
+- Oponente: Ativo Mega Malamar ex · em jogo: Air Balloon, 5x Basic Darkness Energy, 2x Inkay, Mega Malamar ex, Munkidori, Risky Ruins, 2x Toxel, Toxtricity · Estádio: Festival Grounds
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, Inkay, Janine's Secret Art, Lillie's Determination, Mega Malamar ex, Munkidori, Poké Pad, Risky Ruins, Secret Box, Toxel, Toxtricity, Ultra Ball
+- Oponente descarte: Accompanying Flute, 4x Basic Darkness Energy, Boss's Orders, 2x Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, 2x Lillie's Determination, Poké Pad, Risky Ruins, Secret Box, Ultra Ball
+- O que eu fiz neste turno:
+    GiovanniKA's Mega Kangaskhan ex used Run Errand.
+    - GiovanniKA drew 2 cards.
+       • Boss's Orders, Growing Grass Energy
+    GiovanniKA attached Growing Grass Energy to Crustle on the Bench.
+    GiovanniKA played Jumbo Ice Cream.
+    - GiovanniKA's Mega Kangaskhan ex healed 80 damage.
+    GiovanniKA played Boss's Orders.
+    - Oponente2's Munkidori was switched with Oponente2's Mega Malamar ex to become the Active Pokémon.
+    Oponente2's Munkidori is now in the Active Spot.
+    GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2's Munkidori for 200 damage.
+    - Damage breakdown:
+       • Base damage: 200 damage
+       • 0 heads: 0 damage
+       • Total damage: 200 damage
+    - GiovanniKA flipped a coin and it landed on tails.
+    Oponente2's Munkidori was Knocked Out!
+    - 2 cards were discarded from Oponente2's Munkidori.
+       • Basic Darkness Energy, Basic Darkness Energy
+    GiovanniKA took a Prize card.
+    Team Rocket's Petrel was added to GiovanniKA's hand.
+    Oponente2's Toxtricity is now in the Active Spot.
+
+### T12 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 4 · Oponente2 5
+- Minha mão (11): 2x Boss's Orders, Hilda, Jumbo Ice Cream, Mega Kangaskhan ex, 2x Pokégear 3.0, 2x Switch, 2x Team Rocket's Petrel
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Crustle, Dwebble, Festival Grounds, 3x Growing Grass Energy, Handheld Fan, 2x Mega Kangaskhan ex, Spiky Energy
+- Meu descarte: Azurill, Boss's Orders, Buddy-Buddy Poffin, Crustle, Dwebble, Jumbo Ice Cream, 2x Lillie's Determination, 2x Tasty Rice Ball, Team Rocket's Petrel, Ultra Ball, Zinnia's Trust
+- Deck: 22 cartas · Desconhecidas (deck + prizes): 26 → Boss's Orders, Crustle, Dwebble, Eri, Growing Grass Energy, Hero's Cape, Hilda, 2x Jumbo Ice Cream, 2x Lillie's Determination, Lumiose City, Mega Kangaskhan ex, 4x Mist Energy, Pokégear 3.0, 3x Spiky Energy, 2x Tasty Rice Ball, Team Rocket's Factory, Team Rocket's Petrel, Xerosic's Machinations
+- Oponente: Ativo Toxel · em jogo: Air Balloon, 3x Basic Darkness Energy, Fezandipiti ex, 3x Inkay, Mega Malamar ex, Risky Ruins, 2x Toxel, Toxtricity · Estádio: Festival Grounds
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, Fezandipiti ex, Inkay, Janine's Secret Art, Lillie's Determination, Mega Malamar ex, Munkidori, Poké Pad, Risky Ruins, Secret Box, Toxel, Toxtricity, Ultra Ball
+- Oponente descarte: Accompanying Flute, 6x Basic Darkness Energy, Boss's Orders, 2x Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, 2x Lillie's Determination, Munkidori, Poké Pad, Risky Ruins, Secret Box, Ultra Ball
+- O que eu fiz neste turno:
+    GiovanniKA's Mega Kangaskhan ex used Run Errand.
+    - GiovanniKA drew 2 cards.
+       • Mega Kangaskhan ex, Eri
+    GiovanniKA played Boss's Orders.
+    - Oponente2's Mega Malamar ex was switched with Oponente2's Toxel to become the Active Pokémon.
+    Oponente2's Mega Malamar ex is now in the Active Spot.
+    GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2's Mega Malamar ex for 200 damage.
+    - Damage breakdown:
+       • Base damage: 200 damage
+       • 0 heads: 0 damage
+       • Total damage: 200 damage
+    - GiovanniKA flipped a coin and it landed on tails.
+
+### T14 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 4 · Oponente2 5
+- Minha mão (13): Boss's Orders, Eri, Hilda, Jumbo Ice Cream, 2x Mega Kangaskhan ex, 2x Pokégear 3.0, 2x Switch, Tasty Rice Ball, 2x Team Rocket's Petrel
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Crustle, Dwebble, Festival Grounds, 3x Growing Grass Energy, Handheld Fan, 2x Mega Kangaskhan ex, Spiky Energy
+- Meu descarte: Azurill, 2x Boss's Orders, Buddy-Buddy Poffin, Crustle, Dwebble, Jumbo Ice Cream, 2x Lillie's Determination, 2x Tasty Rice Ball, Team Rocket's Petrel, Ultra Ball, Zinnia's Trust
+- Deck: 19 cartas · Desconhecidas (deck + prizes): 23 → Boss's Orders, Crustle, Dwebble, Growing Grass Energy, Hero's Cape, Hilda, 2x Jumbo Ice Cream, 2x Lillie's Determination, Lumiose City, 4x Mist Energy, Pokégear 3.0, 3x Spiky Energy, Tasty Rice Ball, Team Rocket's Factory, Team Rocket's Petrel, Xerosic's Machinations
+- Oponente: Ativo Mega Malamar ex · em jogo: Air Balloon, 6x Basic Darkness Energy, Fezandipiti ex, 3x Inkay, Mega Malamar ex, Risky Ruins, 2x Toxel, 2x Toxtricity · Estádio: Festival Grounds
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, Fezandipiti ex, Inkay, Janine's Secret Art, Lillie's Determination, Mega Malamar ex, Munkidori, Poké Pad, Risky Ruins, Secret Box, Toxel, Toxtricity, Ultra Ball
+- Oponente descarte: Accompanying Flute, 6x Basic Darkness Energy, Boss's Orders, 2x Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, 2x Lillie's Determination, Munkidori, 2x Poké Pad, Risky Ruins, Secret Box, Ultra Ball
+- O que eu fiz neste turno:
+    GiovanniKA played Jumbo Ice Cream.
+    - GiovanniKA's Mega Kangaskhan ex healed 80 damage.
+    GiovanniKA played Tasty Rice Ball.
+    - GiovanniKA's Mega Kangaskhan ex healed 90 damage.
+    GiovanniKA played Team Rocket's Petrel.
+    - GiovanniKA drew Hero's Cape.
+    - GiovanniKA shuffled their deck.
+    GiovanniKA attached Hero's Cape to Mega Kangaskhan ex in the Active Spot.
+    GiovanniKA's Mega Kangaskhan ex used Run Errand.
+    - GiovanniKA drew 2 cards.
+       • Boss's Orders, Spiky Energy
+    GiovanniKA attached Spiky Energy to Crustle on the Bench.
+    GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2's Mega Malamar ex for 350 damage.
+    - Damage breakdown:
+       • Base damage: 200 damage
+       • 3 heads: 150 damage
+       • Total damage: 350 damage
+    - GiovanniKA flipped 4 coins, and 3 landed on heads.
+    Oponente2's Mega Malamar ex was Knocked Out!
+    - 4 cards were discarded from Oponente2's Mega Malamar ex.
+       • Basic Darkness Energy, Basic Darkness Energy, Basic Darkness Energy, Inkay
+    GiovanniKA took 3 Prize cards.
+    Growing Grass Energy was added to GiovanniKA's hand.
+    Jumbo Ice Cream was added to GiovanniKA's hand.
+    Crustle was added to GiovanniKA's hand.
+    Oponente2's Inkay is now in the Active Spot.
+
+### T16 — início do turno de GiovanniKA (depois da compra)
+- Prizes restantes: GiovanniKA 1 · Oponente2 5
+- Minha mão (15): 2x Boss's Orders, Crustle, Eri, Growing Grass Energy, Hilda, Jumbo Ice Cream, 2x Mega Kangaskhan ex, 2x Pokégear 3.0, Spiky Energy, 2x Switch, Team Rocket's Petrel
+- Meu Ativo: Mega Kangaskhan ex · Em jogo: Crustle, Dwebble, Festival Grounds, 3x Growing Grass Energy, Handheld Fan, Hero's Cape, 2x Mega Kangaskhan ex, 2x Spiky Energy
+- Meu descarte: Azurill, 2x Boss's Orders, Buddy-Buddy Poffin, Crustle, Dwebble, 2x Jumbo Ice Cream, 2x Lillie's Determination, 3x Tasty Rice Ball, 2x Team Rocket's Petrel, Ultra Ball, Zinnia's Trust
+- Deck: 15 cartas · Desconhecidas (deck + prizes): 16 → Dwebble, Hilda, Jumbo Ice Cream, 2x Lillie's Determination, Lumiose City, 4x Mist Energy, Pokégear 3.0, Spiky Energy, Tasty Rice Ball, Team Rocket's Factory, Team Rocket's Petrel, Xerosic's Machinations
+- Oponente: Ativo Inkay · em jogo: Air Balloon, 3x Basic Darkness Energy, Fezandipiti ex, 2x Inkay, Risky Ruins, 2x Toxel, 2x Toxtricity · Estádio: Festival Grounds
+- Oponente já revelou (nomes): Accompanying Flute, Air Balloon, Basic Darkness Energy, Boss's Orders, Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, Fezandipiti ex, Inkay, Janine's Secret Art, Lillie's Determination, Mega Malamar ex, Munkidori, Poké Pad, Risky Ruins, Secret Box, Toxel, Toxtricity, Ultra Ball
+- Oponente descarte: Accompanying Flute, 9x Basic Darkness Energy, Boss's Orders, 2x Buddy-Buddy Poffin, Chi-Yu, Energy Recycler, Inkay, 2x Lillie's Determination, Mega Malamar ex, Munkidori, 2x Poké Pad, Risky Ruins, Secret Box, Ultra Ball
+- O que eu fiz neste turno:
+    GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2's Inkay for 250 damage.
+    - Damage breakdown:
+       • Base damage: 200 damage
+       • 1 heads: 50 damage
+       • Total damage: 250 damage
+    - GiovanniKA flipped 2 coins, and 1 landed on heads.
+    Oponente2's Inkay was Knocked Out!
+    GiovanniKA took a Prize card.
+    Mist Energy was added to GiovanniKA's hand.
+    All Prize cards taken. GiovanniKA wins.
+
+
+### Log completo
+```
+Setup
+GiovanniKA chose tails for the opening coin flip.
+GiovanniKA won the coin toss.
+GiovanniKA decided to go second.
+GiovanniKA drew 7 cards for the opening hand.
+- 7 drawn cards.
+   • Pokégear 3.0, Mega Kangaskhan ex, Zinnia's Trust, Jumbo Ice Cream, Handheld Fan, Team Rocket's Petrel, Eri
+Oponente2 drew 7 cards for the opening hand.
+- 7 drawn cards.
+GiovanniKA played Mega Kangaskhan ex to the Active Spot.
+Oponente2 played Toxel to the Active Spot.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2 attached Basic Darkness Energy to Toxel in the Active Spot.
+Oponente2 played Accompanying Flute.
+- GiovanniKA revealed 5 cards.
+   • Jumbo Ice Cream, Spiky Energy, Lumiose City, Crustle, Mist Energy
+- GiovanniKA shuffled their deck.
+Oponente2 played Secret Box.
+- Oponente2 discarded 3 cards.
+   • Lillie's Determination, Basic Darkness Energy, Boss's Orders
+- Oponente2 drew 4 cards.
+   • Buddy-Buddy Poffin, Air Balloon, Janine's Secret Art, Risky Ruins
+- Oponente2 shuffled their deck.
+Oponente2 played Buddy-Buddy Poffin.
+- Oponente2 drew 2 cards and played them to the Bench.
+   • Inkay, Toxel
+- Oponente2 shuffled their deck.
+Oponente2 played Risky Ruins to the Stadium spot.
+Oponente2 ended their turn.
+
+GiovanniKA's Turn
+GiovanniKA drew Crustle.
+GiovanniKA attached Handheld Fan to Mega Kangaskhan ex in the Active Spot.
+GiovanniKA played Team Rocket's Petrel.
+- GiovanniKA drew Buddy-Buddy Poffin.
+- GiovanniKA shuffled their deck.
+GiovanniKA played Buddy-Buddy Poffin.
+- GiovanniKA drew 2 cards and played them to the Bench.
+   • Dwebble, Azurill
+- GiovanniKA shuffled their deck.
+Risky Ruins was activated.
+- GiovanniKA put 2 damage counters on Oponente2's Dwebble.
+- GiovanniKA put 2 damage counters on Oponente2's Azurill.
+GiovanniKA's Mega Kangaskhan ex used Run Errand.
+- GiovanniKA drew 2 cards.
+   • Boss's Orders, Boss's Orders
+GiovanniKA ended their turn.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2 attached Air Balloon to Toxel on the Bench.
+Oponente2 played Lillie's Determination.
+- Oponente2 shuffled 2 cards into their deck.
+- Oponente2 drew 8 cards.
+Oponente2 played Chi-Yu to the Bench.
+Oponente2 attached Basic Darkness Energy to Chi-Yu on the Bench.
+Oponente2 played Inkay to the Bench.
+Oponente2 played Poké Pad.
+- Oponente2 drew Toxtricity.
+- Oponente2 shuffled their deck.
+Oponente2 evolved Toxel to Toxtricity on the Bench.
+Oponente2's Toxtricity used Sinister Surge.
+- Oponente2 attached Basic Darkness Energy to Chi-Yu on the Bench.
+- Oponente2 shuffled their deck.
+- Oponente2 put 2 damage counters on Oponente2's Chi-Yu.
+Oponente2 retreated Toxel to the Bench.
+- Basic Darkness Energy was discarded from Oponente2's Toxel.
+Oponente2's Chi-Yu is now in the Active Spot.
+Oponente2's Chi-Yu used Whirling Envy on GiovanniKA’s Mega Kangaskhan ex for 110 damage.
+- Damage breakdown:
+   • Base damage: 20 damage
+   • 2 damage counters: 90 damage
+   • Total damage: 110 damage
+
+Handheld Fan was activated.
+- Oponente2 attached Basic Darkness Energy to Toxel on the Bench.
+
+GiovanniKA's Turn
+GiovanniKA drew Lillie's Determination.
+GiovanniKA evolved Dwebble to Crustle on the Bench.
+GiovanniKA's Mega Kangaskhan ex used Run Errand.
+- GiovanniKA drew 2 cards.
+   • Festival Grounds, Spiky Energy
+GiovanniKA attached Spiky Energy to Mega Kangaskhan ex in the Active Spot.
+GiovanniKA played Festival Grounds to the Stadium spot.
+- Oponente2 discarded Risky Ruins.
+GiovanniKA played Lillie's Determination.
+- GiovanniKA shuffled 6 cards into their deck.
+   • Pokégear 3.0, Zinnia's Trust, Jumbo Ice Cream, Eri, Boss's Orders, Boss's Orders
+- GiovanniKA drew 8 cards.
+   • Hilda, Growing Grass Energy, Ultra Ball, Dwebble, Tasty Rice Ball, Crustle, Jumbo Ice Cream, Jumbo Ice Cream
+GiovanniKA played Tasty Rice Ball.
+- GiovanniKA's Mega Kangaskhan ex healed 30 damage.
+GiovanniKA played Ultra Ball.
+- GiovanniKA discarded 2 cards.
+   • Dwebble, Crustle
+- GiovanniKA drew Mega Kangaskhan ex.
+- GiovanniKA shuffled their deck.
+GiovanniKA ended their turn.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2 played Ultra Ball.
+- Oponente2 discarded 2 cards.
+   • Basic Darkness Energy, Basic Darkness Energy
+- Oponente2 drew Munkidori.
+- Oponente2 shuffled their deck.
+Oponente2 played Munkidori to the Bench.
+Oponente2's Toxtricity used Sinister Surge.
+- Oponente2 attached Basic Darkness Energy to Inkay on the Bench.
+- Oponente2 shuffled their deck.
+- Oponente2 put 2 damage counters on Oponente2's Inkay.
+Oponente2 attached Basic Darkness Energy to Munkidori on the Bench.
+Oponente2's Munkidori used Adrena-Brain.
+- Oponente2 moved 2 damage counters from Oponente2's Inkay to Oponente2's Azurill.
+GiovanniKA's Azurill was Knocked Out!
+Oponente2 took a Prize card.
+A card was added to Oponente2's hand.
+Oponente2's Chi-Yu used Whirling Envy on GiovanniKA’s Mega Kangaskhan ex for 110 damage.
+- Damage breakdown:
+   • Base damage: 20 damage
+   • 2 damage counters: 90 damage
+   • Total damage: 110 damage
+
+Handheld Fan was activated.
+- Oponente2 attached Basic Darkness Energy to Munkidori on the Bench.
+Spiky Energy was activated.
+- Oponente2 put 2 damage counters on GiovanniKA's Chi-Yu.
+
+GiovanniKA's Turn
+GiovanniKA drew Lillie's Determination.
+GiovanniKA's Mega Kangaskhan ex used Run Errand.
+- GiovanniKA drew 2 cards.
+   • Eri, Hilda
+GiovanniKA played Mega Kangaskhan ex to the Bench.
+GiovanniKA attached Growing Grass Energy to Mega Kangaskhan ex on the Bench.
+GiovanniKA played Lillie's Determination.
+- GiovanniKA shuffled 5 cards into their deck.
+   • Hilda, Jumbo Ice Cream, Jumbo Ice Cream, Eri, Hilda
+- GiovanniKA drew 8 cards.
+   • Pokégear 3.0, Team Rocket's Petrel, Switch, Pokégear 3.0, Jumbo Ice Cream, Boss's Orders, Tasty Rice Ball, Zinnia's Trust
+GiovanniKA played Tasty Rice Ball.
+- GiovanniKA's Mega Kangaskhan ex healed 60 damage.
+GiovanniKA ended their turn.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2's Munkidori used Adrena-Brain.
+- Oponente2 moved 2 damage counters from Oponente2's Chi-Yu to Oponente2's Crustle.
+Oponente2 played Energy Recycler.
+- Oponente2 shuffled 4 cards into their deck.
+   • Basic Darkness Energy, Basic Darkness Energy, Basic Darkness Energy, Basic Darkness Energy
+Oponente2 ended their turn.
+
+GiovanniKA's Turn
+GiovanniKA drew Mega Kangaskhan ex.
+GiovanniKA's Mega Kangaskhan ex used Run Errand.
+- GiovanniKA drew 2 cards.
+   • Jumbo Ice Cream, Growing Grass Energy
+GiovanniKA attached Growing Grass Energy to Mega Kangaskhan ex on the Bench.
+GiovanniKA played Zinnia's Trust.
+- GiovanniKA's Mega Kangaskhan ex was switched with GiovanniKA's Mega Kangaskhan ex to become the Active Pokémon.
+- GiovanniKA attached Spiky Energy to Mega Kangaskhan ex in the Active Spot.
+GiovanniKA's Mega Kangaskhan ex is now in the Active Spot.
+GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2’s Chi-Yu for 350 damage.
+- Damage breakdown:
+   • Base damage: 200 damage
+   • 3 heads: 150 damage
+   • Total damage: 350 damage
+
+- GiovanniKA flipped 4 coins, and 3 landed on heads.
+Oponente2's Chi-Yu was Knocked Out!
+GiovanniKA took a Prize card.
+Switch was added to GiovanniKA's hand.
+Oponente2's Toxtricity is now in the Active Spot.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2 played Buddy-Buddy Poffin.
+- Oponente2 shuffled their deck.
+Oponente2's Toxtricity used Sinister Surge.
+- Oponente2 attached Basic Darkness Energy to Inkay on the Bench.
+- Oponente2 shuffled their deck.
+- Oponente2 put 2 damage counters on Oponente2's Inkay.
+Oponente2 retreated Toxtricity to the Bench.
+Oponente2's Inkay is now in the Active Spot.
+Oponente2 evolved Inkay to Mega Malamar ex in the Active Spot.
+Oponente2's Munkidori used Adrena-Brain.
+- Oponente2 moved 2 damage counters from Oponente2's Mega Malamar ex to Oponente2's Mega Kangaskhan ex.
+Oponente2's Mega Malamar ex used Psychic Marionette on GiovanniKA’s Mega Kangaskhan ex for 140 damage.
+- Damage breakdown:
+   • 2 Benched Pokémon: 140 damage
+
+Spiky Energy was activated.
+- Oponente2 put 2 damage counters on GiovanniKA's Mega Malamar ex.
+
+GiovanniKA's Turn
+GiovanniKA drew Hilda.
+GiovanniKA's Mega Kangaskhan ex used Run Errand.
+- GiovanniKA drew 2 cards.
+   • Boss's Orders, Growing Grass Energy
+GiovanniKA attached Growing Grass Energy to Crustle on the Bench.
+GiovanniKA played Jumbo Ice Cream.
+- GiovanniKA's Mega Kangaskhan ex healed 80 damage.
+GiovanniKA played Boss's Orders.
+- Oponente2's Munkidori was switched with Oponente2's Mega Malamar ex to become the Active Pokémon.
+Oponente2's Munkidori is now in the Active Spot.
+GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2’s Munkidori for 200 damage.
+- Damage breakdown:
+   • Base damage: 200 damage
+   • 0 heads: 0 damage
+   • Total damage: 200 damage
+
+- GiovanniKA flipped a coin and it landed on tails.
+Oponente2's Munkidori was Knocked Out!
+- 2 cards were discarded from Oponente2's Munkidori.
+   • Basic Darkness Energy, Basic Darkness Energy
+GiovanniKA took a Prize card.
+Team Rocket's Petrel was added to GiovanniKA's hand.
+Oponente2's Toxtricity is now in the Active Spot.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2 played Inkay to the Bench.
+Oponente2 retreated Toxtricity to the Bench.
+Oponente2's Toxel is now in the Active Spot.
+Oponente2's Toxel used Call for Family.
+- Oponente2 drew Fezandipiti ex and played it to the Bench.
+- Oponente2 shuffled their deck.
+
+GiovanniKA's Turn
+GiovanniKA drew Boss's Orders.
+GiovanniKA's Mega Kangaskhan ex used Run Errand.
+- GiovanniKA drew 2 cards.
+   • Mega Kangaskhan ex, Eri
+GiovanniKA played Boss's Orders.
+- Oponente2's Mega Malamar ex was switched with Oponente2's Toxel to become the Active Pokémon.
+Oponente2's Mega Malamar ex is now in the Active Spot.
+GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2’s Mega Malamar ex for 200 damage.
+- Damage breakdown:
+   • Base damage: 200 damage
+   • 0 heads: 0 damage
+   • Total damage: 200 damage
+
+- GiovanniKA flipped a coin and it landed on tails.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2 played Poké Pad.
+- Oponente2 drew Toxtricity.
+- Oponente2 shuffled their deck.
+Oponente2 evolved Toxel to Toxtricity on the Bench.
+Oponente2's Toxtricity used Sinister Surge.
+- Oponente2 attached Basic Darkness Energy to Fezandipiti ex on the Bench.
+- Oponente2 shuffled their deck.
+- Oponente2 put 2 damage counters on Oponente2's Fezandipiti ex.
+Oponente2's Toxtricity used Sinister Surge.
+- Oponente2 attached Basic Darkness Energy to Fezandipiti ex on the Bench.
+- Oponente2 shuffled their deck.
+- Oponente2 put 2 damage counters on Oponente2's Fezandipiti ex.
+Oponente2 attached Basic Darkness Energy to Mega Malamar ex in the Active Spot.
+Oponente2's Mega Malamar ex used Eerie Wave on GiovanniKA’s Mega Kangaskhan ex for 200 damage.
+Festival Grounds was activated.
+- Mega Kangaskhan ex cannot be affected by Special Conditions.
+Spiky Energy was activated.
+- Oponente2 put 2 damage counters on GiovanniKA's Mega Malamar ex.
+
+GiovanniKA's Turn
+GiovanniKA drew Tasty Rice Ball.
+GiovanniKA played Jumbo Ice Cream.
+- GiovanniKA's Mega Kangaskhan ex healed 80 damage.
+GiovanniKA played Tasty Rice Ball.
+- GiovanniKA's Mega Kangaskhan ex healed 90 damage.
+GiovanniKA played Team Rocket's Petrel.
+- GiovanniKA drew Hero's Cape.
+- GiovanniKA shuffled their deck.
+GiovanniKA attached Hero's Cape to Mega Kangaskhan ex in the Active Spot.
+GiovanniKA's Mega Kangaskhan ex used Run Errand.
+- GiovanniKA drew 2 cards.
+   • Boss's Orders, Spiky Energy
+GiovanniKA attached Spiky Energy to Crustle on the Bench.
+GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2’s Mega Malamar ex for 350 damage.
+- Damage breakdown:
+   • Base damage: 200 damage
+   • 3 heads: 150 damage
+   • Total damage: 350 damage
+
+- GiovanniKA flipped 4 coins, and 3 landed on heads.
+Oponente2's Mega Malamar ex was Knocked Out!
+- 4 cards were discarded from Oponente2's Mega Malamar ex.
+   • Basic Darkness Energy, Basic Darkness Energy, Basic Darkness Energy, Inkay
+GiovanniKA took 3 Prize cards.
+Growing Grass Energy was added to GiovanniKA's hand.
+Jumbo Ice Cream was added to GiovanniKA's hand.
+Crustle was added to GiovanniKA's hand.
+Oponente2's Inkay is now in the Active Spot.
+
+Oponente2's Turn
+Oponente2 drew a card.
+Oponente2 didn't take an action in time.
+
+GiovanniKA's Turn
+GiovanniKA drew Spiky Energy.
+GiovanniKA's Mega Kangaskhan ex used Rapid-Fire Combo on Oponente2’s Inkay for 250 damage.
+- Damage breakdown:
+   • Base damage: 200 damage
+   • 1 heads: 50 damage
+   • Total damage: 250 damage
+
+- GiovanniKA flipped 2 coins, and 1 landed on heads.
+Oponente2's Inkay was Knocked Out!
+GiovanniKA took a Prize card.
+Mist Energy was added to GiovanniKA's hand.
+All Prize cards taken. GiovanniKA wins.
 ```
 
