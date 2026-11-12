@@ -1,0 +1,284 @@
+"""Reconstrói, a partir do log, o que o jogador sabia em cada um dos seus turnos.
+
+Serve para analisar decisões sem hindsight: em cada turno, mostra a mão, a mesa, o descarte, as
+cartas ainda desconhecidas (deck + prizes), e o que o oponente tinha revelado até aquele momento.
+
+O log não marca de onde vem cada carta; algumas origens são deduzidas (ver comentários). Quando a
+contagem não fecha, o estado traz um aviso em vez de esconder a diferença.
+"""
+
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+
+from .parser import parse
+
+POKEMON_CAMPO = re.compile(r"^played (.+?) to the (Active Spot|Bench)\.$")
+ESTADIO = re.compile(r"^played (.+?) to the Stadium spot\.$")
+EVOLUIU = re.compile(r"^evolved (.+?) to (.+?) (?:on the Bench|in the Active Spot)\.$")
+LIGOU = re.compile(r"^attached (.+?) to (.+?) (?:on the Bench|in the Active Spot)\.?$")
+COMPROU_1 = re.compile(r"^drew (?!a card\.)(?!\d+ cards)(?!\d+ more card)(.+)\.$")
+COMPROU_N = re.compile(r"^drew (\d+) cards?( and played them to the Bench)?\.$")
+EMBARALHOU_N = re.compile(r"^shuffled (\d+) cards? into their deck\.$")
+EMBARALHOU_1 = re.compile(r"^shuffled (?!their deck)(?!\d+ cards?)(.+) into their deck\.$")
+DESCARTOU_N = re.compile(r"^discarded (\d+) cards?\.$")
+DESCARTOU_1 = re.compile(r"^discarded (.+)\.$")
+DESCARTADO_DE = re.compile(r"^(?:(\d+) cards were|(.+) was) discarded from (.+?)'s (.+)\.$")
+KO = re.compile(r"^(.+?)'s (.+) was Knocked Out!$")
+PRIZE = re.compile(r"^(.+) took (a|\d+) Prize cards?\.$")
+ADICIONADA = re.compile(r"^(.+) was added to (.+)'s hand\.$")
+ATIVO = re.compile(r"^(.+?)'s (.+) is now in the Active Spot\.$")
+MOVEU_MAO = re.compile(r"^moved (.+?)'s (.+) to their hand\.$")
+
+
+def _bullets(linha):
+    return [c.strip() for c in linha.strip()[1:].split(",") if c.strip()]
+
+
+def _menos(c: Counter, cartas):
+    for x in cartas:
+        if c[x] > 0:
+            c[x] -= 1
+    return +c
+
+
+@dataclass
+class Lado:
+    mao: Counter = field(default_factory=Counter)
+    mao_oculta: int = 0  # cartas na mão que o log não nomeia (após mulligan)
+    campo: Counter = field(default_factory=Counter)  # Pokémon, Energias e Ferramentas em jogo
+    descarte: Counter = field(default_factory=Counter)
+    estadio: str | None = None
+    ativo: str | None = None
+    deck: int = 47  # 60 − 7 da mão − 6 prizes
+    prizes: int = 6
+    revelados: Counter = field(default_factory=Counter)  # para o oponente: tudo que já mostrou
+
+
+@dataclass
+class Foto:
+    turno: int
+    eu: dict
+    oponente: dict
+    desconhecidas: Counter
+    aviso: str | None
+    acoes: list
+
+
+def reconstruir(texto: str, lista: dict):
+    """Devolve [Foto] — uma por turno do jogador, tirada logo depois da compra do turno."""
+    p = parse(texto)
+    eu, op = p.eu, p.oponente
+    L = {eu: Lado(), op: Lado()}
+    linhas = texto.replace("’", "'").splitlines()
+    fotos, turno, foto_pendente, acoes = [], 0, False, None
+    ko_pendente = {}  # dono -> nome do Pokémon nocauteado (para mover o próprio Pokémon ao descarte)
+    contexto = ""  # última linha principal, para deduzir a origem de efeitos
+
+    def proxima_lista(i):
+        return _bullets(linhas[i + 1]) if i + 1 < len(linhas) and linhas[i + 1].strip().startswith("•") else []
+
+    def foto():
+        d = Counter(lista)
+        for c in (L[eu].mao, L[eu].campo, L[eu].descarte):
+            d.subtract(c)
+        d = +d
+        esperado = L[eu].deck + L[eu].prizes + L[eu].mao_oculta
+        aviso = None
+        if sum(d.values()) != esperado:
+            aviso = (f"Contagem não fecha: lista − cartas conhecidas = {sum(d.values())}, mas deck + prizes"
+                     f"{' + mão oculta' if L[eu].mao_oculta else ''} = {esperado}. Lista desatualizada ou evento não entendido.")
+        resumo = lambda s: {"mao": dict(s.mao), "mao_oculta": s.mao_oculta, "campo": dict(s.campo),
+                            "descarte": dict(s.descarte), "estadio": s.estadio, "ativo": s.ativo,
+                            "deck": s.deck, "prizes": s.prizes, "revelados": dict(s.revelados)}
+        return Foto(turno, resumo(L[eu]), resumo(L[op]), d, aviso, [])
+
+    for i, linha in enumerate(linhas):
+        if linha.strip().startswith("•"):
+            if acoes is not None:
+                acoes.append(linha)
+            continue
+        if not linha.strip():
+            continue
+        sub = linha.startswith("- ")
+        t = linha[2:] if sub else linha
+        if not sub:
+            contexto = t
+
+        if m := re.match(r"^(.+)'s Turn$", t):
+            turno += 1
+            acoes = None
+            foto_pendente = m[1] == eu
+            continue
+
+        # quem é o ator
+        ator = next((j for j in (eu, op) if t.startswith(j + " ")), None)
+        acao = t[len(ator) + 1:] if ator else None
+        S = L[ator] if ator else None
+
+        if ator and acao.startswith("drew 7 cards for the opening hand"):
+            if ator == eu and (cs := _bullets(linhas[i + 2]) if i + 2 < len(linhas) and linhas[i + 2].strip().startswith("•") else []):
+                S.mao = Counter(cs)
+            continue
+        if ator and acao == "took a mulligan.":
+            if ator == eu:
+                S.mao, S.mao_oculta = Counter(), 7
+            continue
+        if ator and acao.startswith("drew 1 more card because"):
+            continue  # a carta vem na sub-linha seguinte
+
+        if m := PRIZE.match(t):
+            L[m[1]].prizes -= 1 if m[2] == "a" else int(m[2])
+        elif m := ADICIONADA.match(t):
+            if m[1] != "A card":
+                L[m[2]].mao[m[1]] += 1
+        elif m := KO.match(t):
+            dono = m[1]
+            ko_pendente[dono] = m[2]
+            L[dono].campo = _menos(L[dono].campo, [m[2]])
+            L[dono].descarte[m[2]] += 1
+            if dono == op:
+                L[op].revelados[m[2]] += 0
+        elif m := DESCARTADO_DE.match(t):
+            dono = m[3]
+            cartas = proxima_lista(i) if m[1] else [m[2]]
+            L[dono].campo = _menos(L[dono].campo, cartas)
+            L[dono].descarte.update(cartas)
+        elif m := ATIVO.match(t):
+            L[m[1]].ativo = m[2]
+        elif ator:
+            if m := COMPROU_1.match(acao):
+                S.mao[m[1]] += 1
+                S.deck -= 1
+                S.revelados[m[1]] += 1
+            elif m := COMPROU_N.match(acao):
+                n, cs = int(m[1]), proxima_lista(i)
+                S.deck -= n
+                if m[2]:
+                    S.campo.update(cs)
+                elif ator == eu:
+                    S.mao.update(cs)
+                S.revelados.update(cs)
+            elif acao == "drew a card.":
+                S.deck -= 1
+            elif m := EMBARALHOU_N.match(acao):
+                n, cs = int(m[1]), proxima_lista(i)
+                S.deck += n
+                if ator == eu:
+                    for c in cs:  # da mão nomeada; senão da parte não nomeada; senão do descarte
+                        if S.mao[c] > 0:
+                            S.mao[c] -= 1
+                        elif S.mao_oculta > 0:
+                            S.mao_oculta -= 1
+                        else:
+                            S.descarte = _menos(S.descarte, [c])
+                    S.mao = +S.mao
+                    if not cs:
+                        S.mao_oculta = max(0, S.mao_oculta - n)
+            elif m := EMBARALHOU_1.match(acao):
+                S.deck += 1
+                if S.mao[m[1]]:
+                    S.mao = _menos(S.mao, [m[1]])
+                else:
+                    S.descarte = _menos(S.descarte, [m[1]])
+            elif m := DESCARTOU_N.match(acao):
+                cs = proxima_lista(i)
+                S.mao = _menos(S.mao, cs) if ator == eu else S.mao
+                S.descarte.update(cs)
+                S.revelados.update(cs)
+            elif m := DESCARTOU_1.match(acao):
+                # Estádio substituído (sai da mesa) — único caso visto com uma carta só
+                if S.estadio == m[1]:
+                    S.estadio = None
+                S.descarte[m[1]] += 1
+            elif m := MOVEU_MAO.match(acao):
+                L[m[1]].descarte = _menos(L[m[1]].descarte, [m[2]])
+                L[m[1]].mao[m[2]] += 1
+            elif m := POKEMON_CAMPO.match(acao):
+                carta = m[1]
+                if not sub:
+                    _tira_da_mao(S, carta)
+                else:
+                    S.deck -= 1
+                S.campo[carta] += 1
+                S.revelados[carta] += 1
+                if m[2] == "Active Spot":
+                    S.ativo = carta
+            elif m := ESTADIO.match(acao):
+                _tira_da_mao(S, m[1])
+                for lado in L.values():  # o Estádio anterior sai via "discarded X"
+                    if lado.estadio and lado is not S:
+                        lado.estadio = None
+                S.estadio = m[1]
+                S.campo[m[1]] += 1
+                S.revelados[m[1]] += 1
+            elif m := EVOLUIU.match(acao):
+                if sub:
+                    S.deck -= 1  # evolução por efeito (ex.: Ascension) busca no deck
+                else:
+                    _tira_da_mao(S, m[2])
+                S.campo[m[2]] += 1
+                S.revelados[m[2]] += 1
+                if acao.endswith("in the Active Spot."):
+                    S.ativo = m[2]
+            elif m := LIGOU.match(acao):
+                carta = m[1]
+                if not sub:
+                    _tira_da_mao(S, carta)
+                    S.campo[carta] += 1
+                elif re.match(rf"^{re.escape(ator)}'s .+ used ", contexto):
+                    S.deck -= 1  # habilidade/ataque que liga Energia do deck (ex.: Azurill, Burning Charge)
+                    S.campo[carta] += 1
+                # demais casos (Handheld Fan, Zinnia's Trust): Energia movida dentro do campo
+                S.revelados[carta] += 1
+            elif acao.startswith("played ") and acao.endswith("."):
+                carta = acao[len("played "):-1]
+                if S.campo[carta] and carta not in S.mao:
+                    pass  # habilidade de Pokémon/Estádio em jogo mostrada como "played"
+                elif S.estadio == carta and not S.mao[carta]:
+                    pass
+                else:
+                    _tira_da_mao(S, carta)
+                    S.descarte[carta] += 1
+                    S.revelados[carta] += 1
+            elif m := re.match(r"^retreated (.+) to the Bench\.$", acao):
+                pass
+
+        if turno and foto_pendente and t.startswith(f"{eu} drew") and not sub:
+            fotos.append(foto())
+            acoes = fotos[-1].acoes
+            foto_pendente = False
+            continue
+        if acoes is not None and linha.strip():
+            acoes.append(linha)
+    return fotos
+
+
+def _tira_da_mao(S: Lado, carta):
+    if S.mao[carta] > 0:
+        S.mao[carta] -= 1
+        S.mao = +S.mao
+    elif S.mao_oculta > 0:
+        S.mao_oculta -= 1
+
+
+def formatar(f: Foto, eu: str, op: str):
+    def cartas(d):
+        return ", ".join(f"{n}x {c}" if n > 1 else c for c, n in sorted(d.items())) or "—"
+    E, O = f.eu, f.oponente
+    mao_n = sum(E["mao"].values()) + E["mao_oculta"]
+    out = [
+        f"### T{f.turno} — início do turno de {eu} (depois da compra)",
+        f"- Prizes restantes: {eu} {E['prizes']} · {op} {O['prizes']}",
+        f"- Minha mão ({mao_n}): {cartas(E['mao'])}" + (f" + {E['mao_oculta']} não nomeadas (mulligan)" if E["mao_oculta"] else ""),
+        f"- Meu Ativo: {E['ativo'] or '?'} · Em jogo: {cartas(E['campo'])}",
+        f"- Meu descarte: {cartas(E['descarte'])}",
+        f"- Deck: {E['deck']} cartas · Desconhecidas (deck + prizes): {sum(f.desconhecidas.values())} → {cartas(f.desconhecidas)}",
+        f"- Oponente: Ativo {O['ativo'] or '?'} · em jogo: {cartas(O['campo'])} · Estádio: {O['estadio'] or E['estadio'] or '—'}",
+        f"- Oponente já revelou (nomes): {', '.join(sorted(O['revelados'])) or '—'}",
+        f"- Oponente descarte: {cartas(O['descarte'])}",
+    ]
+    if f.aviso:
+        out.append(f"- ⚠ {f.aviso}")
+    out += ["- O que eu fiz neste turno:"] + [f"    {a}" for a in f.acoes if not a.endswith("'s Turn")]
+    return "\n".join(out)

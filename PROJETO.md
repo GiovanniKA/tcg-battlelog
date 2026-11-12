@@ -38,17 +38,19 @@ Nenhuma ferramenta junta registro automático, rastreamento ao vivo e análise h
 
 ---
 
-## 3. Princípio central: informação, não decisão
+## 3. Princípio central: informação ao vivo, análise depois
 
-**O app nunca sugere jogadas.** Ele só organiza e mostra informação que eu já tenho direito de saber como jogador:
+**Durante a partida, o app nunca sugere jogadas.** Ele só organiza e mostra informação que eu já tenho direito de saber como jogador:
 
 - A minha própria lista de deck
 - As cartas que eu já vi (mão, descarte, busca no deck)
 - O estado público da partida (o que está em jogo, prizes pegos, turnos)
 - O log oficial da partida
 
+**Depois da partida, a análise é livre:** um time de analistas (agentes do Claude Code) revisa as jogadas, as chances em cada momento, os matchups e a lista, e sugere mudanças. Ver o módulo M5.
+
 **Fora do escopo, sempre:**
-- Sugerir jogadas, alvos de Boss, ordem de ataque
+- Sugerir jogadas, alvos de Boss ou ordem de ataque **durante** a partida
 - Acessar informação oculta do oponente (mão dele, deck dele, prizes dele)
 - Automatizar qualquer ação dentro do jogo
 
@@ -88,6 +90,15 @@ N = cartas restantes no deck
 K = cópias da carta procurada ainda no deck
 n = cartas que serão compradas
 ```
+
+### M5 — Time de análise pós-partida
+Agentes do Claude Code (`.claude/agents/`), coordenados pela skill `/analisar`:
+- **Analista de jogadas:** revisa turno a turno, separa erro de azar, aponta linhas alternativas.
+- **Analista de deck:** uso de cada carta no histórico, cartas mortas, prizes, sugestões de lista.
+- **Analista de matchups:** como cada arquétipo me vence, plano de jogo por matchup.
+- **Treinador-chefe:** junta tudo num relatório em `relatorios/`.
+
+Os números (contagens, probabilidades) vêm do app, não do modelo.
 
 ### Protótipo: calculadora manual
 Antes de automatizar, um protótipo onde eu marco as cartas à mão serve para **validar a matemática e a interface** de M3 e M4. Ele é cansativo de usar em partida real, e por isso não é o produto final: é um passo para garantir que os cálculos estão certos antes de ligá-los à captura automática.
@@ -175,7 +186,7 @@ Treinador: 37
 2 Switch
 1 Buddy-Buddy Poffin
 1 Ultra Ball
-1 Special Red Card
+1 Zinnia's Trust
 1 Hero's Cape
 1 Handheld Fan
 1 Lumiose City
@@ -191,7 +202,7 @@ Energia: 12
 > Sem o 3º Pokégear: 3 Hilda e 2 Pokégear.
 
 **Perguntas que este deck quer responder:**
-- O Special Red Card (que entrou no lugar da Zinnia's Trust) está sendo usado? Em que turno?
+- A Zinnia's Trust (em teste de novo; a troca pelo Special Red Card não foi feita) está sendo usada? Em que turno?
 - Com quantos Pokémon Básicos eu abro, e quantas vezes abro com o Azurill?
 - Com que frequência as Growing Grass (única fonte de Grass do Crustle) vão para os prizes?
 - Quantos turnos duram minhas partidas, e quantas chegam perto do limite de tempo?

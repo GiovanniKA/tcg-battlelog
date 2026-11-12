@@ -169,6 +169,25 @@ class TestAmostraIronThornsVitoria(unittest.TestCase):
         self.assertNotIn("Iron Thorns ex", vistas)
 
 
+class TestAmostraFlareonKoDuplo(unittest.TestCase):
+    def test_ko_duplo_e_3_prizes(self):
+        p = parse((AMOSTRAS / "2026-11-11_vs-kangaskhan-flareon_derrota.txt").read_text(encoding="utf-8"))
+        self.assertEqual((p.resultado, p.turnos), ("derrota", 11))
+        self.assertEqual(p.prizes, {"GiovanniKA": 1, "Oponente13": 5})
+        self.assertEqual(p.meus_prizes, ["Jumbo Ice Cream"])
+        self.assertIn("Flareon ex", p.pokemon_oponente)
+        self.assertEqual(p.jogadas[-1], (10, "Boss's Orders"))
+
+
+class TestAmostraDragapultZinnia(unittest.TestCase):
+    def test_zinnia_jogada_e_prizes(self):
+        p = parse((AMOSTRAS / "2026-11-11_vs-dragapult-dusknoir_vitoria_desistencia.txt").read_text(encoding="utf-8"))
+        self.assertEqual((p.resultado, p.motivo), ("vitoria", "Opponent conceded."))
+        self.assertEqual(p.prizes, {"GiovanniKA": 3, "Oponente10": 2})
+        self.assertEqual(p.meus_prizes, ["Boss's Orders", "Mist Energy", "Mega Kangaskhan ex"])
+        self.assertIn((10, "Zinnia's Trust"), p.jogadas)
+
+
 class TestCasosSinteticos(unittest.TestCase):
     def test_habilidade_jogada_como_played_nao_conta_como_carta(self):
         # O log mostra a habilidade do Dudunsparce como "played Dudunsparce."

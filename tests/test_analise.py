@@ -34,9 +34,19 @@ class TestAnalise(unittest.TestCase):
         self.assertIn("Indo em 2º: 1V 1D (50%)", texto)
         self.assertIn("- Alakazam / Dudunsparce: 0V 1D (0%)", texto)
         self.assertIn("Dwebble | 3 | 3 | 2/4 | 2 | 0", texto)
-        self.assertIn("Special Red Card | 1 | 0 | 0/4 | 0 | 0", texto)
+        self.assertIn("Zinnia's Trust | 1 | 0 | 0/4 | 0 | 0", texto)
         self.assertIn("Growing Grass Energy | 4 | 3 | 2/4 | 1 | 1", texto)
-        self.assertIn("(lista desatualizada?): Zinnia's Trust", texto)
+        self.assertNotIn("lista desatualizada", texto)
+
+    def test_dossie_de_uma_partida(self):
+        con = historico.conectar(":memory:")
+        historico.registrar(con, (AMOSTRAS / "2026-11-11_vs-iron-thorns_vitoria.txt").read_text(encoding="utf-8"))
+        texto = analise.dossie(historico.listar(con), analise.ler_deck(), analise.ler_arquetipos())
+        self.assertIn("## Partida #1", texto)
+        self.assertIn("vitoria vs Oponente6", texto)
+        self.assertIn("Prizes que eu peguei: Team Rocket's Petrel, Hilda", texto)
+        self.assertIn("  - T14: Pokégear 3.0, Pokégear 3.0", texto)
+        self.assertIn("No Benched Pokémon for backup. GiovanniKA wins.", texto)
 
 
 if __name__ == "__main__":

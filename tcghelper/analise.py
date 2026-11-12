@@ -9,13 +9,17 @@ DECK_PADRAO = RAIZ / "decks" / "kangaskhan-crustle.txt"
 ARQUETIPOS_PADRAO = RAIZ / "arquetipos.txt"
 
 
-def ler_deck(caminho=DECK_PADRAO):
+def ler_lista(texto):
     """Lista no formato do Live/Limitless ("4 Nome [SET 123]"). Devolve {carta: cópias}."""
     deck = {}
-    for linha in Path(caminho).read_text(encoding="utf-8").splitlines():
+    for linha in texto.splitlines():
         if m := re.match(r"^(\d+) (.+?)(?: [A-Z0-9-]{2,5} \d+)?$", linha.strip()):
             deck[m[2]] = deck.get(m[2], 0) + int(m[1])
     return deck
+
+
+def ler_deck(caminho=DECK_PADRAO):
+    return ler_lista(Path(caminho).read_text(encoding="utf-8"))
 
 
 def ler_arquetipos(caminho=ARQUETIPOS_PADRAO):
@@ -87,4 +91,42 @@ def painel(partidas, deck, regras):
     if fora:
         out += ["", "Cartas que apareceram nas partidas mas não estão na lista do deck "
                 "(lista desatualizada?): " + ", ".join(fora)]
+    return "\n".join(out)
+
+
+def ficha(i, data, p, regras, deck=None):
+    """Resumo de uma partida + log completo, em Markdown."""
+    por_turno = defaultdict(list)
+    for t, c in p.jogadas:
+        por_turno[t].append(c)
+    out = [
+        f"## Partida #{i} ({data[:10]}) — {p.resultado} vs {p.oponente}",
+        f"- Arquétipo do oponente: {arquetipo(p.pokemon_oponente, regras)} "
+        f"({', '.join(p.pokemon_oponente)})",
+        f"- Eu fui {'1º' if p.comecou == p.eu else '2º'}; {p.turnos} turnos; "
+        f"prizes {p.prizes[p.eu]}x{p.prizes[p.oponente]}; mulligans meus {p.mulligans[p.eu]}",
+        f"- Fim: {p.motivo}",
+        f"- Mão inicial: {', '.join(p.mao_inicial) if p.mao_inicial else 'desconhecida (mulligan)'}",
+        f"- Prizes que eu peguei: {', '.join(p.meus_prizes) or 'nenhum'}",
+        "- Cartas que joguei da mão, por turno (turno 0 = Setup):",
+    ]
+    out += [f"  - T{t}: {', '.join(cs)}" for t, cs in sorted(por_turno.items())]
+    if deck:
+        from . import estado
+        out += ["", "### O que eu sabia no início de cada turno meu (sem hindsight)",
+                "Reconstruído do log e da lista. Use isto para julgar cada decisão só com a informação do momento.", ""]
+        out += [estado.formatar(f, p.eu, p.oponente) + "\n" for f in estado.reconstruir(p.log, deck)]
+    out += ["", "### Log completo", "```", p.log.strip(), "```"]
+    return "\n".join(out)
+
+
+def dossie(itens, deck, regras, nome_deck="?"):
+    """itens: [(id, data, Partida)] a analisar; o painel usa só esses itens.
+    deck: lista usada nessas partidas; nome_deck: nome e versão, para o time saber o que está analisando."""
+    lista = "\n".join(f"{c} {n}" for n, c in deck.items())
+    out = ["# Dossiê para análise", "", f"## Deck do jogador: {nome_deck}",
+           f"Lista ({sum(deck.values())} cartas):", "```", lista, "```", ""]
+    if len(itens) > 1:
+        out += [painel([p for _, _, p in itens], deck, regras), ""]
+    out += [ficha(i, d, p, regras, deck) + "\n" for i, d, p in itens]
     return "\n".join(out)

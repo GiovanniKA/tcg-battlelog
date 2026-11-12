@@ -31,6 +31,7 @@ class Partida:
     pokemon_oponente: list = field(default_factory=list)
     meus_prizes: list = field(default_factory=list)  # o log nomeia os prizes que eu pego (os do oponente, não)
     cartas_vistas: set = field(default_factory=set)  # nomes de cartas minhas que apareceram no log
+    log: str = ""  # texto original
 
     @property
     def resultado(self):
@@ -45,7 +46,7 @@ def _bullets(linha):
 
 def parse(texto: str) -> Partida:
     linhas = texto.replace("’", "'").splitlines()
-    p = Partida()
+    p = Partida(log=texto)
 
     # 1ª passada: quem sou eu (a única mão inicial listada) e quem é o oponente.
     jogadores = []
