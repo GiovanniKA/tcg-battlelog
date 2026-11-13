@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<!-- O servidor troca o marcador pelo token da sessão; a API só responde a quem o envia (ver tcghelper/web.py). -->
+<meta name="tcg-token" content="{{TOKEN}}">
+<title>Professor de Bolso</title>
+<!-- Ícone próprio: uma carta em branco com um visto. Nenhuma marca oficial. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='3' fill='%234b44c8'/%3E%3Cpath d='M11 16.5l3.5 3.5 6.5-7' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-i18n="pular">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-in">
+    <p class="marca" translate="no">Professor de Bolso</p>
+
+    <nav class="abas vidro" aria-label="Seções" data-i18n-aria="secoes">
+      <a href="#inicio" data-aba="inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4z"/></svg>
+        <span data-i18n="aba_inicio">Início</span>
+      </a>
+      <a href="#trilha" data-aba="trilha">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c0-5 12-3 12-8S6 9 6 4"/><circle cx="6" cy="4" r="1.5"/><circle cx="6" cy="20" r="1.5"/></svg>
+        <span data-i18n="aba_trilha">Trilha</span>
+      </a>
+      <a href="#treino" data-aba="treino">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="11" height="15" rx="2"/><path d="M8.5 21h8.5a2 2 0 0 0 2-2V7.5"/></svg>
+        <span data-i18n="aba_treino">Treino</span>
+      </a>
+      <a href="#relatorio" data-aba="relatorio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M10 12h5M10 16h5"/></svg>
+        <span data-i18n="aba_relatorio">Relatório</span>
+      </a>
+    </nav>
+
+    <div class="topo-fim">
+      <p class="contador" id="sequencia" hidden></p>
+      <p class="contador" id="xp" hidden></p>
+      <button type="button" class="btn compacto" id="idioma"></button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+  <p class="aviso" id="erro-geral" role="alert" hidden></p>
+
+  <section id="tela-inicio" aria-labelledby="t-inicio" hidden>
+    <h1 id="t-inicio" tabindex="-1" data-i18n="aba_inicio">Início</h1>
+    <div class="colunas">
+      <div class="coluna">
+        <form class="grupo" id="form-log" novalidate>
+          <h2 data-i18n="registrar_titulo">Registrar partida</h2>
+          <label for="log" data-i18n="registrar_rotulo">Battle Log, copiado no fim da partida</label>
+          <textarea id="log" name="log" rows="6" spellcheck="false" autocomplete="off"
+                    aria-describedby="log-msg" placeholder="Setup&#10;Jogador chose tails for the opening coin flip…"></textarea>
+          <div class="acoes">
+            <button type="submit" class="btn primario" id="registrar" data-i18n="registrar_botao">Registrar partida</button>
+            <p class="nota" id="log-msg" role="status"></p>
+          </div>
+        </form>
+
+        <section class="grupo" aria-labelledby="t-partidas">
+          <h2 id="t-partidas" data-i18n="partidas_titulo">Partidas</h2>
+          <p class="nota" id="deck-atual"></p>
+          <ul class="linhas" id="partidas"></ul>
+        </section>
+      </div>
+
+      <div class="coluna">
+        <section class="grupo destaque" aria-labelledby="t-licao">
+          <h2 id="t-licao" data-i18n="licao_titulo">Lição do dia</h2>
+          <div id="licao-do-dia"></div>
+        </section>
+
+        <section class="grupo" aria-labelledby="t-placar">
+          <h2 id="t-placar" data-i18n="placar_titulo">Placar</h2>
+          <dl class="placar" id="placar"></dl>
+        </section>
+
+        <section class="grupo" aria-labelledby="t-padroes">
+          <h2 id="t-padroes" data-i18n="padroes_titulo">Padrões de decisão</h2>
+          <ul class="linhas" id="padroes"></ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="tela-trilha" aria-labelledby="t-trilha" hidden>
+    <h1 id="t-trilha" tabindex="-1" data-i18n="aba_trilha">Trilha</h1>
+    <p class="nota conteudo-pt" data-i18n="conteudo_pt" hidden></p>
+    <div class="estreita" id="trilha"></div>
+  </section>
+
+  <section id="tela-treino" aria-labelledby="t-treino" hidden>
+    <h1 id="t-treino" tabindex="-1" data-i18n="treino_titulo">O que você faria?</h1>
+    <p class="nota conteudo-pt" data-i18n="conteudo_pt" hidden></p>
+    <div class="estreita" id="treino"></div>
+  </section>
+
+  <section id="tela-relatorio" aria-labelledby="t-relatorio" hidden>
+    <h1 id="t-relatorio" tabindex="-1" data-i18n="aba_relatorio">Relatório</h1>
+    <p class="nota conteudo-pt" data-i18n="conteudo_pt" hidden></p>
+    <div class="estreita" id="relatorio"></div>
+  </section>
+
+  <noscript><p class="aviso">Este site precisa de JavaScript para ler o histórico local.</p></noscript>
+</main>
+</body>
+</html>

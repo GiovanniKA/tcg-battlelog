@@ -11,7 +11,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-from .parser import parse
+from .parser import TURNO, parse
 
 POKEMON_CAMPO = re.compile(r"^played (.+?) to the (Active Spot|Bench)\.$")
 ESTADIO = re.compile(r"^played (.+?) to the Stadium spot\.$")
@@ -129,7 +129,7 @@ def _reconstruir(texto, lista, ocultas_iniciais):
         if not sub:
             contexto = t
 
-        if m := re.match(r"^(.+)'s Turn$", t):
+        if m := TURNO.match(t):
             turno += 1
             acoes = None
             foto_pendente = m[1] == eu

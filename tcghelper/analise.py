@@ -56,6 +56,22 @@ def _vd(lista):
     return f"{v}V {d}D ({pct})"
 
 
+def numeros(partidas, arquetipos):
+    """Os números do painel como dados (para o site): placar geral, por ordem e por matchup."""
+    def vd(lista):
+        return {"vitorias": sum(p.resultado == "vitoria" for p in lista),
+                "derrotas": sum(p.resultado == "derrota" for p in lista)}
+    por_arq = defaultdict(list)
+    for p in partidas:
+        por_arq[arquetipo(p.pokemon_oponente, arquetipos)].append(p)
+    return {
+        "partidas": len(partidas), **vd(partidas),
+        "primeiro": vd([p for p in partidas if p.comecou == p.eu]),
+        "segundo": vd([p for p in partidas if p.comecou != p.eu]),
+        "matchups": [{"arquetipo": a, **vd(ps)} for a, ps in sorted(por_arq.items(), key=lambda x: (-len(x[1]), x[0]))],
+    }
+
+
 def painel(partidas, deck, arquetipos):
     """partidas: lista de Partida (do parser)."""
     if not partidas:

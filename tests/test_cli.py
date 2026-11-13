@@ -45,6 +45,9 @@ class TestCLI(unittest.TestCase):
             ("painel",),
             ("registrar", "/nao/existe.txt"),
             ("deck", "atribuir", "99", "1"),
+            ("web", "--porta", "abc"),
+            ("web", "--porta", "99999"),
+            ("web", "--nada"),
         ]
         for args in casos:
             codigo, _, err = self.rodar(*args)

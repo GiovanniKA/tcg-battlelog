@@ -25,12 +25,17 @@ Só análise **pós-partida**. Durante uma partida, recuse (seção 3 do PROJETO
    mkdir -p relatorios && python3 -m tcghelper exportar <argumentos> > relatorios/dossie-<AAAA-MM-DD>-<escopo>.md
    ```
    `<escopo>` = `ultima`, `todas` ou os IDs unidos por `-`. Se falhar ou não houver partidas, pare e avise.
+   **Economia de contexto:** para cada partida que vai para um `analista-jogadas`, gere também um dossiê só dela:
+   ```bash
+   python3 -m tcghelper exportar <ID> > relatorios/dossie-<AAAA-MM-DD>-<ID>.md
+   ```
+   Passe ao analista de jogadas só esse arquivo. O dossiê completo fica para o `analista-deck` e o `analista-matchups`, que precisam ver todas as partidas.
 
 2. **Memória.** Leia o relatório anterior mais recente em `relatorios/` e `relatorios/padroes.md`. Se `padroes.md` não existir, crie-o com o cabeçalho `| Padrão | Partidas (turno) | Regra prática | Status |`. Passe os dois caminhos aos analistas.
 
 3. **Especialistas em paralelo.** Numa única mensagem, chame com o caminho do dossiê:
    - `analista-matchups`: um bloco por arquétipo, com o conceito de cada matchup;
-   - `analista-jogadas`: um agente por partida, no máximo 4 em paralelo, começando pelas derrotas e pelas mais longas. Junte as partidas curtas (até 6 turnos) num agente só;
+   - `analista-jogadas`: um agente por partida, cada um com o dossiê só da sua partida. No máximo 4 em paralelo, começando pelas derrotas e pelas mais longas. Junte as partidas curtas (até 6 turnos) num agente só, com os dossiês delas;
    - `analista-deck`: diagnóstico da lista.
 
 4. **Rascunho do treinador-chefe:** `relatorios/<AAAA-MM-DD>-<escopo>-rascunho.md`.
@@ -38,7 +43,7 @@ Só análise **pós-partida**. Durante uma partida, recuse (seção 3 do PROJETO
    - Resolva cada divergência de forma explícita: "o analista A dizia X, o B dizia Y; fica Y porque [log Tn]".
    - Corte o que não tiver etiqueta de origem.
 
-5. **Professor.** Chame o `professor` com o rascunho, o dossiê, o relatório anterior e `padroes.md`. Ele escreve o relatório no template abaixo, sem mudar fatos nem vereditos.
+5. **Professor.** Chame o `professor` com o rascunho, o dossiê, o relatório anterior e `padroes.md`. Ele escreve o relatório no template abaixo, com o bloco de treinos no fim, sem mudar fatos nem vereditos.
 
 6. **Revisão.** Chame o `revisor` com o texto do professor e o dossiê.
    - Corrija cada problema apontado.
@@ -81,4 +86,23 @@ Só análise **pós-partida**. Durante uma partida, recuse (seção 3 do PROJETO
 ## Matchups e leitura dos oponentes
 ## A lista (sinais, chances; mudanças só com 5 ou mais partidas da versão; saída do validador)
 ## Limites desta análise
+## Treinos
+<bloco ```json com os exercícios do site; formato abaixo>
 ```
+
+### Bloco de treinos (alimenta a aba Treino do site)
+A última seção do relatório é `## Treinos`, com um bloco ```json. Cada ponto de decisão das lições que tenha uma alternativa clara vira um exercício:
+
+```json
+[{"partida": 4, "turno": 8, "licao": 1,
+  "contexto": "<o que o estado não mostra: HP restante, Energias em cada Pokémon, o que já foi revelado>",
+  "alternativas": [
+    {"texto": "<sequência legal>", "certo": false, "explicacao": "<o porquê, com a conta>"},
+    {"texto": "<sequência legal>", "certo": true, "explicacao": "<o porquê, com a conta>"}]}]
+```
+
+- `partida` e `turno` têm de existir em `python3 -m tcghelper estado ID TURNO`: o site monta a mão e a mesa a partir dele.
+- De 2 a 4 alternativas, **todas legais** naquele estado, e exatamente uma com `"certo": true`. A linha jogada entra como alternativa.
+- Nada de hindsight no `contexto` nem nas explicações. Só entra o que o relatório já sustenta com etiqueta de origem.
+- Sem ponto de decisão claro, o bloco fica `[]`.
+- O revisor confere o bloco como confere as lições.

@@ -60,7 +60,9 @@ Listei tudo o que mudou no disco durante uma partida (mirror de Crustle):
 8. **Busca que não acha nada.** Pokégear 3.0 sem Apoiador aparece só como `- GiovanniKA shuffled their deck.`
 9. **Dono errado também na Spiky Energy:** `Oponente6 put 2 damage counters on GiovanniKA's Iron Thorns ex`.
 10. **Estádio Lendário (DLR) em duas metades:** `X attached Legendary Pyroduct to Legendary Pyroduct.` junta as metades, depois `X played Legendary Pyroduct to the Stadium spot.`. São 2 cartas saindo da mão. O `estado.py` hoje conta 1; se o jogador usar um Estádio Lendário, é preciso tratar.
-11. **Apóstrofo dentro do nome da carta.** `Oponente9's Hop's Zacian ex used ...`. O parser separa pelo nome do jogador, não pelo primeiro `'s`.
+11. **Cabeçalho de turno numerado em logs antigos:** `Turn # 1 - Fulano's Turn` (já tratado).
+12. **Iono (a conferir):** segundo outro projeto, o log mostra a compra duas vezes para o mesmo jogador. Ainda não temos log com Iono.
+13. **Apóstrofo dentro do nome da carta.** `Oponente9's Hop's Zacian ex used ...`. O parser separa pelo nome do jogador, não pelo primeiro `'s`.
 
 ### Mulligan (2ª amostra)
 ```

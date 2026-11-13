@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 ABERTURA = re.compile(r"^(.+) drew 7 cards for the opening hand\.$")
 MULLIGAN = re.compile(r"^(.+) took a mulligan\.$")
 PRIMEIRO = re.compile(r"^(.+) decided to go (first|second)\.$")
-TURNO = re.compile(r"^(.+)'s Turn$")
+# Cabeçalho de turno. Logs mais antigos do Live numeram: "Turn # 1 - Fulano's Turn".
+TURNO = re.compile(r"^(?:Turn # \d+ - )?(.+)'s Turn$")
 PRIZE = re.compile(r"^(.+) took (a|\d+) Prize cards?\.$")
 POKEMON_NO_CAMPO = re.compile(r"^(.+?) to the (?:Active Spot|Bench)\.$")
 EVOLUCAO = re.compile(r"^.+? to (.+?) (?:on the Bench|in the Active Spot)\.$")

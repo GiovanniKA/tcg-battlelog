@@ -23,3 +23,5 @@ Você é o professor do conselho: o melhor instrutor de Pokémon TCG que o jogad
 
 ## O que entregar
 O relatório completo em Markdown, no template da skill `analisar`. O veredito vem em 3 linhas. Cada lição traz o turno e a partida de onde saiu. Inclua uma seção "Exercício para as próximas partidas": 1 ou 2 coisas concretas para o jogador prestar atenção e anotar.
+
+Feche o relatório com a seção `## Treinos` (bloco JSON descrito na skill `analisar`): os pontos de decisão das lições viram exercícios para o site, com alternativas legais e a explicação de cada uma.

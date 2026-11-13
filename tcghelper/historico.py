@@ -11,13 +11,14 @@ cria uma nova versão; as partidas antigas continuam ligadas à versão em que f
 import hashlib
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .parser import parse
 
 # O banco fica em dados/ na raiz do projeto; TCGHELPER_DB permite apontar para outro arquivo.
 DB_PADRAO = Path(os.environ.get("TCGHELPER_DB") or Path(__file__).resolve().parent.parent / "dados" / "historico.db")
+XP_POR_TREINO = 20  # pontos por treino acertado (cada treino conta uma vez)
 MAX_LOG = 1_000_000  # caracteres; um Battle Log real tem ~5–30 mil. Evita entradas absurdas (ex.: pela web).
 
 SCHEMA = """
@@ -33,6 +34,12 @@ CREATE TABLE IF NOT EXISTS decks (
     nome TEXT NOT NULL,
     lista TEXT NOT NULL,
     criado_em TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS progresso (
+    id INTEGER PRIMARY KEY,
+    treino TEXT NOT NULL,
+    acertou INTEGER NOT NULL,
+    feito_em TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS config (
     chave TEXT PRIMARY KEY,
@@ -118,6 +125,13 @@ def registrar(con, log: str):
     return p, cur.rowcount == 1
 
 
+def id_do_log(con, log: str):
+    """ID da partida que tem este log, ou None."""
+    h = hashlib.sha256(log.strip().replace("\r\n", "\n").encode()).hexdigest()
+    linha = con.execute("SELECT id FROM partidas WHERE hash = ?", (h,)).fetchone()
+    return linha[0] if linha else None
+
+
 def listar(con, nome_deck=None):
     """[(id, registrada_em, Partida)] em ordem de registro; nome_deck filtra por deck (todas as versões)."""
     sql = "SELECT p.id, p.registrada_em, p.log FROM partidas p LEFT JOIN decks d ON d.id = p.deck_id"
@@ -130,3 +144,25 @@ def listar(con, nome_deck=None):
 def deck_da_partida(con, partida_id):
     linha = con.execute("SELECT deck_id FROM partidas WHERE id = ?", (partida_id,)).fetchone()
     return deck(con, linha[0]) if linha and linha[0] else None
+
+
+# ---------- progresso nos treinos ----------
+
+def registrar_treino(con, treino: str, acertou: bool, quando=None):
+    """Guarda uma tentativa de treino. treino é o identificador do exercício (relatório#número)."""
+    con.execute("INSERT INTO progresso (treino, acertou, feito_em) VALUES (?,?,?)",
+                (treino, int(acertou), quando or _agora()))
+    con.commit()
+
+
+def progresso(con, hoje=None):
+    """{xp, sequencia, certos}. A sequência são os dias seguidos com treino, terminando hoje ou ontem."""
+    certos = [t for (t,) in con.execute("SELECT DISTINCT treino FROM progresso WHERE acertou = 1 ORDER BY treino")]
+    dias = {d for (d,) in con.execute("SELECT DISTINCT substr(feito_em, 1, 10) FROM progresso")}
+    dia = date.fromisoformat(hoje) if hoje else date.today()
+    if dia.isoformat() not in dias:  # hoje ainda não treinou: a sequência de ontem continua valendo
+        dia -= timedelta(days=1)
+    sequencia = 0
+    while dia.isoformat() in dias:
+        sequencia, dia = sequencia + 1, dia - timedelta(days=1)
+    return {"xp": XP_POR_TREINO * len(certos), "sequencia": sequencia, "certos": certos}

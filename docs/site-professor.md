@@ -1,5 +1,7 @@
 # Site "Professor de Bolso" — rascunho para a beta
 
+> **Atualização de 2026-11-13:** a beta foi construída a partir deste briefing. O código está em `tcghelper/web.py` e `tcghelper/site/`, o visual em [DESIGN.md](../DESIGN.md) e a situação em [PROXIMOS-PASSOS.md](../PROXIMOS-PASSOS.md). Diferenças em relação ao rascunho: `/api/treinos`, `/api/treinos/responder` e `/api/progresso` foram acrescentados, e o XP vem do servidor.
+
 Protótipo clicável: [web/prototipo/index.html](../web/prototipo/index.html). É um arquivo único, sem dependências, com dados reais das 8 partidas. Este documento é o briefing para continuar o site (sessão de 2026-11-12 à noite).
 
 ## A ideia

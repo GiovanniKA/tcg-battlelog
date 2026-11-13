@@ -15,15 +15,17 @@ Uso:
   python3 -m tcghelper chance N K n            # N desconhecidas, K cópias, n compras (ou prizes restantes)
   python3 -m tcghelper validar                 # checa a lista do deck atual contra as regras
   python3 -m tcghelper troca "-1 Carta A" "+1 Carta B"   # testa uma troca na lista atual (regras e 60 cartas)
+  python3 -m tcghelper web [--porta N] [--sem-abrir]     # site local "Professor de Bolso" (só em 127.0.0.1)
 """
 
 import os
 import sqlite3
 import sys
+import webbrowser
 from contextlib import closing
 from pathlib import Path
 
-from . import analise, estado, historico, regras
+from . import analise, estado, historico, regras, web
 from .probabilidade import exatamente, pelo_menos
 
 SEM_DECK = 'Nenhum deck definido. Use: deck definir "Nome" lista.txt'
@@ -200,6 +202,30 @@ def cmd_validar_ou_troca(con, args, troca):
     return 1 if problemas else 0
 
 
+def cmd_web(con, args):
+    porta, abrir = web.PORTA_PADRAO, "--sem-abrir" not in args
+    args = [a for a in args if a != "--sem-abrir"]
+    if args[:1] == ["--porta"] and len(args) == 2:
+        porta = _inteiro(args[1], "A porta")
+    elif args:
+        raise ErroDeUso("Uso: web [--porta N] [--sem-abrir]")
+    caminho_db = con.execute("PRAGMA database_list").fetchone()[2]  # o mesmo banco que o CLI abriu
+    try:
+        srv = web.criar_servidor(caminho_db, porta)
+    except (OSError, OverflowError) as e:
+        raise ErroDeUso(f"Não consegui abrir a porta {porta}: {e}. Tente: web --porta 8766") from None
+    url = f"http://127.0.0.1:{srv.server_address[1]}/"
+    print(f"Professor de Bolso em {url} (Ctrl+C para encerrar)")
+    if abrir:
+        webbrowser.open(url)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nEncerrado.")
+    finally:
+        srv.server_close()
+
+
 COMANDOS = {
     "deck": cmd_deck,
     "registrar": cmd_registrar,
@@ -210,6 +236,7 @@ COMANDOS = {
     "chance": cmd_chance,
     "validar": lambda con, args: cmd_validar_ou_troca(con, args, troca=False),
     "troca": lambda con, args: cmd_validar_ou_troca(con, args, troca=True),
+    "web": cmd_web,
 }
 
 

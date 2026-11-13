@@ -49,6 +49,19 @@ class TestEstado(unittest.TestCase):
             for foto in estado.reconstruir(f.read_text(encoding="utf-8"), lista):
                 self.assertGreaterEqual(foto.oponente["mao_n"], 0, f"{f.name} T{foto.turno}")
 
+    def test_cabecalho_de_turno_numerado(self):
+        # Formato de logs mais antigos do Live: "Turn # N - Jogador's Turn".
+        log = (
+            "Setup\nA decided to go first.\nA drew 7 cards for the opening hand.\n- 7 drawn cards.\n"
+            "B drew 7 cards for the opening hand.\n- 7 drawn cards.\n   • Raikou V, Ultra Ball\n"
+            "A played Drifloon to the Active Spot.\nB played Raikou V to the Active Spot.\n\n"
+            "Turn # 1 - A's Turn\nA drew a card.\nA ended their turn.\n\n"
+            "Turn # 1 - B's Turn\nB drew Ultra Ball.\nB played Ultra Ball.\n"
+        )
+        fotos = estado.reconstruir(log, {"Raikou V": 1, "Ultra Ball": 2})
+        self.assertEqual([f.turno for f in fotos], [2])
+        self.assertEqual(fotos[0].eu["mao"], {"Ultra Ball": 2})
+
 
 if __name__ == "__main__":
     unittest.main()
