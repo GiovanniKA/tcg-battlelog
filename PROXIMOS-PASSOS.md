@@ -17,6 +17,13 @@ Atualizado em 2026-11-13. As fases seguem o [PROJETO.md](PROJETO.md).
   - base de conhecimento.
 - **Fase 3 (probabilidades):** `chance` e validador de lista prontos. A calculadora ao vivo ainda não existe.
 
+## Redesenho visual (em andamento desde 2026-11-17)
+O visual do site foi reprovado e está sendo refeito: referências → decisões → maquetes → aprovação → código, tela por tela. Direção em [DESIGN.md](DESIGN.md) ("Direção do redesenho"); maquetes em `web/maquetes/`.
+- **Times (decidido em 2026-11-17):** os temas B "Elétrico" (azul-noite, amarelo) e C "Framboesa" (ameixa, rosa) não competem mais. O usuário escolhe um de dois times rivais, e cada time tem mascote e líder próprios (o líder é quem ensina). Tudo original, nada oficial da Pokémon.
+- **Decidido na mesma data:** Time Faísca (pressão) x Time Aurora (controle); o estilo do líder só aparece em decisões sem caminho 100% certo; placar semanal contra um rival simulado; escolha na boas-vindas e troca nos ajustes; mascotes e líderes em esboço SVG, arte final depois. Detalhes no DESIGN.md.
+- **Para o site real:** o conselho precisa marcar no bloco `## Treinos` quais decisões são discutíveis e o que cada estilo faria (campo novo, a definir na skill `analisar`).
+- **Depois:** maquete da escolha do time e das telas com mascote e líder; aprovada, aplicar no site na ordem Treino → Trilha e Lição → Início → Relatório.
+
 ## Agora: site "Professor de Bolso" (beta web local)
 Situação em 2026-11-13: **a beta roda com dados reais.** `python3 -m tcghelper web` abre o site em `http://127.0.0.1:8765/`.
 

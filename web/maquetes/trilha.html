@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquete · Trilha</title>
+<!-- MAQUETE ESTÁTICA (redesenho, 2026-11-17). Não faz parte do site. Temas B e C: ?tema=b ou ?tema=c.
+     Dados reais do histórico e do relatório de 2026-11-12. Imagens em dados/ (fora do Git). -->
+<link rel="stylesheet" href="maquete.css">
+</head>
+<body>
+<header class="nav">
+  <p class="marca">Professor <i>de</i> Bolso</p>
+  <nav class="abas" aria-label="Seções">
+    <a class="cortado" data-tela="inicio" href="inicio.html">Início</a>
+    <a class="cortado" data-tela="trilha" href="trilha.html" aria-current="page">Trilha</a>
+    <a class="cortado" data-tela="treino" href="treino.html">Treino</a>
+    <a class="cortado" href="#">Relatório</a>
+  </nav>
+  <span class="vazio"></span>
+  <a class="ficha-time cortado" href="boas-vindas.html" aria-label="Seu time; trocar de time"><svg viewBox="0 0 100 100" aria-hidden="true"><use class="so-b" href="personagens.svg#moeda"/><use class="so-c" href="personagens.svg#dado"/></svg><span class="so-b">Faísca</span><span class="so-c">Aurora</span></a>
+  <span class="ficha cortado">Sequência <b>1 dia</b></span>
+  <span class="ficha cortado">XP <b>20</b></span>
+</header>
+
+<main class="pagina">
+  <h1 class="grande">Trilha</h1>
+  <div class="fala"><svg class="avatar" viewBox="22 30 76 76" aria-hidden="true"><use class="so-b" href="personagens.svg#lider-faisca" width="120" height="140"/><use class="so-c" href="personagens.svg#lider-aurora" width="120" height="140"/></svg><p><b><span class="so-b">Rai</span><span class="so-c">Lume</span></b>Três lições saídas das suas partidas. Termine a primeira e o próximo treino abre.</p></div>
+
+  <!-- cada lição é uma fileira de cartas: a lição, depois os treinos. Treino feito ganha moldura de foil. -->
+  <section class="unidade cortado">
+    <div><p class="numero">01</p><h2>Pokégear antes de escolher o Apoiador</h2><p class="apoio">Exceção: o Apoiador que você já tem resolve o turno inteiro.</p></div>
+    <div class="fileira">
+      <a class="passo feito" data-tela="licao" href="licao.html"><span class="moldura"><span class="carta verso"></span><span class="marca-feito">✓</span></span>Lição</a>
+      <a class="passo agora" data-tela="treino" href="treino.html"><span class="moldura"><span class="carta"><img data-c="Pokégear 3.0" alt=""></span></span>Partida #4 · T8</a>
+      <span class="passo"><span class="moldura"><span class="casa">+</span></span>Em breve</span>
+    </div>
+  </section>
+
+  <section class="unidade cortado">
+    <div><p class="numero">02</p><h2>Com 1 Pokémon em jogo, a primeira busca vai para o Banco</h2><p class="apoio">Exceção: você vence neste turno, ou o oponente não tem resposta ao Crustle.</p></div>
+    <div class="fileira">
+      <a class="passo" data-tela="licao" href="licao.html"><span class="moldura"><span class="carta verso"></span></span>Lição</a>
+      <span class="passo"><span class="moldura"><span class="casa">+</span></span>Sem treino ainda</span>
+    </div>
+  </section>
+
+  <section class="unidade cortado">
+    <div><p class="numero">03</p><h2>Ganhou a moeda? Vá em 2º</h2><p class="apoio">Indo em 1º, você não joga Apoiador no primeiro turno.</p></div>
+    <div class="fileira">
+      <a class="passo" data-tela="licao" href="licao.html"><span class="moldura"><span class="carta verso"></span></span>Lição</a>
+      <span class="passo"><span class="moldura"><span class="casa">+</span></span>Sem treino ainda</span>
+    </div>
+  </section>
+</main>
+
+<script src="maquete.js"></script>
+</body>
+</html>

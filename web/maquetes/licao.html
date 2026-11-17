@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquete · Lição</title>
+<!-- MAQUETE ESTÁTICA (redesenho, 2026-11-17). Não faz parte do site. Temas B e C: ?tema=b ou ?tema=c.
+     Dados reais do histórico e do relatório de 2026-11-12. Imagens em dados/ (fora do Git). -->
+<link rel="stylesheet" href="maquete.css">
+</head>
+<body>
+<header class="nav">
+  <p class="marca">Professor <i>de</i> Bolso</p>
+  <nav class="abas" aria-label="Seções">
+    <a class="cortado" data-tela="inicio" href="inicio.html">Início</a>
+    <a class="cortado" data-tela="trilha" href="trilha.html" aria-current="page">Trilha</a>
+    <a class="cortado" data-tela="treino" href="treino.html">Treino</a>
+    <a class="cortado" href="#">Relatório</a>
+  </nav>
+  <span class="vazio"></span>
+  <a class="ficha-time cortado" href="boas-vindas.html" aria-label="Seu time; trocar de time"><svg viewBox="0 0 100 100" aria-hidden="true"><use class="so-b" href="personagens.svg#moeda"/><use class="so-c" href="personagens.svg#dado"/></svg><span class="so-b">Faísca</span><span class="so-c">Aurora</span></a>
+  <span class="ficha cortado">Sequência <b>1 dia</b></span>
+  <span class="ficha cortado">XP <b>20</b></span>
+</header>
+
+<main class="pagina estreita">
+  <a class="volta" data-tela="trilha" href="trilha.html">‹ Trilha</a>
+
+  <header class="enunciado cortado">
+    <img class="sombra" data-s="Crustle">
+    <p class="numero">Lição 01</p>
+    <h1 class="regra">Pokégear antes de escolher o Apoiador</h1>
+    <p class="excecao">Se há Pokégear na mão e o Apoiador do turno ainda não foi escolhido, jogue o Pokégear primeiro. Exceção: o Apoiador que você já tem resolve o turno inteiro.</p>
+  </header>
+
+  <div class="fala"><svg class="avatar" viewBox="22 30 76 76" aria-hidden="true"><use class="so-b" href="personagens.svg#lider-faisca" width="120" height="140"/><use class="so-c" href="personagens.svg#lider-aurora" width="120" height="140"/></svg><p><b><span class="so-b">Rai</span><span class="so-c">Lume</span></b>Esta tem resposta clara. Guarde a regra e a exceção; o resto é conta.</p></div>
+
+  <!-- a jogada feita e a alternativa, lado a lado, com as cartas -->
+  <div class="comparar">
+    <section class="cartao cortado feita">
+      <span class="selo ruim">O que foi feito · #4 T8</span>
+      <div class="seq"><span class="carta"><img data-c="Festival Grounds"></span><span class="seta">→</span><span class="carta"><img data-c="Team Rocket's Petrel"></span></div>
+      <p>Petrel buscou a Hilda para atacar só no T10. O Pokégear ficou na mão até o fim da partida.</p>
+    </section>
+    <section class="cartao cortado melhor">
+      <span class="selo">Alternativa</span>
+      <div class="seq"><span class="carta"><img data-c="Festival Grounds"></span><span class="seta">→</span><span class="carta"><img data-c="Pokégear 3.0"></span></div>
+      <p>Se ele mostra a Hilda: Growing Grass, Energia no Crustle e Superb Scissors. <strong>Vitória no T8.</strong> Se não mostra: Petrel → Hilda, como foi jogado.</p>
+    </section>
+  </div>
+
+  <section class="cartao cortado">
+    <p class="sobre">Por quê</p>
+    <div class="conta"><strong>32,3%</strong><span>de achar a Hilda nas 7 cartas do Pokégear (2 cópias em 40 desconhecidas)</span></div>
+    <p>O Iron Thorns estava sozinho em jogo, com 90 HP. Com a Hilda, o Crustle batia 120 e a partida acabava ali. O custo nos outros casos é um Pokégear a menos para depois.</p>
+  </section>
+
+  <section class="cartao cortado">
+    <p class="sobre">O mesmo padrão em outras partidas</p>
+    <div class="outras"><span class="selo neutro">#7 · T14</span><span class="selo neutro">#6 · T6</span><span class="selo neutro">#4 · T12</span><span class="selo neutro">#7 · T2</span></div>
+  </section>
+
+  <div class="fecho">
+    <p class="apoio">Erro técnico (ordem das jogadas) · confiança alta</p>
+    <a class="btn principal cortado" data-tela="treino" href="treino.html">Treinar esta lição</a>
+  </div>
+</main>
+
+<script src="maquete.js"></script>
+</body>
+</html>

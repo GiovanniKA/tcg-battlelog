@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquete · Treino</title>
+<!--
+  MAQUETE ESTÁTICA da tela de treino (redesenho, versão 2, 2026-11-17). Não faz parte do site.
+  Dados reais: partida #4, turno 8 (tcghelper estado 4 8) e o treino do relatório de 2026-11-12.
+  Decidido: só tema escuro, mesa como a do TCG Live, arte real das cartas; tema, líder e mascote vêm do time (B Faísca, C Aurora).
+  Abra por um servidor local na raiz do projeto:
+    http://localhost:8798/web/maquetes/treino.html?tema=b&estado=montando     (tema = b | c; estado = montando | certo)
+  Imagens em dados/cartas/ e dados/silhuetas/ (fora do Git). O verso das cartas é desenho próprio.
+-->
+<link rel="stylesheet" href="maquete.css">
+</head>
+<body class="com-barra">
+
+<header class="topo">
+  <a class="sair" data-tela="trilha" href="trilha.html" aria-label="Sair do treino">×</a>
+  <!-- progresso: cada treino resolvido é um prize virado -->
+  <div class="premios" role="img" aria-label="Treinos resolvidos nesta sessão">
+    <span class="carta verso so-montando"></span><span class="carta verso pego so-certo"></span>
+    <span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span>
+  </div>
+  <span class="apoio"><span class="so-montando">0 de 6 prizes</span><span class="so-certo">1 de 6 prizes</span></span>
+  <span class="vazio"></span>
+  <a class="ficha-time cortado" href="boas-vindas.html" aria-label="Seu time; trocar de time"><svg viewBox="0 0 100 100" aria-hidden="true"><use class="so-b" href="personagens.svg#moeda"/><use class="so-c" href="personagens.svg#dado"/></svg><span class="so-b">Faísca</span><span class="so-c">Aurora</span></a>
+  <span class="ficha cortado">Sequência <b>1 dia</b></span>
+  <span class="ficha cortado xp">XP <b class="so-montando">0</b><b class="so-certo">20</b></span>
+</header>
+
+<main class="palco">
+  <!-- ===================== A MESA ===================== -->
+  <section class="mesa" aria-label="Mesa no início do turno 8">
+    <img class="silhueta dele" data-s="Iron Thorns ex">
+    <img class="silhueta minha" data-s="Crustle">
+
+    <div class="lado dele">
+      <div class="pilhas">
+        <span class="rotulo">Prizes dele · 6</span>
+        <div class="prizes"><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span></div>
+      </div>
+      <div class="campo">
+        <div class="mao-dele"><div class="leque"><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span></div><span class="rotulo">Mão dele · 3 cartas</span></div>
+        <div class="banco" aria-label="Banco do oponente, vazio"><span class="casa"></span><span class="casa"></span><span class="casa"></span><span class="casa"></span><span class="casa"></span></div>
+        <div class="ativo">
+          <span class="vida">90 HP restantes</span>
+          <span class="carta"><img data-c="Iron Thorns ex" alt="Iron Thorns ex, Ativo do oponente"></span>
+          <div class="presas"><span class="carta"><img data-c="Basic Fire Energy"></span><span class="carta"><img data-c="Basic Lightning Energy"></span><span class="carta"><img data-c="Voltaic Lightning Energy"></span><span class="carta"><img data-c="Mist Energy"></span><span class="carta"><img data-c="Handheld Fan"></span></div>
+        </div>
+      </div>
+      <div class="pilhas">
+        <span class="rotulo">Descarte dele · 5</span>
+        <button class="pilha" data-abre="descarte-dele" aria-label="Ver o descarte do oponente, 5 cartas"><span class="carta"><img data-c="Judge" alt=""></span><b>5</b></button>
+        <span class="ver" aria-hidden="true">ver cartas</span>
+      </div>
+      <p class="contagem">Oponente · 6 prizes · <button data-abre="descarte-dele">descarte 5</button></p>
+    </div>
+
+    <div class="meio">
+      <div class="estadio"><span class="metades"><span class="carta"><img data-c="Legendary Pyroduct" alt=""></span><span class="carta"><img data-c="Legendary Pyroduct (direita)" alt=""></span></span><div><span class="rotulo">Estádio</span><strong>Legendary Pyroduct</strong></div></div>
+    </div>
+
+    <div class="lado meu">
+      <div class="pilhas">
+        <span class="rotulo">Seus prizes · 6</span>
+        <div class="prizes"><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span></div>
+      </div>
+      <div class="campo">
+        <div class="ativo">
+          <span class="carta"><img data-c="Crustle" alt="Crustle, seu Ativo"></span>
+          <div class="presas"><span class="carta"><img data-c="Mist Energy"></span><span class="carta"><img data-c="Spiky Energy"></span></div>
+        </div>
+        <div class="banco" aria-label="Seu Banco">
+          <span class="carta"><img data-c="Crustle"></span><span class="carta"><img data-c="Dwebble"></span><span class="carta"><img data-c="Dwebble"></span><span class="carta"><img data-c="Mega Kangaskhan ex"></span><span class="casa"></span>
+        </div>
+        <div class="solto"><span class="rotulo">Também em jogo</span><span class="carta"><img data-c="Growing Grass Energy"></span><span class="carta"><img data-c="Hero's Cape"></span></div>
+      </div>
+      <div class="pilhas">
+        <span class="rotulo">Deck · 34</span>
+        <span class="pilha"><span class="carta verso"></span><b>34</b></span>
+        <span class="rotulo">Seu descarte · 6</span>
+        <button class="pilha" data-abre="descarte-meu" aria-label="Ver o seu descarte, 6 cartas"><span class="carta"><img data-c="Tasty Rice Ball" alt=""></span><b>6</b></button>
+        <span class="ver" aria-hidden="true">ver cartas</span>
+      </div>
+      <p class="contagem">Você · 6 prizes · deck 34 · <button data-abre="descarte-meu">descarte 6</button></p>
+    </div>
+
+    <div class="mao" aria-label="Sua mão">
+      <button aria-label="Jogar Boss's Orders"><span class="carta"><img data-c="Boss's Orders" alt=""></span></button>
+      <button aria-label="Festival Grounds, já na linha"><span class="carta jogada"><img data-c="Festival Grounds" alt=""></span></button>
+      <button aria-label="Jogar Mega Kangaskhan ex"><span class="carta"><img data-c="Mega Kangaskhan ex" alt=""></span></button>
+      <button aria-label="Jogar Pokégear 3.0"><span class="carta so-montando"><img data-c="Pokégear 3.0" alt=""></span><span class="carta jogada so-certo"><img data-c="Pokégear 3.0" alt=""></span></button>
+      <button aria-label="Jogar Team Rocket's Petrel"><span class="carta"><img data-c="Team Rocket's Petrel" alt=""></span></button>
+    </div>
+  </section>
+
+  <!-- ===================== O PAINEL ===================== -->
+  <aside class="painel">
+    <div class="cartao cortado fio so-montando">
+      <p class="contra"><img data-s="Iron Thorns ex">Partida #4 · turno 8 · contra Iron Thorns</p>
+      <h1 class="titulo">Sua vez</h1>
+      <p class="pedido">Jogue as cartas na ordem em que você jogaria neste turno.</p>
+      <div class="fala"><svg class="avatar" viewBox="22 30 76 76" aria-hidden="true"><use class="so-b" href="personagens.svg#lider-faisca" width="120" height="140"/><use class="so-c" href="personagens.svg#lider-aurora" width="120" height="140"/></svg><p class="situacao"><b><span class="so-b">Rai</span><span class="so-c">Lume</span></b>O Iron Thorns dele está <b>sozinho em jogo, com 90 HP</b>. Seu Crustle tem Mist e Spiky, mas <b>nenhuma Energia G</b>. O Legendary Pyroduct <b>desliga a habilidade do Crustle</b>.</p></div>
+    </div>
+    <div class="cartao cortado acao so-montando">
+      <p class="sobre">Sua linha</p>
+      <ol class="linha">
+        <li><span class="carta"><img data-c="Festival Grounds" alt="1: Festival Grounds"></span><span class="ordem">1</span></li>
+        <li><span class="casa">2</span></li>
+        <li><span class="casa">3</span></li>
+      </ol>
+      <p class="ajuda">Toque numa carta da mão para jogar; toque na linha para desfazer.</p>
+      <div class="botoes"><button class="btn cortado">Dica</button><button class="btn principal cortado">Conferir</button></div>
+    </div>
+
+    <!-- depois da resposta certa: moldura de foil no tom do tema -->
+    <div class="veredito foil cortado so-certo">
+      <div class="cortado">
+        <div class="cabeca">
+          <svg class="mascote" viewBox="0 0 100 100" aria-hidden="true"><use class="so-b" href="personagens.svg#moeda-feliz"/><use class="so-c" href="personagens.svg#dado-feliz"/></svg>
+          <div><p class="sobre">Melhor linha encontrada</p><h1 class="titulo">Boa jogada!</h1></div>
+          <span class="moeda foil"><b>+20</b><span>XP</span></span>
+        </div>
+        <div class="botoes"><a class="btn principal cortado" data-tela="trilha" href="trilha.html">Continuar</a></div>
+      </div>
+    </div>
+    <div class="cartao cortado so-certo">
+      <ol class="linha">
+        <li><span class="carta"><img data-c="Festival Grounds" alt="1: Festival Grounds"></span><span class="ordem">1</span></li>
+        <li><span class="carta"><img data-c="Pokégear 3.0" alt="2: Pokégear 3.0"></span><span class="ordem">2</span></li>
+      </ol>
+      <div class="conta"><strong>32,3%</strong><span>de achar a Hilda nas 7 cartas do Pokégear e vencer neste turno</span></div>
+      <p class="porque">Se a Hilda vem, a Superb Scissors bate 120 no Thorns de 90 HP sem Banco e a partida acaba no T8. Se não vem, você joga Petrel → Hilda, igual à linha original.</p>
+      <div class="fala dupla"><svg class="avatar" viewBox="22 30 76 76" aria-hidden="true"><use class="so-b" href="personagens.svg#lider-faisca" width="120" height="140"/><use class="so-c" href="personagens.svg#lider-aurora" width="120" height="140"/></svg><p><b><span class="so-b">Rai</span><span class="so-c">Lume</span></b>Aqui não tem estilo: o caminho é claro, e os dois times jogam igual.</p></div>
+    </div>
+  </aside>
+</main>
+
+<!-- celular: a ação fica numa barra fixa embaixo -->
+<div class="barra-fixa so-montando">
+  <ol class="linha">
+    <li><span class="carta"><img data-c="Festival Grounds" alt="1: Festival Grounds"></span><span class="ordem">1</span></li>
+    <li><span class="casa">2</span></li>
+    <li><span class="casa">3</span></li>
+    <li style="margin-left:auto"><button class="btn cortado">Dica</button></li>
+  </ol>
+  <div class="botoes"><button class="btn principal cortado">Conferir</button></div>
+</div>
+<div class="barra-fixa so-certo">
+  <div class="cabeca"><svg class="mascote" viewBox="0 0 100 100" aria-hidden="true"><use class="so-b" href="personagens.svg#moeda-feliz"/><use class="so-c" href="personagens.svg#dado-feliz"/></svg><h1 class="titulo">Boa jogada!</h1><span class="moeda foil"><b>+20</b><span>XP</span></span></div>
+  <div class="botoes"><a class="btn principal cortado" data-tela="trilha" href="trilha.html">Continuar</a></div>
+</div>
+
+<!-- gavetas dos descartes -->
+<dialog class="gaveta" id="descarte-dele" aria-labelledby="t-dd">
+  <div class="cortado">
+    <header><div><p class="sobre">Oponente</p><h2 class="titulo" id="t-dd">Descarte · 5</h2></div><button class="fechar" aria-label="Fechar">×</button></header>
+    <ul>
+      <li><span class="carta"><img data-c="Judge"><span class="vezes">2×</span></span></li>
+      <li><span class="carta"><img data-c="Aarune"></span></li>
+      <li><span class="carta"><img data-c="Crushing Hammer"></span></li>
+      <li><span class="carta"><img data-c="Pokémon Catcher"></span></li>
+    </ul>
+  </div>
+</dialog>
+<dialog class="gaveta" id="descarte-meu" aria-labelledby="t-dm">
+  <div class="cortado">
+    <header><div><p class="sobre">Você</p><h2 class="titulo" id="t-dm">Descarte · 6</h2></div><button class="fechar" aria-label="Fechar">×</button></header>
+    <ul>
+      <li><span class="carta"><img data-c="Tasty Rice Ball"><span class="vezes">2×</span></span></li>
+      <li><span class="carta"><img data-c="Lillie's Determination"><span class="vezes">2×</span></span></li>
+      <li><span class="carta"><img data-c="Buddy-Buddy Poffin"></span></li>
+      <li><span class="carta"><img data-c="Team Rocket's Petrel"></span></li>
+    </ul>
+  </div>
+</dialog>
+
+<script src="maquete.js"></script>
+</body>
+</html>

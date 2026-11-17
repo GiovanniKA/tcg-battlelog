@@ -1,0 +1,406 @@
+/*
+ * Estilos das MAQUETES do redesenho (web/maquetes/). Não fazem parte do site.
+ * Dois temas escuros, um por time:  .tema-b (Elétrico, Time Faísca)  e  .tema-c (Framboesa, Time Aurora).
+ * Personalidade própria: títulos em itálico pesado, cantos cortados (em vez de bolhas arredondadas),
+ * brilho "foil" de carta rara nos destaques, prizes como medidor de progresso e silhuetas na mesa.
+ */
+
+/* ---------- temas ---------- */
+.tema-b { /* Elétrico: azul-noite, acento amarelo, segundo tom azul */
+  --fundo: #070b16; --bloco: #111829; --bloco-2: #1a2340; --texto: #f2f5ff; --apoio: #93a0c4; --fio: #2a3760;
+  --feltro: #0c142c; --feltro-luz: #1b2d63; --casa: rgb(120 160 255 / 0.07); --casa-fio: rgb(140 175 255 / 0.3);
+  --acento: #ffd60a; --sobre-acento: #171200; --acento-2: #3d8bff; --verso: #23408f;
+}
+.tema-c { /* Framboesa: ameixa escura, acento rosa, segundo tom laranja */
+  --fundo: #130f18; --bloco: #211a29; --bloco-2: #2f2439; --texto: #fbf4fa; --apoio: #b9a8be; --fio: #46364f;
+  --feltro: #25142b; --feltro-luz: #4b2552; --casa: rgb(255 255 255 / 0.06); --casa-fio: rgb(255 190 225 / 0.26);
+  --acento: #ff5c93; --sobre-acento: #2b0412; --acento-2: #ffb23e; --verso: #6a2a63;
+}
+/* o foil é recalculado em cada elemento de time (os cartões da boas-vindas têm o próprio tema) */
+.tema-b, .tema-c {
+  --foil: linear-gradient(115deg, var(--acento), var(--acento-2) 30%, #8ff6ff 50%, var(--acento-2) 70%, var(--acento));
+}
+body {
+  --erro: #ff6b6b;
+  --corte: 14px;
+  --c-ativo: 112px; --c-banco: 74px; --c-mao: 116px; --c-mini: 30px; --c-pilha: 50px;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  position: relative; min-height: 100vh; overflow-x: hidden; color: var(--texto);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  /* fundo: dois clarões de cor nos cantos e um risco fino em diagonal */
+  background:
+    radial-gradient(1100px 560px at 88% -12%, color-mix(in srgb, var(--acento) 15%, transparent), transparent 62%),
+    radial-gradient(900px 520px at -12% 112%, color-mix(in srgb, var(--acento-2) 20%, transparent), transparent 62%),
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.02) 0 2px, transparent 2px 14px),
+    var(--fundo);
+  background-attachment: fixed;
+}
+/* uma Poké Bola enorme, quase invisível, no canto */
+body::before {
+  content: ""; position: fixed; z-index: 0; right: -210px; bottom: -250px; width: 680px; height: 680px; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle, transparent 0 11%, rgb(255 255 255 / 0.028) 11% 16%, transparent 16%),
+    linear-gradient(transparent 46.5%, rgb(255 255 255 / 0.022) 46.5% 53.5%, transparent 53.5%);
+  box-shadow: inset 0 0 0 34px rgb(255 255 255 / 0.03);
+}
+body > * { position: relative; z-index: 1; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; background: none; padding: 0; }
+a { color: inherit; }
+img { display: block; width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+[data-estado="montando"] .so-certo, [data-estado="certo"] .so-montando { display: none !important; }
+
+/* ---------- peças comuns ---------- */
+.titulo { font-size: 30px; line-height: 1; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.01em; }
+.sobre { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acento); }
+.apoio { color: var(--apoio); }
+.cortado { clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte))); }
+.cartao { display: grid; gap: 12px; padding: 20px; background: var(--bloco); }
+.cartao.fio { box-shadow: inset 3px 0 0 var(--acento); }
+.btn {
+  --corte: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 22px; background: var(--bloco-2); color: var(--texto);
+  font-size: 16px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; text-decoration: none;
+  transition: filter 100ms, transform 100ms;
+}
+.btn.principal { background: var(--acento); color: var(--sobre-acento); }
+.btn:hover { filter: brightness(1.12); }
+.btn:active { transform: scale(0.98); }
+.foil { background: var(--foil); background-size: 300% 100%; animation: brilho 6s linear infinite; }
+@keyframes brilho { to { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) { .foil { animation: none; } }
+.selo { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--acento); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.selo.ruim { background: color-mix(in srgb, var(--erro) 16%, transparent); color: var(--erro); }
+.selo.neutro { background: var(--bloco-2); color: var(--apoio); }
+
+/* ---------- cartas ---------- */
+.carta { position: relative; display: block; width: var(--l, 84px); aspect-ratio: 63 / 88; border-radius: 4.6% / 3.3%; overflow: hidden; background: var(--bloco-2); box-shadow: 0 2px 6px rgb(0 0 0 / 0.5); flex: none; }
+.carta img { height: 100%; object-fit: cover; }
+/* O verso é desenho próprio: listras e uma Poké Bola no centro */
+.verso { background: var(--verso) repeating-linear-gradient(135deg, rgb(255 255 255 / 0.1) 0 3px, transparent 3px 8px); box-shadow: inset 0 0 0 2px var(--verso), inset 0 0 0 3.5px rgb(255 255 255 / 0.45), 0 2px 6px rgb(0 0 0 / 0.5); }
+.verso::after { content: ""; position: absolute; inset: 34% 22%; border-radius: 50%; background: linear-gradient(rgb(255 255 255 / 0.55) 44%, var(--verso) 44% 56%, rgb(255 255 255 / 0.25) 56%); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.5); }
+.casa { display: block; width: var(--l, 84px); aspect-ratio: 63 / 88; border-radius: 4.6% / 3.3%; background: var(--casa); box-shadow: inset 0 0 0 1.5px var(--casa-fio); flex: none; }
+.vezes { position: absolute; right: 4px; bottom: 4px; padding: 1px 6px; border-radius: 999px; background: #0c0d10; color: #fff; font-size: 12px; font-weight: 800; }
+
+/* ---------- topo das telas de exercício: sair, prizes como progresso, sequência e XP ---------- */
+.topo { display: flex; align-items: center; gap: 18px; max-width: 1360px; margin: 0 auto; padding: 14px 24px; }
+.sair { width: 40px; height: 40px; color: var(--apoio); font-size: 28px; line-height: 1; }
+.premios { display: flex; align-items: center; gap: 6px; --l: 22px; }
+.premios .pego { background: var(--foil); background-size: 300% 100%; animation: brilho 6s linear infinite; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.7), 0 0 14px color-mix(in srgb, var(--acento) 55%, transparent); }
+.premios .pego::after { display: none; }
+.premios + .apoio { font-size: 13px; font-weight: 700; }
+.vazio { flex: 1; }
+.ficha { --corte: 7px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bloco); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.ficha b { color: var(--acento); }
+
+/* ---------- treino: palco (mesa + painel) ---------- */
+.palco { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 20px; max-width: 1360px; margin: 0 auto; padding: 0 24px 14px; align-items: start; }
+.mesa {
+  position: relative; display: grid; gap: 8px; padding: 14px 18px 0; overflow: hidden; border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 44%, var(--feltro-luz), var(--feltro) 74%);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acento) 30%, transparent), inset 0 0 90px rgb(0 0 0 / 0.45);
+}
+.tema-b .mesa { background-image: linear-gradient(rgb(140 175 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(140 175 255 / 0.06) 1px, transparent 1px), radial-gradient(ellipse at 50% 44%, var(--feltro-luz), var(--feltro) 74%); background-size: 32px 32px, 32px 32px, auto; }
+.tema-c .mesa { background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 12px), repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 12px), radial-gradient(ellipse at 50% 44%, var(--feltro-luz), var(--feltro) 74%); }
+.mesa > * { position: relative; }
+/* silhuetas dos Ativos, grandes e apagadas, uma de cada lado */
+.silhueta { position: absolute !important; width: 380px; filter: brightness(0) invert(1); opacity: 0.06; pointer-events: none; }
+.silhueta.dele { right: -40px; top: -30px; }
+.silhueta.minha { left: -50px; bottom: 60px; transform: scaleX(-1); }
+.lado { display: grid; grid-template-columns: 128px minmax(0, 1fr) 128px; gap: 14px; align-items: center; }
+.rotulo { font-size: 12px; font-weight: 700; color: rgb(255 255 255 / 0.66); letter-spacing: 0.02em; }
+.campo { display: grid; justify-items: center; gap: 10px; }
+.contagem { display: none; }
+.banco { display: flex; gap: 10px; --l: var(--c-banco); }
+.lado.dele .banco { --l: 48px; }
+.ativo { position: relative; --l: var(--c-ativo); }
+/* o Ativo fica sobre uma "plataforma" de luz */
+.ativo::before { content: ""; position: absolute; left: 50%; bottom: -12px; width: 190%; height: 46px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--acento) 34%, transparent), transparent 68%); }
+.ativo .carta { box-shadow: 0 0 0 3px rgb(255 255 255 / 0.92), 0 10px 26px rgb(0 0 0 / 0.6); }
+.presas { position: absolute; left: calc(100% - 14px); bottom: 6px; display: flex; --l: var(--c-mini); }
+.presas .carta + .carta { margin-left: -16px; }
+.vida { position: absolute; z-index: 2; left: 50%; top: -12px; transform: translateX(-50%); padding: 3px 10px; background: #0c0d10; color: #fff; font-size: 13px; font-weight: 900; font-style: italic; white-space: nowrap; box-shadow: 0 0 0 2px var(--erro); border-radius: 4px; }
+.pilhas { display: grid; gap: 8px; justify-items: center; --l: var(--c-pilha); }
+.prizes { display: grid; grid-template-columns: repeat(3, 34px); gap: 5px; --l: 34px; }
+.pilha { position: relative; display: block; }
+.pilha b { position: absolute; right: -8px; bottom: -8px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center; background: #0c0d10; color: #fff; font-size: 13px; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.3); }
+/* o descarte é um botão: mostra a carta do topo e abre a lista */
+button.pilha { border-radius: 6px; transition: transform 100ms; }
+button.pilha:hover { transform: translateY(-3px); }
+button.pilha .carta { box-shadow: 0 0 0 2px var(--acento), 0 4px 12px rgb(0 0 0 / 0.5); }
+.ver { font-size: 12px; font-weight: 800; color: var(--acento); text-decoration: underline; text-underline-offset: 3px; }
+.leque { display: flex; padding-left: 20px; --l: 44px; }
+.leque .carta { margin-left: -20px; }
+.mao-dele { display: flex; align-items: center; gap: 10px; }
+.meio { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 2px 0; --l: 46px; }
+.meio::before, .meio::after { content: ""; flex: 1; height: 1.5px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.24) 0 8px, transparent 8px 16px); }
+.estadio { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 10px; background: rgb(0 0 0 / 0.34); }
+.estadio .metades { display: flex; gap: 2px; }
+.estadio strong { display: block; font-size: 15px; }
+.solto { display: flex; align-items: center; gap: 8px; --l: var(--c-mini); }
+.solto .carta + .carta { margin-left: -14px; }
+.mao { display: flex; justify-content: center; padding: 14px 0 0; margin-bottom: -46px; --l: var(--c-mao); }
+.mao button { margin: 0 -8px; border-radius: 6px; transition: transform 120ms; transform-origin: 50% 120%; }
+.mao button:nth-child(1) { transform: rotate(-7deg) translateY(10px); }
+.mao button:nth-child(2) { transform: rotate(-3.5deg) translateY(2px); }
+.mao button:nth-child(4) { transform: rotate(3.5deg) translateY(2px); }
+.mao button:nth-child(5) { transform: rotate(7deg) translateY(10px); }
+.mao button:hover, .mao button:focus-visible { transform: translateY(-40px) scale(1.06); z-index: 2; outline: none; }
+.mao button:hover .carta, .mao button:focus-visible .carta { box-shadow: 0 0 0 3px var(--acento), 0 14px 30px rgb(0 0 0 / 0.6); }
+.mao .jogada { opacity: 0.26; filter: grayscale(1); }
+@media (min-width: 821px) {
+  .lado.dele .campo { grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 28px; }
+  .lado.dele .ativo { grid-column: 1 / -1; justify-self: center; margin-top: 8px; }
+}
+
+/* painel do treino */
+.painel { display: grid; gap: 14px; }
+.pedido { font-size: 17px; }
+.situacao { font-size: 15px; line-height: 1.45; color: var(--apoio); }
+.situacao b { color: var(--texto); font-weight: 600; }
+.contra { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--apoio); }
+.contra img { width: 34px; filter: brightness(0) invert(1); opacity: 0.75; }
+.linha { display: flex; gap: 10px; --l: 66px; }
+.linha li { position: relative; }
+.linha .ordem { position: absolute; z-index: 1; left: -7px; top: -7px; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; background: var(--acento); color: var(--sobre-acento); font-size: 13px; font-weight: 900; font-style: italic; }
+.linha .casa { display: grid; place-items: center; color: var(--apoio); font-size: 20px; font-weight: 900; font-style: italic; }
+.ajuda { font-size: 13px; color: var(--apoio); }
+.botoes { display: flex; gap: 10px; }
+.botoes .principal { flex: 1; }
+
+/* veredito: moldura de foil, como carta rara, por cima das cores do tema */
+.veredito { padding: 2.5px; }
+.veredito > div { --corte: 12px; display: grid; gap: 14px; padding: 18px; background: var(--bloco); }
+.veredito .cabeca { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.veredito .titulo { color: var(--acento); }
+.moeda { flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-content: center; text-align: center; color: var(--sobre-acento); font-weight: 900; font-style: italic; line-height: 1; box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.55), 0 0 22px color-mix(in srgb, var(--acento) 50%, transparent); }
+.moeda b { font-size: 21px; } .moeda span { font-size: 11px; letter-spacing: 0.06em; }
+.conta { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; background: var(--bloco-2); }
+.conta strong { font-size: 36px; line-height: 1; font-weight: 900; font-style: italic; color: var(--acento); }
+.conta span { font-size: 14px; color: var(--apoio); }
+.porque { font-size: 15px; line-height: 1.45; }
+
+/* gaveta do descarte */
+dialog.gaveta { width: min(560px, calc(100vw - 24px)); padding: 0; border: 0; background: none; color: var(--texto); }
+dialog.gaveta::backdrop { background: rgb(0 0 0 / 0.66); }
+.gaveta > div { display: grid; gap: 16px; padding: 22px; background: var(--bloco); box-shadow: inset 0 3px 0 var(--acento); }
+.gaveta header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gaveta ul { display: flex; flex-wrap: wrap; gap: 10px; --l: 96px; }
+.gaveta .fechar { font-size: 26px; color: var(--apoio); width: 40px; height: 40px; }
+
+/* ---------- só das maquetes: troca de tema, estado e tela ---------- */
+.troca { position: fixed !important; z-index: 20 !important; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-radius: 12px; background: rgb(0 0 0 / 0.82); font-size: 13px; max-width: calc(100vw - 24px); }
+.troca a { padding: 6px 10px; border-radius: 8px; color: #fff; text-decoration: none; font-weight: 600; }
+.troca a[aria-current] { background: #fff; color: #000; }
+.troca span { align-self: center; color: #bbb; padding: 0 4px; }
+
+/* ---------- telas fora do treino: navegação e blocos ---------- */
+.nav { display: flex; align-items: center; gap: 22px; max-width: 1200px; margin: 0 auto; padding: 16px 24px; }
+.marca { font-size: 18px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; }
+.marca i { color: var(--acento); font-style: inherit; }
+.abas { display: flex; gap: 4px; }
+.abas a { --corte: 8px; padding: 9px 16px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--apoio); text-decoration: none; }
+.abas a[aria-current] { background: var(--acento); color: var(--sobre-acento); }
+.pagina { max-width: 1200px; margin: 0 auto; padding: 8px 24px 80px; display: grid; gap: 20px; }
+.pagina.estreita { max-width: 820px; }
+.grande { font-size: 44px; line-height: 0.95; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.02em; }
+.duas { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.coluna { display: grid; gap: 20px; }
+.cartao h2 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--apoio); }
+
+@media (max-width: 820px) {
+  body { --c-ativo: 92px; --c-banco: 56px; --c-mao: 84px; --c-mini: 24px; }
+  body.com-barra { padding-bottom: 150px; }
+  .topo { padding: 10px 14px; gap: 10px; }
+  .topo .xp, .premios + .apoio { display: none; }
+  .premios { --l: 18px; gap: 4px; }
+  .palco { grid-template-columns: 1fr; gap: 12px; padding: 0 12px 12px; }
+  .painel { order: -1; }
+  .painel .acao, .painel .veredito { display: none; } /* no celular o veredito fica só na barra fixa */
+  .titulo { font-size: 24px; }
+  .situacao { font-size: 14px; }
+  .mesa { padding: 12px 10px 0; gap: 10px; border-radius: 14px; }
+  .silhueta { width: 230px; }
+  .lado { grid-template-columns: 1fr; gap: 8px; }
+  .pilhas { display: none; }
+  .contagem { display: block; text-align: center; font-size: 12px; font-weight: 600; color: rgb(255 255 255 / 0.66); }
+  .contagem button { color: var(--acento); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .lado.dele .campo { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 46px; padding-top: 10px; }
+  .lado.dele .banco { display: none; }
+  .lado.dele .mao-dele { order: 2; flex-direction: column; gap: 6px; }
+  .leque { --l: 30px; padding-left: 14px; } .leque .carta { margin-left: -14px; }
+  .banco { gap: 5px; }
+  .meio { --l: 34px; } .estadio strong { font-size: 13px; }
+  .mao { margin: 0 -10px -30px; } .mao button { margin: 0 -10px; }
+  .barra-fixa { position: fixed !important; z-index: 10 !important; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; padding: 12px 14px 16px; background: var(--bloco); box-shadow: inset 0 3px 0 var(--acento), 0 -10px 30px rgb(0 0 0 / 0.55); }
+  .barra-fixa .linha { --l: 44px; align-items: center; }
+  .barra-fixa .cabeca { display: flex; align-items: center; justify-content: space-between; }
+  .barra-fixa .titulo { color: var(--acento); font-size: 22px; }
+  .barra-fixa .moeda { width: 48px; height: 48px; } .barra-fixa .moeda b { font-size: 16px; }
+  .troca { bottom: auto; top: 58px; }
+  .nav { padding: 12px 14px; gap: 12px; flex-wrap: wrap; }
+  .abas { order: 3; width: 100%; overflow-x: auto; }
+  .pagina { padding: 4px 12px 80px; gap: 14px; }
+  .grande { font-size: 32px; }
+  .duas { grid-template-columns: 1fr; gap: 14px; } .coluna { gap: 14px; }
+}
+@media (min-width: 821px) { .barra-fixa { display: none; } }
+
+/* ================= INÍCIO ================= */
+.destaque { position: relative; padding: 2.5px; }
+.destaque > div { position: relative; overflow: hidden; display: grid; gap: 14px; padding: 26px; min-height: 250px; background: var(--bloco); --corte: 12px; }
+.destaque .regra { max-width: 30ch; font-size: 26px; line-height: 1.1; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.01em; }
+.destaque .apoio { max-width: 44ch; font-size: 15px; }
+.destaque .btn { justify-self: start; }
+.destaque .sombra { position: absolute; right: -30px; top: -20px; width: 300px; filter: brightness(0) invert(1); opacity: 0.07; pointer-events: none; }
+/* as cartas da mão do treino, em leque, no canto do destaque */
+.amostra { position: absolute; right: 26px; bottom: -34px; display: flex; --l: 104px; pointer-events: none; }
+.amostra .carta { margin-left: -44px; transform-origin: 50% 120%; }
+.amostra .carta:nth-child(1) { transform: rotate(-12deg); } .amostra .carta:nth-child(2) { transform: rotate(-3deg) translateY(-8px); } .amostra .carta:nth-child(3) { transform: rotate(8deg); }
+.placar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.placar > div { display: grid; gap: 6px; }
+.placar dt { font-size: 12px; font-weight: 700; color: var(--apoio); }
+.placar dd { font-size: 34px; line-height: 1; font-weight: 900; font-style: italic; }
+.placar dd small { font-size: 16px; color: var(--apoio); font-style: normal; font-weight: 700; }
+.fatia { display: block; height: 6px; background: color-mix(in srgb, var(--erro) 70%, transparent); }
+.fatia i { display: block; height: 100%; background: var(--acento); }
+.campo-log { display: block; width: 100%; min-height: 92px; padding: 12px; border: 0; background: var(--bloco-2); color: var(--texto); font: 15px/1.4 inherit; resize: vertical; box-shadow: inset 0 0 0 1.5px var(--fio); }
+.campo-log::placeholder { color: var(--apoio); }
+.partidas li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; box-shadow: 0 1px 0 var(--fio); --l: 44px; }
+.partidas li:last-child { box-shadow: none; }
+.partidas .nome { font-weight: 700; }
+.partidas .nome .det { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--apoio); }
+.res { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; font-size: 12px; font-weight: 900; font-style: italic; background: var(--acento); color: var(--sobre-acento); }
+.res.d { background: color-mix(in srgb, var(--erro) 22%, transparent); color: var(--erro); }
+/* prizes da partida: seis pontos para cada lado */
+.pips { display: grid; gap: 4px; justify-items: end; }
+.pips span { display: flex; gap: 3px; }
+.pips i { width: 9px; height: 12px; border-radius: 2px; background: var(--bloco-2); box-shadow: inset 0 0 0 1px var(--fio); }
+.pips .eu i.on { background: var(--acento); box-shadow: none; }
+.pips .ele i.on { background: var(--erro); box-shadow: none; }
+.padroes li { display: grid; gap: 4px; padding: 12px 0; box-shadow: 0 1px 0 var(--fio); }
+.padroes li:last-child { box-shadow: none; }
+.padroes .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-weight: 700; }
+.padroes p { font-size: 14px; color: var(--apoio); }
+
+/* ================= TRILHA: cada lição é uma fileira de cartas ================= */
+.unidade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: center; padding: 24px; background: var(--bloco); }
+.unidade .numero { font-size: 64px; line-height: 0.8; font-weight: 900; font-style: italic; color: var(--acento); }
+.unidade h2 { margin-top: 10px; font-size: 20px; line-height: 1.15; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.unidade .apoio { margin-top: 8px; font-size: 14px; }
+.fileira { position: relative; display: flex; gap: 22px; justify-content: flex-end; --l: 92px; }
+.fileira::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, var(--fio) 0 8px, transparent 8px 16px); }
+.passo { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; text-decoration: none; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--apoio); transition: transform 120ms; }
+a.passo:hover { transform: translateY(-6px); color: var(--texto); }
+.passo .moldura { position: relative; padding: 3px; border-radius: 6px; background: var(--bloco); }
+.passo.feito .moldura { background: var(--foil); background-size: 300% 100%; animation: brilho 6s linear infinite; }
+.passo.feito { color: var(--acento); }
+.passo.agora .moldura { background: var(--acento); box-shadow: 0 0 26px color-mix(in srgb, var(--acento) 45%, transparent); }
+.passo.agora { color: var(--texto); }
+.passo .casa { display: grid; place-items: center; color: var(--apoio); font-size: 22px; font-weight: 900; }
+.passo .marca-feito { position: absolute; right: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: var(--sobre-acento); font-size: 14px; font-weight: 900; }
+
+/* ================= LIÇÃO ================= */
+.volta { justify-self: start; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acento); text-decoration: none; }
+.enunciado { position: relative; overflow: hidden; padding: 30px; background: var(--bloco); box-shadow: inset 4px 0 0 var(--acento); }
+.enunciado .numero { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acento); }
+.enunciado .regra { margin-top: 10px; max-width: 26ch; font-size: 34px; line-height: 1.02; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.02em; }
+.enunciado .excecao { margin-top: 14px; max-width: 52ch; color: var(--apoio); }
+.enunciado .sombra { position: absolute; right: -20px; bottom: -40px; width: 300px; filter: brightness(0) invert(1); opacity: 0.06; }
+.comparar { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.comparar .cartao { align-content: start; }
+.seq { display: flex; align-items: center; gap: 10px; --l: 96px; }
+.seq .seta { font-size: 22px; font-weight: 900; color: var(--apoio); }
+.cartao.melhor { box-shadow: inset 0 3px 0 var(--acento); }
+.cartao.feita { box-shadow: inset 0 3px 0 var(--erro); }
+.cartao p { font-size: 15px; line-height: 1.45; }
+.outras { display: flex; flex-wrap: wrap; gap: 8px; }
+.fecho { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 820px) {
+  .destaque > div { padding: 20px; min-height: 0; padding-bottom: 96px; }
+  .destaque .regra { font-size: 21px; }
+  .amostra { --l: 78px; right: 14px; bottom: -40px; }
+  .placar dd { font-size: 26px; }
+  .unidade { grid-template-columns: 1fr; gap: 18px; padding: 18px; }
+  .unidade .numero { font-size: 48px; }
+  .fileira { justify-content: flex-start; gap: 14px; --l: 76px; }
+  .enunciado { padding: 22px; } .enunciado .regra { font-size: 25px; }
+  .comparar { grid-template-columns: 1fr; gap: 14px; }
+  .seq { --l: 78px; }
+}
+
+/* ================= TIMES: líder, mascote, fala e placar da semana ================= */
+/* o que só vale para um time: .so-b (Faísca) e .so-c (Aurora) */
+.tema-b .so-c, .tema-c .so-b { display: none !important; }
+
+/* a fala do líder: rosto recortado num losango cortado e o texto ao lado */
+.fala { display: flex; align-items: flex-start; gap: 12px; }
+.fala p { flex: 1; padding: 10px 14px; background: var(--bloco-2); font-size: 15px; line-height: 1.45; box-shadow: inset 3px 0 0 var(--acento); }
+.fala p b { display: block; font-size: 12px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acento); }
+.avatar { flex: none; width: 48px; height: 48px; background: var(--bloco-2); box-shadow: inset 0 0 0 2px var(--acento); clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%); }
+.fala .rostos { display: flex; flex: none; }
+.fala .rostos .avatar + .avatar { margin-left: -14px; }
+.fala.dupla p { box-shadow: inset 3px 0 0 var(--apoio); }
+
+/* botão do time no topo: abre a troca (na maquete, a boas-vindas) */
+.ficha-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; background: var(--bloco); font-size: 14px; font-weight: 900; font-style: italic; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.ficha-time svg { width: 26px; height: 26px; }
+
+/* boas-vindas */
+.abertura { display: grid; gap: 10px; max-width: 60ch; }
+.times { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; }
+.time { padding: 2.5px; }
+.time > div { --corte: 12px; position: relative; overflow: hidden; display: grid; gap: 10px; padding: 24px; min-height: 100%; background: radial-gradient(ellipse at 50% 0%, var(--feltro-luz), var(--bloco) 70%); color: var(--texto); }
+.time .retrato { position: relative; height: 200px; margin-bottom: 4px; }
+.time .lider { position: absolute; left: 50%; bottom: 0; height: 200px; transform: translateX(-50%); }
+.time .mascote { position: absolute; left: calc(50% + 44px); bottom: 0; width: 86px; filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5)); }
+.nome-time { font-size: 48px; line-height: 0.9; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.02em; color: var(--acento); }
+.time .estilo { font-size: 16px; line-height: 1.4; }
+.time .quem { font-size: 14px; color: var(--apoio); }
+.time .btn { justify-self: start; margin-top: 6px; }
+.versus { font-size: 34px; font-weight: 900; font-style: italic; color: var(--apoio); }
+.exemplos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.exemplo { display: grid; gap: 10px; align-content: start; }
+.exemplo .apoio { font-size: 14px; }
+
+/* placar da semana (Início): seu time contra o rival, que joga com o seu XP da semana passada */
+.semana .cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.semana .cab svg { width: 40px; height: 40px; }
+.duelo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+.duelo .lado-time { display: grid; gap: 2px; }
+.duelo .lado-time:last-child { text-align: right; }
+.duelo strong { font-size: 34px; line-height: 1; font-weight: 900; font-style: italic; color: var(--acento); }
+.duelo strong small { font-size: 15px; font-style: normal; color: var(--apoio); }
+.duelo .rival strong { color: var(--cor-rival); }
+.duelo .lado-time span { font-size: 12px; font-weight: 700; color: var(--apoio); }
+.duelo .x { padding-bottom: 6px; font-weight: 900; font-style: italic; color: var(--apoio); }
+.cabo { display: flex; height: 8px; background: var(--cor-rival); }
+.cabo i { display: block; height: 100%; background: var(--acento); box-shadow: 3px 0 0 var(--bloco); }
+.tema-b { --cor-rival: #ff5c93; } .tema-c { --cor-rival: #ffd60a; }
+
+/* mascote comemorando no veredito */
+.veredito .mascote { width: 62px; height: 62px; flex: none; }
+
+@media (max-width: 820px) {
+  .times { grid-template-columns: 1fr; gap: 10px; }
+  .versus { justify-self: center; font-size: 26px; }
+  .time .retrato { height: 160px; } .time .lider { height: 160px; } .time .mascote { width: 70px; left: calc(50% + 34px); }
+  .nome-time { font-size: 40px; }
+  .exemplos { grid-template-columns: 1fr; gap: 20px; }
+  .avatar { width: 40px; height: 40px; }
+  .fala p { font-size: 14px; }
+  .duelo strong { font-size: 28px; }
+  .ficha-time span { display: none; }
+  .topo .ficha-time { display: none; } /* no treino o topo já está cheio; a troca fica nas outras telas */
+  .barra-fixa .mascote { width: 48px; height: 48px; }
+  .barra-fixa .cabeca { gap: 10px; } .barra-fixa .cabeca .titulo { flex: 1; }
+}

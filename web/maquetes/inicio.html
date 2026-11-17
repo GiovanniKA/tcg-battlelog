@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquete · Início</title>
+<!-- MAQUETE ESTÁTICA (redesenho, 2026-11-17). Não faz parte do site. Temas B e C: ?tema=b ou ?tema=c.
+     Dados reais do histórico e do relatório de 2026-11-12. Imagens em dados/ (fora do Git). -->
+<link rel="stylesheet" href="maquete.css">
+</head>
+<body>
+<header class="nav">
+  <p class="marca">Professor <i>de</i> Bolso</p>
+  <nav class="abas" aria-label="Seções">
+    <a class="cortado" data-tela="inicio" href="inicio.html" aria-current="page">Início</a>
+    <a class="cortado" data-tela="trilha" href="trilha.html">Trilha</a>
+    <a class="cortado" data-tela="treino" href="treino.html">Treino</a>
+    <a class="cortado" href="#">Relatório</a>
+  </nav>
+  <span class="vazio"></span>
+  <a class="ficha-time cortado" href="boas-vindas.html" aria-label="Seu time; trocar de time"><svg viewBox="0 0 100 100" aria-hidden="true"><use class="so-b" href="personagens.svg#moeda"/><use class="so-c" href="personagens.svg#dado"/></svg><span class="so-b">Faísca</span><span class="so-c">Aurora</span></a>
+  <span class="ficha cortado">Sequência <b>1 dia</b></span>
+  <span class="ficha cortado">XP <b>20</b></span>
+</header>
+
+<main class="pagina">
+  <div class="fala"><svg class="avatar" viewBox="22 30 76 76" aria-hidden="true"><use class="so-b" href="personagens.svg#lider-faisca" width="120" height="140"/><use class="so-c" href="personagens.svg#lider-aurora" width="120" height="140"/></svg><p><b><span class="so-b">Rai</span><span class="so-c">Lume</span></b>Uma lição, um treino. A de hoje apareceu em 4 partidas suas.</p></div>
+  <div class="duas">
+    <div class="coluna">
+      <!-- o treino do dia: moldura de foil, silhueta do oponente e as cartas da mão daquele turno -->
+      <section class="destaque foil cortado" aria-labelledby="t-dia">
+        <div class="cortado">
+          <img class="sombra" data-s="Iron Thorns ex">
+          <p class="sobre" id="t-dia">Treino do dia · lição 1</p>
+          <p class="regra">Pokégear antes de escolher o Apoiador</p>
+          <p class="apoio">Apareceu em 4 partidas suas. Na #4, valia 32,3% de vitória no turno 8.</p>
+          <a class="btn principal cortado" data-tela="treino" href="treino.html">Treinar agora</a>
+          <div class="amostra" aria-hidden="true"><span class="carta"><img data-c="Festival Grounds" alt=""></span><span class="carta"><img data-c="Pokégear 3.0" alt=""></span><span class="carta"><img data-c="Team Rocket's Petrel" alt=""></span></div>
+        </div>
+      </section>
+
+      <section class="cartao cortado" aria-labelledby="t-partidas">
+        <h2 id="t-partidas">Partidas · Mega Kangaskhan ex / Crustle v1</h2>
+        <ul class="partidas">
+        <li><span class="carta"><img data-c="Mega Rayquaza ex" alt=""></span>
+          <p class="nome"><span class="res d">D</span>#10 contra Mega Rayquaza<span class="det">fui 2º · 13 turnos</span></p><div class="pips" role="img" aria-label="Prizes: você 0, oponente 6"><span class="eu"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="ele"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div></li>
+        <li><span class="carta"><img data-c="Mega Golisopod ex" alt=""></span>
+          <p class="nome"><span class="res v">V</span>#9 contra Mega Golisopod / Dudunsparce<span class="det">fui 2º · 23 turnos</span></p><div class="pips" role="img" aria-label="Prizes: você 3, oponente 4"><span class="eu"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span><span class="ele"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></div></li>
+        <li><span class="carta"><img data-c="Mega Malamar ex" alt=""></span>
+          <p class="nome"><span class="res v">V</span>#8 contra Mega Malamar / Toxtricity<span class="det">fui 2º · 16 turnos</span></p><div class="pips" role="img" aria-label="Prizes: você 6, oponente 1"><span class="eu"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ele"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></div></li>
+        <li><span class="carta"><img data-c="Dragapult ex" alt=""></span>
+          <p class="nome"><span class="res v">V</span>#7 contra Dragapult / Dusknoir<span class="det">fui 2º · 23 turnos</span></p><div class="pips" role="img" aria-label="Prizes: você 3, oponente 2"><span class="eu"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span><span class="ele"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></div></li>
+        <li><span class="carta"><img data-c="Flareon ex" alt=""></span>
+          <p class="nome"><span class="res d">D</span>#6 contra Mega Kangaskhan / Flareon<span class="det">fui 2º · 11 turnos</span></p><div class="pips" role="img" aria-label="Prizes: você 1, oponente 5"><span class="eu"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="ele"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></div></li>
+        <li><span class="carta"><img data-c="Iron Thorns ex" alt=""></span>
+          <p class="nome"><span class="res v">V</span>#4 contra Iron Thorns<span class="det">fui 2º · 14 turnos</span></p><div class="pips" role="img" aria-label="Prizes: você 4, oponente 0"><span class="eu"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span><span class="ele"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></div></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="coluna">
+      <!-- números ilustrativos: o rival joga com o seu XP da semana passada -->
+      <section class="cartao cortado semana" aria-labelledby="t-semana">
+        <div class="cab"><h2 id="t-semana">Placar da semana · faltam 3 dias</h2><svg viewBox="0 0 100 100" aria-hidden="true"><use class="so-b" href="personagens.svg#moeda"/><use class="so-c" href="personagens.svg#dado"/></svg></div>
+        <div class="duelo">
+          <div class="lado-time"><span><span class="so-b">Faísca</span><span class="so-c">Aurora</span> · você</span><strong>60<small> XP</small></strong></div>
+          <span class="x">x</span>
+          <div class="lado-time rival"><span><span class="so-b">Aurora</span><span class="so-c">Faísca</span> · sua semana passada</span><strong>80<small> XP</small></strong></div>
+        </div>
+        <span class="cabo" role="img" aria-label="60 contra 80 XP"><i style="width:43%"></i></span>
+        <p class="apoio" style="font-size:14px">Faltam 20 XP para virar: um treino.</p>
+      </section>
+
+      <section class="cartao cortado" aria-labelledby="t-placar">
+        <h2 id="t-placar">Placar</h2>
+        <dl class="placar">
+          <div><dt>Geral</dt><dd>5<small>V</small> 5<small>D</small></dd><span class="fatia"><i style="width:50%"></i></span></div>
+          <div><dt>Indo em 1º</dt><dd>0<small>V</small> 2<small>D</small></dd><span class="fatia"><i style="width:0%"></i></span></div>
+          <div><dt>Indo em 2º</dt><dd>5<small>V</small> 3<small>D</small></dd><span class="fatia"><i style="width:62.5%"></i></span></div>
+        </dl>
+      </section>
+
+      <section class="cartao cortado" aria-labelledby="t-log">
+        <h2 id="t-log">Registrar partida</h2>
+        <label for="log" class="apoio" style="font-size:14px">Battle Log, copiado no fim da partida</label>
+        <textarea class="campo-log" id="log" placeholder="Setup&#10;Jogador chose tails for the opening coin flip…"></textarea>
+        <div class="botoes"><button class="btn principal cortado">Registrar</button></div>
+      </section>
+
+      <section class="cartao cortado" aria-labelledby="t-padroes">
+        <h2 id="t-padroes">Padrões de decisão</h2>
+        <ul class="padroes">
+          <li><div class="cab">Apoiador escolhido com Pokégear na mão<span class="selo">em treino</span></div><p>#4 T8 e T12, #6 T6, #7 T2 e T14</p></li>
+          <li><div class="cab">Só 1 Pokémon em jogo<span class="selo ruim">novo</span></div><p>#1 T2, #6 T6, T8 e T10</p></li>
+          <li><div class="cab">Ir em 1º ao ganhar a moeda<span class="selo ruim">novo</span></div><p>#2, #3</p></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="maquete.js"></script>
+</body>
+</html>

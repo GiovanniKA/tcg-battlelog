@@ -3,6 +3,29 @@
 Como o site parece, fala e se comporta. Tokens e estilos: [tcghelper/site/app.css](tcghelper/site/app.css).
 Base: Apple Human Interface Guidelines (era Liquid Glass). O ponto de partida foi o sistema do Collé ([docs/design/colle-DESIGN.md](docs/design/colle-DESIGN.md)), mas este projeto é independente e tem identidade própria.
 
+## Direção do redesenho (decidida em 2026-11-17)
+O visual descrito nas seções abaixo foi reprovado ("ideia boa, execução péssima") e está sendo refeito por etapas. O que já está decidido:
+
+- **Só tema escuro.** Um tema só, bem acabado.
+- **Mesa organizada como a do Pokémon TCG Live:** Ativo no centro, Banco atrás, prizes de um lado, deck e descarte do outro, mão embaixo.
+- **Arte real das cartas,** buscada na internet e guardada em `dados/cartas/` (fora do Git). O verso é desenho próprio.
+- **Mascote:** tirado das maquetes v1, mas volta como mascote de TIME (ver "Times" abaixo).
+- **Dois temas, um por time:** B "Elétrico" (azul-noite, acento amarelo) e C "Framboesa" (ameixa, acento rosa). O A (verde-lima) saiu.
+- **Personalidade própria, para não parecer o Duolingo:** títulos em itálico pesado e caixa alta; cantos cortados em vez de bolhas; brilho "foil" de carta rara nos destaques (veredito, treino do dia, passo feito); prizes como medidor de progresso; a trilha como fileiras de cartas; silhuetas dos Pokémon da partida ao fundo.
+- **Times (decididos em 2026-11-17):** o usuário escolhe um de dois times rivais; o time define o tema, o mascote e o líder (quem ensina). Tudo original: nada de Pokémon, Treinadores ou equipes oficiais.
+  - **Time Faísca** (tema B, azul-noite e amarelo): estilo de pressão e velocidade. Mascote: uma moeda de cara ou coroa elétrica, com rosto.
+  - **Time Aurora** (tema C, ameixa e rosa): estilo de paciência, leitura do oponente e controle. Mascote: um dado de dano, com rosto.
+  - **O estilo do líder só aparece quando não há caminho 100% certo.** Se a jogada tem resposta clara, os dois líderes dizem a mesma coisa. Quando o conselho marca a decisão como discutível (mais de uma linha razoável), o líder comenta pelo estilo do time ("o Faísca iria de..."). O veredito e o gabarito nunca mudam com o time.
+  - **Placar semanal:** o XP da semana conta para o seu time contra o rival. Como o site tem um jogador só, o rival é simulado (proposta: a meta do rival é o seu XP da semana anterior, ou seja, você disputa contra você mesmo).
+  - **Escolha:** tela de boas-vindas na primeira abertura (os dois líderes lado a lado) e troca livre depois, num item de ajustes no topo.
+  - **Desenho:** mascotes e líderes começam como esboços simples em SVG (feitos pelo Claude, no repositório). A arte final vem depois, do dono ou de um ilustrador.
+- **Descartes clicáveis:** o seu e o do oponente abrem a lista de cartas.
+- **Impressão das cartas:** vale a coleção anotada em `cartas/<nome>.md` (o Crustle do deck é o de Grama, DRI).
+- **Referências aprovadas:** Duolingo, Chess.com, TCG Live e Pocket, Hearthstone, Balatro, Limitless, Untapped, Apple Sports. **Reprovadas:** Lichess, Brilliant, Chessable, Dr. Wolf, Marvel Snap, Runeterra, Magic Arena (sóbrio demais, didático sem personalidade ou mesa carregada). Quadro em [docs/design/referencias/index.html](docs/design/referencias/index.html).
+- **Processo:** maquete aprovada antes de qualquer código do site. Maquetes em `web/maquetes/`.
+
+As seções seguintes descrevem o site como está hoje e serão reescritas quando a maquete for aprovada.
+
 ## 0. Três referências
 - **Duolingo e Chess.com** para o que é exercício e lição (treino, trilha, página de lição): uma tarefa por tela, progresso no topo, ação fixa ao alcance do polegar, retorno imediato em verde ou vermelho, caminho de nós, um personagem que explica.
 - **Apple (HIG)** para o resto (Início, Relatório, navegação, listas, tipografia, cores do sistema).

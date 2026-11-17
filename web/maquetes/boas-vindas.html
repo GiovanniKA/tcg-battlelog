@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquete · Boas-vindas</title>
+<!-- MAQUETE ESTÁTICA (redesenho, 2026-11-17). Não faz parte do site.
+     Escolha do time na primeira abertura; depois a troca fica no botão do time, no topo.
+     Personagens: esboços próprios em personagens.svg. Nomes de líderes e mascotes são PROVISÓRIOS. -->
+<link rel="stylesheet" href="maquete.css">
+</head>
+<body>
+<header class="nav">
+  <p class="marca">Professor <i>de</i> Bolso</p>
+</header>
+
+<main class="pagina">
+  <div class="abertura">
+    <h1 class="grande">Escolha seu time</h1>
+    <p class="apoio">Os dois treinam com as suas partidas e dão o mesmo veredito. Muda quem ensina e o jeito de comentar as jogadas que não têm uma resposta única. Dá para trocar depois.</p>
+  </div>
+
+  <div class="times">
+    <!-- cada cartão carrega as cores do próprio time, qualquer que seja o tema da página -->
+    <section class="time tema-b foil cortado" aria-labelledby="t-faisca">
+      <div class="cortado">
+        <div class="retrato" aria-hidden="true">
+          <svg class="lider" viewBox="0 0 120 140"><use href="personagens.svg#lider-faisca"/></svg>
+          <svg class="mascote" viewBox="0 0 100 100"><use href="personagens.svg#moeda"/></svg>
+        </div>
+        <p class="sobre">Time</p>
+        <h2 class="nome-time" id="t-faisca">Faísca</h2>
+        <p class="estilo">Pressão e velocidade. Ataca primeiro e obriga o oponente a responder.</p>
+        <p class="quem"><b>Rai</b>, líder · <b>Tostão</b>, a moeda</p>
+        <a class="btn principal cortado" href="inicio.html?tema=b">Entrar no Faísca</a>
+      </div>
+    </section>
+
+    <span class="versus" aria-hidden="true">VS</span>
+
+    <section class="time tema-c foil cortado" aria-labelledby="t-aurora">
+      <div class="cortado">
+        <div class="retrato" aria-hidden="true">
+          <svg class="lider" viewBox="0 0 120 140"><use href="personagens.svg#lider-aurora"/></svg>
+          <svg class="mascote" viewBox="0 0 100 100"><use href="personagens.svg#dado"/></svg>
+        </div>
+        <p class="sobre">Time</p>
+        <h2 class="nome-time" id="t-aurora">Aurora</h2>
+        <p class="estilo">Paciência e leitura. Prepara o Banco, lê o oponente e fecha a partida no controle.</p>
+        <p class="quem"><b>Lume</b>, líder · <b>Dadá</b>, o dado</p>
+        <a class="btn principal cortado" href="inicio.html?tema=c">Entrar no Aurora</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- como o estilo aparece: só quando não há caminho 100% certo -->
+  <section class="cartao cortado" aria-labelledby="t-fala">
+    <h2 id="t-fala">Como o líder comenta</h2>
+    <div class="exemplos">
+      <div class="exemplo">
+        <span class="selo">Jogada com caminho certo</span>
+        <p class="apoio">Os dois líderes dizem a mesma coisa.</p>
+        <div class="fala dupla">
+          <span class="rostos"><svg class="avatar tema-b" viewBox="22 30 76 76"><use href="personagens.svg#lider-faisca" width="120" height="140"/></svg><svg class="avatar tema-c" viewBox="22 30 76 76"><use href="personagens.svg#lider-aurora" width="120" height="140"/></svg></span>
+          <p>Pokégear primeiro. Ele pode achar a Hilda, e o Apoiador que você já tem continua na mão.</p>
+        </div>
+      </div>
+      <div class="exemplo">
+        <span class="selo neutro">Jogada discutível</span>
+        <p class="apoio">Mais de uma linha razoável: cada líder puxa para o estilo do time. O veredito não muda.</p>
+        <div class="fala tema-b">
+          <svg class="avatar" viewBox="22 30 76 76"><use href="personagens.svg#lider-faisca" width="120" height="140"/></svg>
+          <p><b>Rai</b> Bate agora. Um prize a mais deixa ele correndo atrás.</p>
+        </div>
+        <div class="fala tema-c">
+          <svg class="avatar" viewBox="22 30 76 76"><use href="personagens.svg#lider-aurora" width="120" height="140"/></svg>
+          <p><b>Lume</b> Recua e arma o Banco. Ele não fecha a partida no próximo turno.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cartao cortado" aria-labelledby="t-semana">
+    <h2 id="t-semana">Placar da semana</h2>
+    <p>O XP que você ganha na semana joga pelo seu time. O rival joga com o seu XP da semana passada: para vencer, treine mais do que você treinou.</p>
+  </section>
+</main>
+
+<script src="maquete.js"></script>
+</body>
+</html>
