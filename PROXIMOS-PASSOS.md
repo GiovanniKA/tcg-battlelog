@@ -24,11 +24,15 @@ Situação em 2026-11-13: **a beta roda com dados reais.** `python3 -m tcghelper
 - **Servidor** ([tcghelper/web.py](tcghelper/web.py)): biblioteca padrão, só em `127.0.0.1`, token por sessão, checagem de Host, corpo limitado, CSP. Endpoints: partidas (listar e registrar), estado por turno, painel, chance, relatórios, padrões, treinos e progresso.
 - **Página** ([tcghelper/site/](tcghelper/site/)): Início (registrar o log, lição do dia, placar, partidas, padrões), Trilha, Treino e Relatório. Interface em português e inglês.
 - **Treinos gerados do relatório:** o conselho fecha o relatório com um bloco JSON `## Treinos` (formato na skill `analisar`). O site monta a mesa com o `estado` do turno e só entrega o gabarito depois da resposta. Já existe 1 treino real: #4 T8 (lição 1).
+- **Treino jogável:** com `jogadas` em cada alternativa, o jogador monta a linha tocando nas cartas da mão, como no jogo, em vez de escolher entre alternativas. Sem `jogadas`, o treino continua de múltipla escolha.
+- **Treino em modo aula, trilha em caminho e página de lição** (referências: Duolingo e Chess.com; Apple no resto), com o professor como mascote próprio. Ver [DESIGN.md](DESIGN.md).
+- **Cartas desenhadas por tipo** (cor e desenho próprios; o tipo sai de `regras.tipo_da_carta`).
 - **Progresso** no SQLite (tabela `progresso`): 20 XP por treino acertado (cada um conta uma vez) e sequência de dias.
 - **Visual:** base Apple com identidade própria, descrito em [DESIGN.md](DESIGN.md). Auditoria `web-design-guidelines` aplicada.
-- **Testes:** 79, incluindo a API com o servidor em porta efêmera.
+- **Testes:** 82, incluindo a API com o servidor em porta efêmera.
 
 **Próximas fatias:**
+0. **Revisão da partida no estilo Chess.com:** cada decisão da "Revisão detalhada" do relatório com um selo (boa jogada, discutível, erro), turno a turno, na própria página.
 1. **Mais treinos:** rodar `/analisar` de novo para o conselho gerar os treinos das lições 2 e 3 (hoje só a lição 1 tem treino).
 2. **Status dos padrões pelo site:** passar "novo" para "em treino" e "corrigido" conforme os treinos e as partidas novas (hoje o status vem só do `padroes.md`).
 3. **Partida por dentro:** tocar numa partida e ver o estado turno a turno (o endpoint já existe).
@@ -37,6 +41,7 @@ Situação em 2026-11-13: **a beta roda com dados reais.** `python3 -m tcghelper
 6. O protótipo antigo ([web/prototipo/index.html](web/prototipo/index.html)) pode ser apagado quando você não precisar mais dele.
 
 ## Decisões pendentes (para você)
+- **Arte real das cartas:** hoje as cartas são desenhadas. Dá para mostrar a imagem oficial buscando pela internet na hora (sem guardar no repositório), como o Collé faz. Pesa contra: é imagem com direito autoral, o que complica abrir o repositório ou publicar o site, e o site deixaria de funcionar só local.
 - **Análise por IA para quem não usa Claude Code:** chave da API Claude do próprio usuário? A recomendação é sim, com o conselho rodando pela API, mantendo a skill para quem usa o Claude Code.
 - ~~**Idioma**~~ **Decidido em 2026-11-13:** interface em inglês e PT-BR. Falta o conteúdo do conselho (lições e treinos) em inglês.
 - **Repositório público?** Hoje é privado. Abrir só quando você decidir.
@@ -55,7 +60,7 @@ Situação em 2026-11-13: **a beta roda com dados reais.** `python3 -m tcghelper
 Só com leitura de tela das informações sempre visíveis: mão, mesa e contadores. É um experimento separado e não bloqueia a beta.
 
 ## Como retomar amanhã
-1. `python3 -m unittest`: tudo tem de passar (79 testes).
+1. `python3 -m unittest`: tudo tem de passar (82 testes).
 2. `python3 -m tcghelper listar`: 8 partidas registradas.
 3. Leia o relatório mais recente em `relatorios/`.
 4. `python3 -m tcghelper web`: o site abre com as partidas.

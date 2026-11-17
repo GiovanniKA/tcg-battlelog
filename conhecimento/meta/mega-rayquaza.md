@@ -129,3 +129,18 @@ Pesquisa de 2026-11-12. Standard com DLR (TCG Live). Arquétipo nº 1 em uso onl
   - **[inferência]** Prefira nocautear o Ho-Oh do Banco (Boss), que é o motor de Energia, e o Rayquaza com muitas Energias.
 - **Spiky Energy:** só ativa quando o Crustle leva dano, ou seja, no turno de Pyroduct. Nos outros turnos o dano é prevenido e ela não faz nada.
 - **Eri e Xerosic:** tirar Energy Switch, Ultra Ball e Pyroduct da mão atrasa o deck.
+
+## Correções após a partida #10 do jogador (2026-11-16)
+Conferidas no log da partida [relatorios/dossie-2026-11-16-10.md] e no texto das cartas.
+1. **O Talon Hunt busca as duas metades do Pyroduct.** O Talon Hunt busca 2 cartas quaisquer [cartas/Talonflame ex.md]. Na #10, ele usou o Talon Hunt "para 0" no Crustle no T9 e montou o Pyroduct no T11. **Sinal:** Talonflame atacando um Crustle sem causar dano = Pyroduct no turno seguinte.
+2. **Com 2 Adventure Lantern, ele chega a 10 Energias no 4º turno** (500 de Storm Emerald) [log T7]. A Hero's Cape no Kangaskhan (400 HP) não salva. A conta certa é 50 × Energias [R]/[L] em **todo** o campo dele.
+3. **Prender o Ativo com Boss não funciona com a Latias em jogo**, porque os Básicos dele ficam sem custo de recuo [cartas/Latias ex.md]. O Talonflame tem recuo 0.
+4. **A Handheld Fan é inútil aqui.** Ela move Energia dentro do campo dele, e o Storm Emerald conta todas [log T7].
+5. **A Eri não acerta o Pyroduct**, porque ele é Estádio, não Item.
+6. **Dados:** o Crustle está 28-51 contra o Rayquaza (35,4%, n=79) online com DLR (https://play.limitlesstcg.com/decks/crustle-dri/matchups?format=standard&rotation=2026&set=DLR, 2026-11-16).
+7. **Plano revisto:**
+   - nunca deixar o Kangaskhan ao alcance;
+   - Dwebble sempre em par no Banco;
+   - guardar 1 Estádio na mão contra cada Pyroduct, e não jogá-lo sem efeito;
+   - o Petrel livre busca Estádio, não HP;
+   - contar as metades descartadas (ele tem 2 montagens).

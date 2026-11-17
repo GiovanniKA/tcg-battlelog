@@ -39,6 +39,19 @@ const TEXTOS = {
     carta_oculta: "Carta não nomeada no log", nenhum: "nenhum",
     alternativas: "Escolha uma linha de jogo", conferir: "Conferir", escolha: "Escolha uma alternativa antes de conferir.",
     acertou: "Isso!", errou: "Ainda não", melhor_linha: "Melhor linha", sua_resposta: "Sua resposta",
+    aba_licao: "Lição", licao_n: (n) => `Lição ${n}`, voltar_trilha: "Voltar à trilha", sair_treino: "Sair do treino",
+    sua_vez: "Sua vez", sua_vez_cartas: "Monte a linha: toque nas cartas da mão, na ordem em que você jogaria.",
+    sua_vez_escolha: "Qual destas linhas você joga?", dica: "Dica", dica_rotulo: "Dica do professor",
+    continuar: "Continuar", em_breve: "Sem treino ainda", no_licao: "Ler a lição", no_treino: (t) => `Partida #${t.partida}, turno ${t.turno}`,
+    licao_nao_existe: "Essa lição não está no relatório atual.",
+    banco: "Banco", anexos: "Energias e Ferramentas", sua_linha: "Sua linha", sua_mao: "Sua mão",
+    linha_vazia: "Toque nas cartas da mão, na ordem em que você jogaria.",
+    linha_dica: "Toque numa carta da linha para devolver à mão.",
+    limpar: "Limpar", conferir_linha: "Conferir linha", jogar: (c) => `Jogar ${c}`, tirar: (c, n) => `Tirar ${c} da linha (jogada ${n})`,
+    linha_obrigatoria: "Jogue pelo menos uma carta antes de conferir.",
+    nao_analisada: "O conselho não analisou essa linha, então não há veredito para ela. Monte outra.",
+    entrou: (c) => `${c} entrou na linha.`, saiu: (c) => `${c} voltou para a mão.`,
+    tipos: { pokemon: "Pokémon", apoiador: "Apoiador", item: "Item", ferramenta: "Ferramenta", estadio: "Estádio", energia: "Energia" },
     xp_ganho: (n) => `+${n}\u00a0XP`, de_novo: "Tentar de novo", proximo: "Próximo treino",
     relatorio_arquivo: (a) => `Arquivo: relatorios/${a}`,
     xp: (n) => `${n}\u00a0XP`, sequencia: (n) => `${n}\u00a0${n === 1 ? "dia" : "dias"}`, sequencia_rotulo: "Dias seguidos de treino",
@@ -78,6 +91,19 @@ const TEXTOS = {
     carta_oculta: "Card not named in the log", nenhum: "none",
     alternativas: "Pick a line of play", conferir: "Check", escolha: "Pick an option before checking.",
     acertou: "That's it!", errou: "Not yet", melhor_linha: "Best line", sua_resposta: "Your answer",
+    aba_licao: "Lesson", licao_n: (n) => `Lesson ${n}`, voltar_trilha: "Back to the path", sair_treino: "Leave the drill",
+    sua_vez: "Your turn", sua_vez_cartas: "Build your line: tap the cards in your hand, in the order you would play them.",
+    sua_vez_escolha: "Which of these lines do you play?", dica: "Hint", dica_rotulo: "Professor's hint",
+    continuar: "Continue", em_breve: "No drill yet", no_licao: "Read the lesson", no_treino: (t) => `Match #${t.partida}, turn ${t.turno}`,
+    licao_nao_existe: "That lesson isn't in the current report.",
+    banco: "Bench", anexos: "Energy and Tools", sua_linha: "Your line", sua_mao: "Your hand",
+    linha_vazia: "Tap the cards in your hand, in the order you would play them.",
+    linha_dica: "Tap a card in the line to return it to your hand.",
+    limpar: "Clear", conferir_linha: "Check line", jogar: (c) => `Play ${c}`, tirar: (c, n) => `Remove ${c} from the line (play ${n})`,
+    linha_obrigatoria: "Play at least one card before checking.",
+    nao_analisada: "The council didn't analyze that line, so there's no verdict for it. Build another one.",
+    entrou: (c) => `${c} joined the line.`, saiu: (c) => `${c} went back to your hand.`,
+    tipos: { pokemon: "Pokémon", apoiador: "Supporter", item: "Item", ferramenta: "Tool", estadio: "Stadium", energia: "Energy" },
     xp_ganho: (n) => `+${n}\u00a0XP`, de_novo: "Try again", proximo: "Next drill",
     relatorio_arquivo: (a) => `File: relatorios/${a}`,
     xp: (n) => `${n}\u00a0XP`, sequencia: (n) => `${n}\u00a0${n === 1 ? "day" : "days"}`, sequencia_rotulo: "Practice streak",
@@ -85,7 +111,7 @@ const TEXTOS = {
   },
 };
 
-const TELAS = ["inicio", "trilha", "treino", "relatorio"];
+const TELAS = ["inicio", "trilha", "treino", "licao", "relatorio"]; // "licao" atende #licao-1, #licao-2…
 const MAX_LOG = 1_000_000; // igual a historico.MAX_LOG
 const TOKEN = document.querySelector('meta[name="tcg-token"]').content;
 const $ = (seletor, raiz = document) => raiz.querySelector(seletor);
@@ -93,7 +119,9 @@ const $ = (seletor, raiz = document) => raiz.querySelector(seletor);
 const estado = {
   idioma: "pt", partidas: [], deck: null, painel: null, relatorio: { arquivo: null },
   padroes: [], treinos: [], avisoTreinos: null, progresso: { xp: 0, sequencia: 0, certos: [] },
-  treinoAtual: 0, resposta: null, // resposta: {escolha, acertou, certa, explicacoes, ganhouXP}
+  treinoAtual: 0, resposta: null, // resposta: {escolhida, acertou, certa, textos, explicacoes, ganhouXP}
+  dica: false, // a dica do professor (a regra da lição) foi pedida neste treino
+  linha: [], avisoLinha: "", // treino por cartas: as cartas jogadas, na ordem, e o recado da última tentativa
 };
 let T = TEXTOS.pt;
 
@@ -119,6 +147,34 @@ const ICONES = {
   estrela: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z",
   olho: "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
 };
+// Desenho de cada tipo de carta: traços simples e próprios, sem nenhuma arte oficial.
+const circulo = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+Object.assign(ICONES, {
+  pokemon: `M12 12.5c-2.6 0-4.8 2.2-4.8 4.3 0 1.5 1.2 2.4 2.6 2.4.9 0 1.4-.4 2.2-.4s1.3.4 2.2.4c1.4 0 2.6-.9 2.6-2.4 0-2.1-2.2-4.3-4.8-4.3z${circulo(6.2, 10.2, 1.3)}${circulo(9.8, 6.6, 1.3)}${circulo(14.2, 6.6, 1.3)}${circulo(17.8, 10.2, 1.3)}`,
+  apoiador: `${circulo(12, 8, 3.5)}M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5`,
+  item: "M5.5 9h13l-1 11h-11zM9 9V7.5a3 3 0 0 1 6 0V9",
+  ferramenta: `${circulo(12, 12, 3.5)}M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M6 18l2.1-2.1M15.9 8.1L18 6`,
+  estadio: "M3 20h18M5 20V10.5l7-5.5 7 5.5V20M10 20v-5h4v5",
+  energia: "M13 3L5.5 13.5h5.5L10 21l8.5-10.5H13z",
+  desconhecida: `${circulo(12, 12, 8)}M12 8v5M12 16h.01`,
+});
+
+/** Uma carta desenhada: nome, janela colorida pelo tipo e o tipo por extenso. tag "button" a torna jogável. */
+function carta(nome, tipo, { tag = "div", vezes = 1, ...atributos } = {}) {
+  return el(tag, { class: `carta t-${tipo || "desconhecida"}`, lang: "en", translate: "no", ...atributos },
+    el("span", { class: "nome" }, nome),
+    el("span", { class: "arte" }, icone(tipo || "desconhecida", "desenho")),
+    el("span", { class: "tipo", lang: document.documentElement.lang }, T.tipos[tipo] || ""),
+    vezes > 1 ? el("span", { class: "vezes" }, `${vezes}×`) : null);
+}
+/** O professor (mascote do site), no humor pedido: "normal", "feliz" ou "pensa". */
+function professor(humor = "normal") {
+  const svg = $("#mascote").content.firstElementChild.cloneNode(true);
+  svg.classList.add("h-" + humor);
+  return svg;
+}
+const verso = (atributos = {}) => el("span", { class: "carta verso", ...atributos });
+
 function icone(nome, classe = "icone") {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
@@ -203,14 +259,17 @@ function treinosDaLicao(n) {
 function abrirTreino(indice) {
   estado.treinoAtual = indice;
   estado.resposta = null;
+  estado.linha = [];
+  estado.avisoLinha = "";
+  estado.dica = false;
   if (location.hash === "#treino") { desenharTreino(); focarTitulo("treino"); } else location.hash = "#treino";
 }
 
 function desenharTopo() {
   const { xp, sequencia } = estado.progresso;
   const s = $("#sequencia"), x = $("#xp");
-  s.replaceChildren(icone("fogo"), el("span", { class: "so-leitor" }, T.sequencia_rotulo + ": "), T.sequencia(sequencia));
-  x.replaceChildren(icone("estrela"), T.xp(xp));
+  s.replaceChildren(icone("fogo", "icone fogo"), el("span", { class: "so-leitor" }, T.sequencia_rotulo + ": "), T.sequencia(sequencia));
+  x.replaceChildren(icone("estrela", "icone estrela"), T.xp(xp));
   s.hidden = x.hidden = false;
 }
 
@@ -236,16 +295,22 @@ function desenharInicio() {
     const treino = pendente >= 0 ? pendente : (treinosDaLicao(n)[0] || {}).i;
     const botao = treino !== undefined
       ? el("button", { type: "button", class: "btn" }, T.treinar)
-      : el("a", { class: "btn", href: "#relatorio" }, T.ler_licao);
+      : el("a", { class: "btn", href: `#licao-${n}` }, T.ler_licao);
     if (treino !== undefined) botao.addEventListener("click", () => abrirTreino(treino));
     caixa.replaceChildren(
+      el("div", { class: "enfeite" }, professor()),
       emLinha((licoes[n - 1] || licoes[0]).titulo, el("p", { class: "regra", lang: "pt-BR" })),
       el("p", { class: "nota" }, T.origem_licao(n)), botao);
   }
 
   // Placar.
   const pn = estado.painel;
-  const celula = (rotulo, vd) => el("div", {}, el("dt", {}, rotulo), el("dd", {}, T.vd(vd.vitorias, vd.derrotas)));
+  const celula = (rotulo, vd) => {
+    const total = vd.vitorias + vd.derrotas, fatia = el("span");
+    fatia.style.transform = `scaleX(${total ? vd.vitorias / total : 0})`; // verde = vitórias; o resto da barra, derrotas
+    return el("div", {}, el("dt", {}, rotulo), el("dd", {}, T.vd(vd.vitorias, vd.derrotas),
+      el("span", { class: "proporcao" + (total ? "" : " vazia"), "aria-hidden": "true" }, fatia)));
+  };
   $("#placar").replaceChildren(...(pn ? [celula(T.geral, pn), celula(T.em_primeiro, pn.primeiro), celula(T.em_segundo, pn.segundo)] : []));
   $("#placar").nextElementSibling?.remove();
   if (pn && pn.matchups.length) {
@@ -262,119 +327,239 @@ function desenharInicio() {
   if (!estado.padroes.length) $("#padroes").replaceChildren(el("li", { class: "vazio" }, T.sem_padroes));
 }
 
+/** A trilha: uma faixa por lição e, abaixo dela, o caminho de nós (ler a lição, depois os treinos). */
 function desenharTrilha() {
   const licoes = estado.relatorio.licoes || [];
   const raiz = $("#trilha");
   if (!licoes.length) return raiz.replaceChildren(el("p", { class: "grupo nota" }, T.sem_relatorio));
-  const passoTreino = ({ t, i }) => {
+  const noTreino = ({ t, i }) => {
     const feito = estado.progresso.certos.includes(t.id);
-    const b = el("a", { class: "passo" + (feito ? " feito" : ""), href: "#treino" },
-      el("span", { class: "bolha" }, icone(feito ? "certo" : "alvo")),
-      el("span", { class: "principal" }, T.passo_treino(t)),
-      feito ? el("span", { class: "etiqueta certo" }, T.feito) : null, icone("seta", "icone seta"));
-    b.addEventListener("click", (e) => { e.preventDefault(); abrirTreino(i); });
-    return b;
+    const a = el("a", { class: "no" + (feito ? " feito" : ""), href: "#treino" },
+      el("span", { class: "disco" }, icone(feito ? "certo" : "alvo")),
+      el("span", { class: "rotulo" }, T.no_treino(t), feito ? el("span", { class: "etiqueta certo" }, T.feito) : null));
+    a.addEventListener("click", (e) => { e.preventDefault(); abrirTreino(i); });
+    return el("li", {}, a);
   };
+  const unidade = (classe, cabeca, nos) => el("section", { class: "unidade " + classe }, cabeca, el("ol", { class: "caminho" }, ...nos));
   const unidades = licoes.map((l, k) => {
     const treinos = treinosDaLicao(k + 1);
-    return el("section", { class: "grupo unidade" },
-      emLinha(`${k + 1}. ${l.titulo}`, el("h2", { lang: "pt-BR" })),
-      el("a", { class: "passo leitura", href: `#relatorio` },
-        el("span", { class: "bolha" }, icone("livro")), el("span", { class: "principal" }, T.passo_ler), icone("seta", "icone seta")),
-      ...treinos.map(passoTreino),
-      treinos.length ? null : el("p", { class: "nota" }, T.sem_treino));
+    return unidade(`u-${(k % 3) + 1}`,
+      el("header", { class: "faixa" }, el("p", { class: "nota" }, T.licao_n(k + 1)), emLinha(l.titulo, el("h2", { lang: "pt-BR" }))),
+      [el("li", {}, el("a", { class: "no leitura", href: `#licao-${k + 1}` },
+          el("span", { class: "disco" }, icone("livro")), el("span", { class: "rotulo" }, T.no_licao))),
+        ...treinos.map(noTreino),
+        treinos.length ? null : el("li", {}, el("span", { class: "no vazio" },
+          el("span", { class: "disco" }, icone("alvo")), el("span", { class: "rotulo" }, T.em_breve)))]);
   });
   const soltos = estado.treinos.map((t, i) => ({ t, i })).filter(({ t }) => !t.licao || t.licao > licoes.length);
-  if (soltos.length) unidades.push(el("section", { class: "grupo unidade" }, el("h2", {}, T.outros_treinos), ...soltos.map(passoTreino)));
+  if (soltos.length) unidades.push(unidade("u-1", el("header", { class: "faixa" }, el("h2", {}, T.outros_treinos)), soltos.map(noTreino)));
   raiz.replaceChildren(...unidades);
 }
 
-function mesa(t) {
-  const E = t.estado.eu, O = t.estado.oponente;
-  const cartas = [];
-  for (const nome of Object.keys(E.mao).sort()) {
-    cartas.push(el("li", { class: "carta", lang: "en", translate: "no" }, nome, E.mao[nome] > 1 ? el("span", { class: "vezes" }, `${E.mao[nome]}×`) : null));
+// ---------- lição (uma página por lição do relatório) ----------
+function licaoAtual() {
+  const m = location.hash.match(/^#licao-(\d+)$/);
+  return m ? Number(m[1]) : 0;
+}
+/** Os tópicos da lição ("- **Onde:** …") viram partes com rótulo; o que vem recuado embaixo é o corpo. */
+function partesDaLicao(texto) {
+  const partes = [];
+  for (const linha of texto.split("\n")) {
+    const m = linha.match(/^- \*\*(.+?):?\*\*:?\s*(.*)$/);
+    if (m) partes.push({ rotulo: m[1], linhas: [m[2]] });
+    else if (partes.length) partes[partes.length - 1].linhas.push(linha.replace(/^ {2}/, ""));
+    else if (linha.trim()) partes.push({ rotulo: "", linhas: [linha] });
   }
-  for (let i = 0; i < E.mao_oculta; i++) cartas.push(el("li", { class: "carta verso", "aria-label": T.carta_oculta }));
-  const linha = (rotulo, valor) => el("div", {}, el("dt", {}, rotulo), el("dd", { lang: "en", translate: "no" }, valor));
-  const totalMao = Object.values(E.mao).reduce((a, b) => a + b, 0) + E.mao_oculta;
+  return partes;
+}
+function desenharLicao() {
+  const n = licaoAtual(), l = (estado.relatorio.licoes || [])[n - 1], raiz = $("#licao");
+  $("#t-licao").textContent = T.licao_n(n || "");
+  const voltar = el("a", { class: "voltar", href: "#trilha" }, icone("seta", "icone seta"), T.voltar_trilha);
+  if (!l) return raiz.replaceChildren(voltar, el("p", { class: "grupo nota" }, n ? T.licao_nao_existe : T.sem_relatorio));
+  // Cada tópico ganha a cor do seu papel: o que foi feito, a alternativa e o porquê.
+  const papel = (rotulo) => (/^feito/i.test(rotulo) ? ["feito", "errado"] : /^alternativa/i.test(rotulo) ? ["alternativa", "certo"]
+    : /^por qu[eê]$/i.test(rotulo) ? ["porque", "olho"] : /^onde/i.test(rotulo) ? ["onde", "alvo"] : ["", "livro"]);
+  const cartoes = partesDaLicao(l.texto).map((parte) => {
+    const [classe, desenho] = papel(parte.rotulo);
+    return el("section", { class: "cartao " + classe, lang: "pt-BR" },
+      parte.rotulo ? el("h2", {}, icone(desenho), parte.rotulo) : null, prosa(parte.linhas.join("\n")));
+  });
+  const treino = treinosDaLicao(n)[0];
+  const botao = treino && el("button", { type: "button", class: "btn jogo" }, T.treinar_licao);
+  if (botao) botao.addEventListener("click", () => abrirTreino(treino.i));
+  raiz.replaceChildren(voltar,
+    el("div", { class: "fala grande" }, professor(), el("div", { class: "balao" }, emLinha(l.titulo, el("p", { class: "regra", lang: "pt-BR" })))),
+    ...cartoes,
+    botao ? el("div", { class: "acoes-licao" }, botao) : el("p", { class: "nota" }, T.sem_treino));
+}
+
+/** Cartas da mão que ainda não entraram na linha: {nome: cópias}. */
+function maoRestante(t) {
+  const mao = { ...t.estado.eu.mao };
+  for (const c of estado.linha) mao[c] -= 1;
+  return mao;
+}
+
+/** A mesa do turno, como no jogo: oponente em cima, você embaixo, a mão no rodapé. */
+function mesa(t, jogavel) {
+  const E = t.estado.eu, O = t.estado.oponente, tipos = t.tipos || {};
+  const lado = (S, titulo, classe) => {
+    const nomes = Object.keys(S.campo).sort();
+    // O campo junta tudo que está em jogo. O Ativo sai da conta do Banco; o Estádio aparece no centro.
+    const banco = [], anexos = [];
+    for (const n of nomes) {
+      const qtd = S.campo[n] - (tipos[n] === "pokemon" && n === S.ativo ? 1 : 0);
+      if (tipos[n] === "estadio" || qtd < 1) continue;
+      (tipos[n] === "pokemon" ? banco : anexos).push(el("li", { class: `ficha t-${tipos[n] || "desconhecida"}`, lang: "en", translate: "no" },
+        qtd > 1 ? `${qtd}× ${n}` : n));
+    }
+    const grupo = (rotulo, fichas) => el("div", { class: "fichas" }, el("h3", {}, rotulo),
+      fichas.length ? el("ul", {}, ...fichas) : el("p", {}, T.nenhum));
+    return el("section", { class: "lado " + classe },
+      el("h2", {}, titulo, el("span", {}, T.prizes_restantes(S.prizes))),
+      el("div", { class: "campo" },
+        el("div", { class: "ativo" }, el("h3", {}, T.ativo), S.ativo ? carta(S.ativo, tipos[S.ativo]) : el("p", {}, "?")),
+        el("div", { class: "resto" }, grupo(T.banco, banco), grupo(T.anexos, anexos))));
+  };
+
+  const restante = maoRestante(t);
+  const mao = Object.keys(E.mao).sort().filter((n) => restante[n] > 0).map((n) => {
+    if (!jogavel) return el("li", {}, carta(n, tipos[n], { vezes: restante[n] }));
+    const b = carta(n, tipos[n], { tag: "button", type: "button", vezes: restante[n], "aria-label": T.jogar(n), "data-chave": "mao:" + n });
+    b.addEventListener("click", () => mexerNaLinha(() => estado.linha.push(n), T.entrou(n), "mao:" + n));
+    return el("li", {}, b);
+  });
+  for (let k = 0; k < E.mao_oculta; k++) mao.push(el("li", {}, verso({ role: "img", "aria-label": T.carta_oculta })));
+  const totalMao = Object.values(restante).reduce((a, b) => a + b, 0) + E.mao_oculta;
+
+  const linha = jogavel && el("section", { class: "linha", id: "linha", tabindex: "-1" },
+    el("h3", {}, T.sua_linha),
+    estado.linha.length
+      ? el("ol", {}, ...estado.linha.map((n, k) => {
+          const b = carta(n, tipos[n], { tag: "button", type: "button", "aria-label": T.tirar(n, k + 1), "data-chave": "linha:" + k });
+          b.append(el("span", { class: "ordem", "aria-hidden": "true" }, String(k + 1)));
+          b.addEventListener("click", () => mexerNaLinha(() => estado.linha.splice(k, 1), T.saiu(n), "linha:" + Math.max(0, k - 1)));
+          return el("li", {}, b);
+        }))
+      : el("p", {}, T.linha_vazia));
+
   return el("div", { class: "mesa" },
-    el("section", { class: "lado" },
-      el("h2", {}, T.voce, el("span", {}, T.prizes_restantes(E.prizes))),
-      el("dl", {}, linha(T.ativo, E.ativo || "?"), linha(T.em_jogo, listaDeCartas(E.campo)),
-        el("div", {}, el("dt", {}, T.mao(totalMao)), el("dd", {}, el("ul", { class: "cartas" }, ...cartas))))),
-    el("section", { class: "lado" },
-      el("h2", {}, T.oponente, el("span", {}, T.prizes_restantes(O.prizes))),
-      el("dl", {}, linha(T.ativo, O.ativo || "?"), linha(T.em_jogo, listaDeCartas(O.campo)),
-        linha(T.estadio, t.estado.estadio || T.nenhum),
-        el("div", {}, el("dt", {}, T.mao_oponente(O.mao_n)),
-          el("dd", {}, el("ul", { class: "cartas", "aria-hidden": "true" },
-            ...Array.from({ length: Math.min(O.mao_n, 12) }, () => el("li", { class: "carta verso" }))))))));
+    lado(O, T.oponente, "dele"),
+    el("div", { class: "fila" }, el("ul", { class: "leque", "aria-hidden": "true" },
+        ...Array.from({ length: Math.min(O.mao_n, 10) }, () => el("li", {}, verso()))),
+      el("p", {}, T.mao_oponente(O.mao_n))),
+    el("div", { class: "centro" },
+      el("p", { class: "estadio" }, el("span", {}, T.estadio), el("strong", { lang: "en", translate: "no" }, t.estado.estadio || T.nenhum))),
+    lado(E, T.voce, "meu"),
+    linha || null, // logo acima da mão: a carta sobe da mão para a linha, como no jogo
+    el("section", { class: "mao" }, el("h3", {}, `${T.sua_mao} (${totalMao})`), el("ul", {}, ...mao)));
+}
+
+/** Muda a linha, redesenha e devolve o foco ao mesmo lugar (a carta tocada ou a linha). */
+function mexerNaLinha(mudar, recado, chave) {
+  mudar();
+  estado.avisoLinha = "";
+  desenharTreino();
+  $("#treino-recado").textContent = recado;
+  ($(`#treino [data-chave="${CSS.escape(chave)}"]`) || $("#linha")).focus({ preventScroll: true });
 }
 
 function desenharTreino() {
   const raiz = $("#treino"), n = estado.treinos.length;
+  // No celular, o treino esconde as abas e põe a ação numa barra fixa embaixo (ver .em-aula no CSS).
+  document.body.classList.toggle("em-aula", n > 0 && telaAtual() === "treino");
   if (!n) return raiz.replaceChildren(el("p", { class: "grupo nota" }, estado.avisoTreinos || T.sem_treinos));
   const i = Math.min(estado.treinoAtual, n - 1), t = estado.treinos[i], r = estado.resposta;
+  const porCartas = t.modo === "cartas";
+  const textos = r ? r.textos : t.alternativas;
+  const licao = t.licao && (estado.relatorio.licoes || [])[t.licao - 1];
 
-  const opcoes = t.alternativas.map((texto, k) => {
-    const marca = r && (k === r.certa ? "certa" : k === r.escolha ? "errada" : "");
+  // O professor apresenta o turno e diz o que fazer; a dica é a regra da lição.
+  const fala = el("div", { class: "fala" }, professor(r ? (r.acertou ? "feliz" : "pensa") : "normal"),
+    el("div", { class: "balao" },
+      el("p", { lang: "pt-BR" }, t.contexto),
+      r ? null : el("p", { class: "vez" }, el("strong", {}, T.sua_vez + ". "), porCartas ? T.sua_vez_cartas : T.sua_vez_escolha),
+      !r && estado.dica && licao ? emLinha(licao.titulo, el("p", { class: "dica", lang: "pt-BR" }, el("strong", {}, T.dica_rotulo + ": "))) : null));
+
+  // Uma alternativa: rádio antes da resposta (múltipla escolha); bloco com o porquê depois dela.
+  const bloco = (k) => {
+    const marca = r && (k === r.certa ? "certa" : k === r.escolhida ? "errada" : "");
+    const conteudo = el("span", { class: "texto", lang: "pt-BR" },
+      r && k === r.certa ? el("span", { class: "etiqueta certo" }, icone("certo"), T.melhor_linha) : null,
+      r && k === r.escolhida && k !== r.certa ? el("span", { class: "etiqueta errado" }, icone("errado"), porCartas ? T.sua_linha : T.sua_resposta) : null,
+      marca ? el("br") : null, textos[k],
+      marca ? el("span", { class: "porque" }, r.explicacoes[k]) : null);
+    if (porCartas) return el("div", { class: "alt " + marca }, conteudo);
     return el("label", { class: "alt " + (marca || "") },
-      el("input", { type: "radio", name: "alternativa", value: k, checked: r ? k === r.escolha : false, disabled: !!r }),
-      el("span", { class: "texto", lang: "pt-BR" },
-        r && k === r.certa ? el("span", { class: "etiqueta certo" }, T.melhor_linha) : null,
-        r && k === r.escolha && k !== r.certa ? el("span", { class: "etiqueta errado" }, T.sua_resposta) : null,
-        r && (k === r.certa || k === r.escolha) ? el("br") : null,
-        texto,
-        r && (k === r.certa || k === r.escolha) ? el("span", { class: "porque" }, r.explicacoes[k]) : null));
-  });
+      el("input", { type: "radio", name: "alternativa", value: k, checked: r ? k === r.escolhida : false, disabled: !!r }), conteudo);
+  };
+  let opcoes;
+  if (!porCartas) opcoes = el("fieldset", {}, el("legend", { class: "so-leitor" }, T.alternativas), ...textos.map((_, k) => bloco(k)));
+  else if (r) opcoes = el("div", {}, ...[...new Set([r.escolhida, r.certa])].map(bloco));
 
-  const msg = el("p", { class: "nota falha", role: "alert" });
-  const form = el("form", { novalidate: true },
-    el("fieldset", {}, el("legend", {}, T.alternativas), ...opcoes),
-    r ? el("div", { class: "retorno " + (r.acertou ? "certo" : "errado"), role: "status" },
+  const msg = el("p", { class: "nota falha", role: "alert" }, estado.avisoLinha);
+  const botao = (id, classe, texto) => el("button", { type: "button", class: "btn jogo " + classe, id }, texto);
+  const acoes = el("div", { class: "aula-acoes " + (r ? (r.acertou ? "certo" : "errado") : "") },
+    r ? el("div", { class: "veredito", role: "status" },
           el("h2", {}, icone(r.acertou ? "certo" : "errado"), r.acertou ? T.acertou : T.errou),
-          r.ganhouXP ? el("p", {}, el("strong", {}, T.xp_ganho(r.ganhouXP))) : null)
-      : null,
-    el("div", { class: "acoes" },
-      r ? el("button", { type: "button", class: "btn" + (r.acertou ? "" : " primario"), id: "de-novo" }, T.de_novo)
-        : el("button", { type: "submit", class: "btn primario" }, T.conferir),
-      r && n > 1 ? el("button", { type: "button", class: "btn" + (r.acertou ? " primario" : ""), id: "proximo" }, T.proximo) : null,
-      r ? null : msg));
+          r.ganhouXP ? el("strong", { class: "xp-ganho" }, icone("estrela", "icone estrela"), T.xp_ganho(r.ganhouXP)) : null)
+      : msg,
+    el("div", { class: "botoes" },
+      !r && licao && !estado.dica ? botao("dica", "neutro", T.dica) : null,
+      !r && porCartas && estado.linha.length ? botao("limpar", "neutro", T.limpar) : null,
+      r ? botao("de-novo", r.acertou ? "neutro" : "principal", T.de_novo)
+        : el("button", { type: "submit", class: "btn jogo principal" }, porCartas ? T.conferir_linha : T.conferir),
+      r ? botao("proximo", r.acertou ? "principal" : "neutro", n > 1 ? T.proximo : T.continuar) : null));
+
+  const form = el("form", { class: "aula-painel", novalidate: true },
+    opcoes || null,
+    el("p", { class: "nota sem-hindsight" }, icone("olho"), T.sem_hindsight + (porCartas && !r ? " " + T.linha_dica : "")),
+    acoes);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const marcada = form.querySelector("input:checked");
-    if (!marcada) { msg.textContent = T.escolha; form.querySelector("input").focus(); return; }
-    const botao = form.querySelector("button[type=submit]");
-    if (botao.getAttribute("aria-busy")) return;
-    botao.setAttribute("aria-busy", "true");
+    if (porCartas && !estado.linha.length) { msg.textContent = T.linha_obrigatoria; return; }
+    if (!porCartas && !marcada) { msg.textContent = T.escolha; form.querySelector("input").focus(); return; }
+    const enviar = form.querySelector("button[type=submit]");
+    if (enviar.getAttribute("aria-busy")) return;
+    enviar.setAttribute("aria-busy", "true");
     try {
       const antes = estado.progresso.xp;
-      const dados = await api("/api/treinos/responder", { treino: t.id, alternativa: Number(marcada.value) });
+      const dados = await api("/api/treinos/responder",
+        porCartas ? { treino: t.id, jogadas: estado.linha } : { treino: t.id, alternativa: Number(marcada.value) });
       estado.progresso = dados.progresso;
-      estado.resposta = { escolha: Number(marcada.value), ...dados, ganhouXP: dados.progresso.xp - antes };
+      if (!dados.analisada) {
+        estado.avisoLinha = T.nao_analisada;
+        desenharTreino();
+        $("#linha").focus({ preventScroll: true });
+        return;
+      }
+      estado.resposta = { ...dados, ganhouXP: dados.progresso.xp - antes };
       desenharTudo();
-      $("#treino .retorno h2").scrollIntoView({ block: "nearest" });
-      ($("#proximo") || $("#de-novo")).focus({ preventScroll: true });
+      $("#treino .alt").scrollIntoView({ block: "center" });
+      $("#treino .principal").focus({ preventScroll: true });
     } catch (erro) {
-      botao.removeAttribute("aria-busy");
+      enviar.removeAttribute("aria-busy");
       msg.textContent = erro.message;
     }
   });
 
-  raiz.replaceChildren(el("article", { class: "grupo" },
-    el("div", { class: "meta" },
-      el("p", { class: "nota" }, T.treino_meta(i + 1, n, t)),
-      el("div", { class: "barra", "aria-hidden": "true" }, el("span"))),
-    el("p", { lang: "pt-BR" }, t.contexto),
-    mesa(t),
-    el("p", { class: "nota sem-hindsight" }, icone("olho"), T.sem_hindsight),
-    form));
+  raiz.replaceChildren(el("article", { class: "aula" },
+    el("header", { class: "aula-topo" },
+      el("a", { class: "fechar", href: "#trilha", "aria-label": T.sair_treino }, icone("errado")),
+      el("div", { class: "barra", "aria-hidden": "true" }, el("span")),
+      el("p", { class: "nota" }, T.treino_meta(i + 1, n, t))),
+    el("div", { class: "aula-corpo" }, fala, mesa(t, porCartas && !r), form),
+    el("p", { class: "so-leitor", id: "treino-recado", role: "status" })));
   // O tamanho da barra entra pelo CSSOM: a CSP do site não aceita o atributo style.
-  $(".barra span", raiz).style.transform = `scaleX(${(i + 1) / n})`;
+  // Ela mostra os treinos já resolvidos, contando este depois da resposta certa.
+  $(".barra span", raiz).style.transform = `scaleX(${Math.max(0.04, (i + (r && r.acertou ? 1 : 0)) / n)})`;
   $("#de-novo")?.addEventListener("click", () => abrirTreino(i));
-  $("#proximo")?.addEventListener("click", () => abrirTreino((i + 1) % n));
+  $("#proximo")?.addEventListener("click", () => (n > 1 ? abrirTreino((i + 1) % n) : (location.hash = "#trilha")));
+  $("#limpar")?.addEventListener("click", () => mexerNaLinha(() => { estado.linha = []; }, "", "linha:0"));
+  $("#dica")?.addEventListener("click", () => { estado.dica = true; desenharTreino(); $("#treino .dica").scrollIntoView({ block: "nearest" }); $("#treino button[type=submit]").focus({ preventScroll: true }); });
 }
 
 function desenharRelatorio() {
@@ -389,7 +574,8 @@ function desenharRelatorio() {
     const botao = treino && el("button", { type: "button", class: "btn" }, T.treinar_licao);
     if (botao) botao.addEventListener("click", () => abrirTreino(treino.i));
     blocos.push(el("section", { class: "grupo licao", lang: "pt-BR" },
-      emLinha(`${k + 1}. ${l.titulo}`, el("h2")), prosa(l.texto), botao ? el("div", { class: "acoes" }, botao) : null));
+      emLinha(`${k + 1}. ${l.titulo}`, el("h2")), prosa(l.texto),
+      el("div", { class: "acoes" }, botao || null, el("a", { class: "btn", href: `#licao-${k + 1}` }, T.ler_licao))));
   });
   for (const s of r.secoes.filter((s) => s !== veredito)) {
     blocos.push(el("details", { class: "grupo", lang: "pt-BR" },
@@ -399,7 +585,7 @@ function desenharRelatorio() {
 }
 
 function desenharTudo() {
-  desenharTopo(); desenharInicio(); desenharTrilha(); desenharTreino(); desenharRelatorio();
+  desenharTopo(); desenharInicio(); desenharTrilha(); desenharLicao(); desenharTreino(); desenharRelatorio();
 }
 
 // ---------- idioma ----------
@@ -422,7 +608,8 @@ function aplicarIdioma(idioma) {
 // ---------- navegação (o endereço guarda a tela: #inicio, #trilha, #treino, #relatorio) ----------
 function telaAtual() {
   const id = location.hash.slice(1);
-  return TELAS.includes(id) ? id : "inicio";
+  if (licaoAtual()) return "licao";
+  return TELAS.includes(id) && id !== "licao" ? id : "inicio";
 }
 function tituloDaAba() {
   document.title = `${T["aba_" + telaAtual()]} · Professor de Bolso`;
@@ -434,8 +621,10 @@ function focarTitulo(id) {
 function mostrarTela(focar) {
   const id = telaAtual();
   for (const t of TELAS) $(`#tela-${t}`).hidden = t !== id;
+  if (id === "licao") desenharLicao();
+  document.body.classList.toggle("em-aula", id === "treino" && estado.treinos.length > 0);
   for (const a of document.querySelectorAll(".abas a")) {
-    if (a.dataset.aba === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    if (a.dataset.aba === (id === "licao" ? "trilha" : id)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   tituloDaAba();
   if (focar) focarTitulo(id);

@@ -98,11 +98,13 @@ A última seção do relatório é `## Treinos`, com um bloco ```json. Cada pont
   "contexto": "<o que o estado não mostra: HP restante, Energias em cada Pokémon, o que já foi revelado>",
   "alternativas": [
     {"texto": "<sequência legal>", "certo": false, "explicacao": "<o porquê, com a conta>"},
-    {"texto": "<sequência legal>", "certo": true, "explicacao": "<o porquê, com a conta>"}]}]
+    {"texto": "<sequência legal>", "certo": true, "explicacao": "<o porquê, com a conta>",
+     "jogadas": [["Festival Grounds", "Pokégear 3.0"], ["Pokégear 3.0", "Festival Grounds"]]}]}]
 ```
 
 - `partida` e `turno` têm de existir em `python3 -m tcghelper estado ID TURNO`: o site monta a mão e a mesa a partir dele.
 - De 2 a 4 alternativas, **todas legais** naquele estado, e exatamente uma com `"certo": true`. A linha jogada entra como alternativa.
 - Nada de hindsight no `contexto` nem nas explicações. Só entra o que o relatório já sustenta com etiqueta de origem.
+- `jogadas` (opcional): as sequências de cartas **jogadas da mão**, na ordem, que contam como aquela alternativa (nomes exatos do log; inclua as ordens equivalentes). Quando todas as alternativas têm `jogadas`, o site deixa o jogador montar a linha tocando nas cartas, sem ver as alternativas. Uma linha que começa por uma dessas sequências e joga mais cartas depois conta como ela. Decisões que não são cartas da mão (ir em 1º ou 2º, qual ataque usar) ficam sem `jogadas` e viram múltipla escolha.
 - Sem ponto de decisão claro, o bloco fica `[]`.
 - O revisor confere o bloco como confere as lições.

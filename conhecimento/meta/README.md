@@ -50,3 +50,5 @@ Levantamento feito em 2026-11-12. Formato Standard (marcas H, I, J). O DLR é le
 - **Basic Box:** a única resposta ao Crustle é o Passimian (não-ex, 20 por Básico, com Banco de 8 pela Area Zero).
 - **Dragapult:** a ameaça é o Banco (contadores e Risky Ruins), não o Ativo.
 - **Ogerpon/Meganium/Hydrapple:** a ameaça é o Tapu Bulu (Wood Hammer 220, não-ex).
+
+- **Mega Golisopod ex / Dudunsparce / Munkidori** (fora do top 10: 1,23% de uso, 42,5% de vitória, online DLR em 2026-11-16): ver [mega-golisopod-dudunsparce.md](mega-golisopod-dudunsparce.md).

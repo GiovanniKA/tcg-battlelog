@@ -37,7 +37,15 @@ RELATORIO = """# Relatório — teste (2026-11-12) — deck X v1, 1 partida
 [{"partida": 1, "turno": 8, "licao": 1, "contexto": "O Iron Thorns está sozinho.",
   "alternativas": [
     {"texto": "Petrel direto.", "certo": false, "explicacao": "Perde a janela."},
-    {"texto": "Pokégear primeiro.", "certo": true, "explicacao": "32,3% de vencer."}]}]
+    {"texto": "Pokégear primeiro.", "certo": true, "explicacao": "32,3% de vencer."}]},
+ {"partida": 1, "turno": 8, "licao": 1,
+  "alternativas": [
+    {"texto": "Grounds e Petrel.", "certo": false, "explicacao": "Perde a janela.",
+     "jogadas": [["Festival Grounds", "Team Rocket's Petrel"], ["Team Rocket's Petrel", "Festival Grounds"]]},
+    {"texto": "Grounds e Pokégear.", "certo": true, "explicacao": "32,3% de vencer.",
+     "jogadas": [["Festival Grounds", "Pokégear 3.0"]]},
+    {"texto": "Só o Petrel.", "certo": false, "explicacao": "O Pyroduct fica.",
+     "jogadas": [["Team Rocket's Petrel"]]}]}]
 ```
 """
 
@@ -57,7 +65,7 @@ class TestRelatorios(unittest.TestCase):
         self.assertEqual([s["titulo"] for s in r["secoes"]], ["Veredito"])
         self.assertEqual([l["titulo"] for l in r["licoes"]], ["Pokégear antes do Apoiador.", "Segunda lição."])
         self.assertIn("Detalhe aninhado", r["licoes"][0]["texto"])
-        self.assertEqual(len(r["treinos"]), 1)
+        self.assertEqual([t["por_cartas"] for t in r["treinos"]], [False, True])
         self.assertTrue(r["treinos"][0]["alternativas"][1]["certo"])
 
     def test_treino_invalido_e_recusado(self):
@@ -68,6 +76,8 @@ class TestRelatorios(unittest.TestCase):
             '[{"partida": 1, "turno": 8, "alternativas": [{"texto": "a", "certo": true, "explicacao": "b"},'
             ' {"texto": "c", "certo": true, "explicacao": "d"}]}]',  # duas certas
             "[não é json",
+            '[{"partida": 1, "turno": 8, "alternativas": [{"texto": "a", "certo": true, "explicacao": "b", "jogadas": ["X"]},'
+            ' {"texto": "c", "certo": false, "explicacao": "d"}]}]',  # jogadas não é lista de sequências
         ]
         for bloco in casos:
             with self.assertRaises(ValueError, msg=bloco):
@@ -248,8 +258,12 @@ class TestServidor(unittest.TestCase):
         self.assertEqual(self.api("/api/treinos")[1]["treinos"], [])
 
     def test_treino_vem_com_o_estado_do_turno_e_sem_o_gabarito(self):
-        (t,) = self.api("/api/treinos")[1]["treinos"]
+        t, cartas = self.api("/api/treinos")[1]["treinos"]
         self.assertEqual((t["id"], t["partida"], t["turno"], t["licao"]), ("2026-11-12-teste#1", 1, 8, 1))
+        self.assertEqual((t["modo"], cartas["modo"], cartas["alternativas"]), ("escolha", "cartas", []))
+        self.assertEqual((t["tipos"]["Pokégear 3.0"], t["tipos"]["Crustle"], t["tipos"]["Iron Thorns ex"],
+                          t["tipos"]["Legendary Pyroduct"], t["tipos"]["Mist Energy"]),
+                         ("item", "pokemon", "pokemon", "estadio", "energia"))
         self.assertEqual(t["estado"]["eu"]["mao"]["Pokégear 3.0"], 1)
         self.assertEqual(t["arquetipo"], "Iron Thorns")
         self.assertEqual(t["alternativas"], ["Petrel direto.", "Pokégear primeiro."])
@@ -260,6 +274,31 @@ class TestServidor(unittest.TestCase):
         r = self.api("/api/treinos")[1]
         self.assertEqual(r["treinos"], [])
         self.assertIn("42", r["aviso"])
+
+    def test_treino_por_cartas_reconhece_a_linha_pela_sequencia(self):
+        def jogar(*cartas):
+            return self.api("/api/treinos/responder", corpo={"treino": "2026-11-12-teste#2", "jogadas": list(cartas)})[1]
+        r = jogar("Festival Grounds", "Team Rocket's Petrel")
+        self.assertEqual((r["analisada"], r["escolhida"], r["acertou"], r["certa"]), (True, 0, False, 1))
+        self.assertEqual(r["textos"][1], "Grounds e Pokégear.")
+        self.assertEqual(jogar("Team Rocket's Petrel", "Festival Grounds")["escolhida"], 0)  # outra ordem aceita
+        self.assertEqual(jogar("Team Rocket's Petrel")["escolhida"], 2)
+        # Seguiu a linha certa e jogou mais uma carta depois: ainda é a linha certa.
+        r = jogar("Festival Grounds", "Pokégear 3.0", "Team Rocket's Petrel")
+        self.assertEqual((r["escolhida"], r["acertou"], r["progresso"]["xp"]), (1, True, historico.XP_POR_TREINO))
+        # Linha que o conselho não analisou: sem veredito, sem gabarito e sem contar como tentativa.
+        r = jogar("Boss's Orders")
+        self.assertEqual(r["analisada"], False)
+        self.assertNotIn("explicacoes", r)
+        for ruim in ({"jogadas": []}, {"jogadas": "Pokégear 3.0"}, {"jogadas": [1]}, {"alternativa": 1}):
+            self.assertEqual(self.api("/api/treinos/responder", corpo={"treino": "2026-11-12-teste#2", **ruim})[0], 400, ruim)
+
+    def test_treino_por_cartas_com_carta_fora_da_mao_vira_aviso(self):
+        arquivo = self.relatorios / "2026-11-12-teste.md"
+        arquivo.write_text(RELATORIO.replace('[["Team Rocket\'s Petrel"]]', '[["Ultra Ball"]]'), encoding="utf-8")
+        r = self.api("/api/treinos")[1]
+        self.assertEqual(len(r["treinos"]), 1)
+        self.assertIn("não está na mão", r["aviso"])
 
     def test_responder_treino_da_xp_so_no_primeiro_acerto(self):
         self.assertEqual(self.api("/api/progresso")[1]["xp"], 0)

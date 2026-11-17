@@ -7,6 +7,17 @@ class TestRegras(unittest.TestCase):
     def setUp(self):
         self.deck = analise.ler_deck()
 
+    def test_tipo_da_carta_para_o_site(self):
+        casos = {"Boss's Orders": "apoiador", "Pokégear 3.0": "item", "Hero's Cape": "ferramenta",
+                 "Festival Grounds": "estadio", "Mist Energy": "energia", "Carta Que Não Existe": None,
+                 "../pyproject": None}
+        for nome, tipo in casos.items():
+            self.assertEqual(regras.tipo_da_carta(nome), tipo, nome)
+        # Pokémon conhecidos pela lista ou pelo log não dependem do texto do arquivo.
+        lista = "Pokémon: 2\n1 Fan Rotom\n1 Crustle\n\nTreinador: 1\n1 Switch\n"
+        self.assertEqual(regras.pokemon_da_lista(lista), {"Fan Rotom", "Crustle"})
+        self.assertEqual(regras.tipo_da_carta("Fan Rotom", {"Fan Rotom"}), "pokemon")
+
     def test_lista_atual_e_legal(self):
         self.assertEqual(regras.validar(self.deck), [])
 

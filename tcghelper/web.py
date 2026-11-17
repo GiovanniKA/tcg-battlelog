@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import analise, estado, historico, relatorios
+from . import analise, estado, historico, regras, relatorios
 from .probabilidade import exatamente, pelo_menos
 
 SITE = Path(__file__).resolve().parent / "site"
@@ -73,6 +73,31 @@ def _fotos(con, pid, p):
         "estadio": f.oponente["estadio"] or f.eu["estadio"],
         "desconhecidas": dict(f.desconhecidas), "aviso": f.aviso,
     } for f in estado.reconstruir(p.log, analise.ler_lista(d[2]) if d else {})]
+
+
+def _tipos(con, pid, p, foto):
+    """{carta: tipo} das cartas visíveis no turno, para o site desenhar cada uma (ver regras.tipo_da_carta)."""
+    d = historico.deck_da_partida(con, pid) or historico.deck_atual(con)
+    pokemon = regras.pokemon_da_lista(d[2]) if d else set()
+    pokemon |= set(p.pokemon_oponente) | {foto[lado]["ativo"] for lado in ("eu", "oponente")}
+    nomes = set(foto["eu"]["mao"]) | set(foto["eu"]["campo"]) | set(foto["oponente"]["campo"]) | {foto["estadio"]}
+    return {n: regras.tipo_da_carta(n, pokemon) for n in nomes if n}
+
+
+def _linha_escolhida(alternativas, jogadas):
+    """Índice da alternativa que corresponde à sequência de cartas do jogador, ou None.
+
+    Vale primeiro a sequência idêntica; depois, a alternativa cuja sequência mais longa é o começo da
+    linha do jogador (ele seguiu aquela linha e jogou mais cartas depois).
+    """
+    melhor, tamanho = None, 0
+    for i, a in enumerate(alternativas):
+        for seq in a["jogadas"]:
+            if seq == jogadas:
+                return i
+            if len(seq) > tamanho and jogadas[:len(seq)] == seq:
+                melhor, tamanho = i, len(seq)
+    return melhor
 
 
 def _inteiro(valores, nome):
@@ -176,10 +201,18 @@ def get_treinos(con, srv, consulta):
         if not foto:
             faltam.append(f"#{t['partida']} T{t['turno']}")
             continue
+        mao = foto["eu"]["mao"]
+        if t["por_cartas"] and any(seq.count(c) > mao.get(c, 0)
+                                   for a in t["alternativas"] for seq in a["jogadas"] for c in seq):
+            faltam.append(f"#{t['partida']} T{t['turno']} (jogada com carta que não está na mão)")
+            continue
         prontos.append({
             "id": tid, "partida": t["partida"], "turno": t["turno"], "licao": t["licao"], "contexto": t["contexto"],
             "eu": p.eu, "oponente": p.oponente, "arquetipo": analise.arquetipo(p.pokemon_oponente, arquetipos),
-            "estado": foto, "alternativas": [a["texto"] for a in t["alternativas"]],  # sem o gabarito
+            "estado": foto, "tipos": _tipos(con, t["partida"], p, foto),
+            # Sem o gabarito. No treino por cartas nem os textos vão: o jogador monta a linha sozinho.
+            "modo": "cartas" if t["por_cartas"] else "escolha",
+            "alternativas": [] if t["por_cartas"] else [a["texto"] for a in t["alternativas"]],
         })
     r = {"treinos": prontos}
     if faltam:
@@ -188,7 +221,7 @@ def get_treinos(con, srv, consulta):
 
 
 def post_responder(con, srv, corpo):
-    tid, escolha = corpo.get("treino"), corpo.get("alternativa")
+    tid = corpo.get("treino")
     try:
         treino = dict(_treinos(srv.pasta_relatorios)).get(tid) if isinstance(tid, str) else None
     except ValueError as e:
@@ -196,11 +229,24 @@ def post_responder(con, srv, corpo):
     if not treino:
         raise ErroHTTP(400, "Treino não encontrado.")
     alts = treino["alternativas"]
-    if not isinstance(escolha, int) or isinstance(escolha, bool) or not 0 <= escolha < len(alts):
-        raise ErroHTTP(400, "Alternativa inválida.")
+    if treino["por_cartas"]:
+        jogadas = corpo.get("jogadas")
+        if (not isinstance(jogadas, list) or not 1 <= len(jogadas) <= 12
+                or not all(isinstance(c, str) and len(c) <= 80 for c in jogadas)):
+            raise ErroHTTP(400, "Envie em \"jogadas\" de 1 a 12 nomes de carta, na ordem em que foram jogadas.")
+        escolha = _linha_escolhida(alts, jogadas)
+        if escolha is None:
+            # Linha que o conselho não analisou: não há veredito honesto para dar, e nada é gravado.
+            return 200, {"analisada": False, "progresso": historico.progresso(con)}
+    else:
+        escolha = corpo.get("alternativa")
+        if not isinstance(escolha, int) or isinstance(escolha, bool) or not 0 <= escolha < len(alts):
+            raise ErroHTTP(400, "Alternativa inválida.")
     historico.registrar_treino(con, tid, alts[escolha]["certo"])
-    return 200, {"acertou": alts[escolha]["certo"], "certa": [a["certo"] for a in alts].index(True),
-                 "explicacoes": [a["explicacao"] for a in alts], "progresso": historico.progresso(con)}
+    return 200, {"analisada": True, "escolhida": escolha, "acertou": alts[escolha]["certo"],
+                 "certa": [a["certo"] for a in alts].index(True),
+                 "textos": [a["texto"] for a in alts], "explicacoes": [a["explicacao"] for a in alts],
+                 "progresso": historico.progresso(con)}
 
 
 def get_progresso(con, srv, consulta):

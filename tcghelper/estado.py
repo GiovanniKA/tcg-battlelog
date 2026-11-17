@@ -21,6 +21,8 @@ COMPROU_1 = re.compile(r"^drew (?!a card\.)(?!\d+ cards)(?!\d+ more card)(.+)\.$
 COMPROU_N = re.compile(r"^drew (\d+) cards?( and played them to the Bench)?\.$")
 EMBARALHOU_N = re.compile(r"^shuffled (\d+) cards? into their deck\.$")
 EMBARALHOU_1 = re.compile(r"^shuffled (?!their deck)(?!\d+ cards?)(.+) into their deck\.$")
+# Special Red Card e afins: a mão vai para o fundo do deck ("put 6 cards on the bottom of their deck.").
+FUNDO_DO_DECK = re.compile(r"^put (\d+) cards? on the bottom of their deck\.$")
 DESCARTOU_N = re.compile(r"^discarded (\d+) cards?\.$")
 DESCARTOU_1 = re.compile(r"^discarded (.+)\.$")
 DESCARTADO_DE = re.compile(r"^(?:(\d+) cards were|(.+) was) discarded from (.+?)'s (.+)\.$")
@@ -67,6 +69,9 @@ class Foto:
     aviso: str | None
     acoes: list
 
+
+# Treinadores que MOVEM Energia já em jogo (a ligação na sub-linha não vem do deck).
+MOVEM_ENERGIA = ("Zinnia's Trust", "Energy Switch")
 
 # Cartas que embaralham no deck cartas do DESCARTE, não da mão.
 RECICLAM_DO_DESCARTE = ("Energy Recycler", "Super Rod", "Night Stretcher", "Pal Pad", "Sacred Ash")
@@ -201,7 +206,8 @@ def _reconstruir(texto, lista, ocultas_iniciais):
                 S.deck += n
                 if any(r in contexto for r in RECICLAM_DO_DESCARTE):
                     S.descarte = _menos(S.descarte, cs)  # veio do descarte (ex.: Energy Recycler)
-                elif (hab := re.match(rf"^{re.escape(ator)} played (.+)\.$", contexto)) and S.campo[hab[1]]:
+                elif ((hab := re.match(rf"^{re.escape(ator)} played (.+)\.$", contexto)
+                       or re.match(rf"^{re.escape(ator)}'s (.+?) used ", contexto)) and S.campo[hab[1]]):
                     # habilidade de um Pokémon em jogo que embaralha ele mesmo (ex.: Dudunsparce)
                     S.campo = _menos(S.campo, cs)
                 else:
@@ -215,6 +221,17 @@ def _reconstruir(texto, lista, ocultas_iniciais):
                     S.mao = +S.mao
                     if not cs and ator == eu:
                         S.mao_oculta = max(0, S.mao_oculta - n)
+            elif m := FUNDO_DO_DECK.match(acao):
+                n, cs = int(m[1]), proxima_lista(i)
+                S.deck += n
+                S.mao_n -= n
+                for c in cs:
+                    if S.mao[c] > 0:
+                        S.mao[c] -= 1
+                    elif S.mao_oculta > 0:
+                        S.mao_oculta -= 1
+                        S.ocultas_usadas.append(c)
+                S.mao = +S.mao
             elif m := EMBARALHOU_1.match(acao):
                 S.deck += 1
                 if S.campo[m[1]]:
@@ -279,10 +296,13 @@ def _reconstruir(texto, lista, ocultas_iniciais):
                 if not sub:
                     _tira_da_mao(S, carta)
                     S.campo[carta] += 1
-                elif re.match(rf"^{re.escape(ator)}'s .+ used ", contexto):
-                    S.deck -= 1  # habilidade/ataque que liga Energia do deck (ex.: Azurill, Burning Charge)
+                elif re.match(rf"^{re.escape(ator)}'s .+ used ", contexto) or (
+                        (tr := re.match(rf"^{re.escape(ator)} played (.+)\.$", contexto))
+                        and tr[1] not in MOVEM_ENERGIA and not S.campo[tr[1]]):
+                    # do deck: habilidade/ataque (Azurill, Burning Charge) ou Treinador (Crispin)
+                    S.deck -= 1
                     S.campo[carta] += 1
-                # demais casos (Handheld Fan, Zinnia's Trust): Energia movida dentro do campo
+                # demais casos (Handheld Fan, Zinnia's Trust, Energy Switch): Energia movida dentro do campo
                 S.revelados[carta] += 1
             elif acao.startswith("played ") and acao.endswith("."):
                 carta = acao[len("played "):-1]

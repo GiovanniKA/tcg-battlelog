@@ -3,11 +3,18 @@
 Como o site parece, fala e se comporta. Tokens e estilos: [tcghelper/site/app.css](tcghelper/site/app.css).
 Base: Apple Human Interface Guidelines (era Liquid Glass). O ponto de partida foi o sistema do Collé ([docs/design/colle-DESIGN.md](docs/design/colle-DESIGN.md)), mas este projeto é independente e tem identidade própria.
 
+## 0. Três referências
+- **Duolingo e Chess.com** para o que é exercício e lição (treino, trilha, página de lição): uma tarefa por tela, progresso no topo, ação fixa ao alcance do polegar, retorno imediato em verde ou vermelho, caminho de nós, um personagem que explica.
+- **Apple (HIG)** para o resto (Início, Relatório, navegação, listas, tipografia, cores do sistema).
+- Nada é copiado: mascote, cartas, cores e textos são próprios.
+
 ## 1. Essência
 - **O que é:** um professor de Pokémon TCG que ensina com as partidas do próprio jogador.
 - **Identidade própria:**
   - **acento índigo**, só no que se toca ou está escolhido;
-  - **a mesa do treino:** a mão aparece como cartas na proporção real (63×88), só com o nome. A mão do oponente aparece virada, na quantidade contada.
+  - **a mesa do treino:** um tapete índigo pontilhado, com o oponente em cima, você embaixo e a mão no rodapé, como no jogo. O jogador monta a linha tocando nas cartas, na ordem;
+  - **cartas desenhadas:** proporção real (63×88), nome, uma janela na cor do tipo com um desenho próprio em traço (pata, pessoa, sacola, engrenagem, arena, raio) e o tipo por extenso. O verso tem listras em diagonal. Nenhuma arte oficial.
+  - **o professor:** mascote próprio, uma carta de óculos e capelo. Ele apresenta o turno no treino, dá a dica e enuncia a regra na lição. Três humores: normal, feliz (acerto) e pensativo (erro).
 - **Regra de marca:** o conteúdo (o turno, a lição) vem primeiro. Nada de logo, nome ou personagem oficial da Pokémon; o ícone é uma carta em branco com um visto.
 - **Sem hindsight também no visual:** o treino só mostra o que o jogador sabia no início do turno, e o gabarito só chega do servidor depois da resposta.
 
@@ -26,6 +33,8 @@ Toda cor tem 4 versões (claro, escuro e as duas com "Aumentar contraste"). O si
 | `--certo` / `--certo-fundo` | Acerto, vitória | #1A6E2F / #E3F4E7 | #30D158 / #0F2A17 |
 | `--errado` / `--errado-fundo` | Erro, derrota | #B3261E / #FDECEB | #FF6961 / #3A1512 |
 
+- **Cor por tipo de carta** (janela da carta e ponto das fichas; o tipo também vem escrito): Pokémon #E67700, Apoiador #D6336C, Item #1C7ED6, Ferramenta #7048E8, Estádio #2F9E44, Energia #0B7285. A mesa (#2A2769) e as cartas têm as mesmas cores no claro e no escuro, porque são uma ilustração.
+- **Vida:** fundo da tela pontilhado, lição do dia num campo cheio de acento com três cartas viradas no canto, barra verde e vermelha no placar, um tom por unidade da trilha, chama e estrela coloridas no topo.
 - **Um botão de acento cheio por tela,** na ação mais provável. Os outros são secundários (preenchimento + texto em acento).
 - **Cor nunca sozinha:** vitória e derrota vêm com a palavra; certo e errado, com ícone e etiqueta ("Melhor linha", "Sua resposta").
 - **Contraste** (WCAG, calculado por script em 2026-11-13): todo par texto/fundo tem 4,5:1 ou mais nos 4 modos. O menor é o placeholder no campo (4,7:1 no claro).
@@ -40,14 +49,19 @@ Toda cor tem 4 versões (claro, escuro e as duas com "Aumentar contraste"). O si
 - Raios concêntricos: bloco 20 → interno 12 (20 − 8); controle 10; botões e barra de abas em cápsula; a carta usa 5%/3,6%.
 - Alvos de toque de 44 px (36 nos controles compactos do topo).
 - Sombra só na barra de abas flutuante. Vidro só nela, e opaco com "Reduzir transparência" ou "Aumentar contraste".
-- Sem gradientes, sem emoji, sem rótulos em monospace, sem numeração decorativa.
+- Sem degradês de cor, sem emoji, sem rótulos em monospace. As texturas (pontilhado, listras do verso) são padrões repetidos, não degradês.
 
 ## 5. Componentes
 - **Abas** (Início, Trilha, Treino, Relatório): cápsula de vidro no rodapé do celular; dentro da barra de topo a partir de 860 px. São links (`#inicio`…), então o endereço guarda a tela.
 - **Blocos** (`.grupo`): sem borda nem sombra; separados da tela pelo tom.
 - **Listas** (`.linhas`): separador fino, valor alinhado à direita.
 - **Mesa do treino** (`.mesa`, `.carta`): dois lados, cartas na proporção real.
-- **Alternativas:** rádios nativos dentro de rótulos grandes; depois da resposta, a melhor linha fica verde e a escolhida errada, vermelha, cada uma com o porquê.
+- **Treino em modo aula:** no topo, sair (×) e a barra de progresso; o professor fala o contexto e "Sua vez"; a mesa fica à esquerda e a ação à direita (tela larga). No celular as abas somem e a ação vira uma barra fixa embaixo, que fica verde ou vermelha com o veredito. "Dica" mostra a regra da lição.
+- **Botões de jogo** (`.btn.jogo`): só em treino, trilha e lição. Cantos de 14 px e uma borda embaixo que some ao apertar. No resto do site valem os botões em cápsula.
+- **Trilha:** uma faixa colorida por lição e, abaixo, o caminho de nós em zigue-zague: ler a lição, depois os treinos (dourado quando feito; tracejado quando a lição ainda não tem treino).
+- **Página de lição** (`#licao-N`): a regra no balão do professor e um cartão por tópico do relatório, com cor por papel: Feito (vermelho), Alternativa (verde), Por quê (acento).
+- **Treino por cartas:** as cartas da mão são botões; cada toque põe a carta na "Sua linha", numerada, e tocar nela devolve à mão. O servidor reconhece a linha pela sequência (ver `jogadas` na skill `analisar`). Linha que o conselho não analisou não recebe veredito.
+- **Alternativas (múltipla escolha):** para decisões que não são cartas da mão. Rádios nativos dentro de rótulos grandes; depois da resposta, a melhor linha fica verde e a escolhida errada, vermelha, cada uma com o porquê.
 - **Estados vazios:** explicam e dizem o próximo passo ("rode /analisar").
 
 ## 6. Voz

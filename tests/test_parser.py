@@ -198,6 +198,22 @@ class TestAmostraMalamarVitoriaPorPrizes(unittest.TestCase):
         self.assertIn((8, "Zinnia's Trust"), p.jogadas)
 
 
+class TestAmostrasDe16deNovembro(unittest.TestCase):
+    def test_golisopod_vitoria_por_desistencia(self):
+        p = parse((AMOSTRAS / "2026-11-16_vs-golisopod-dudunsparce_vitoria_desistencia.txt").read_text(encoding="utf-8"))
+        self.assertEqual((p.resultado, p.motivo, p.turnos), ("vitoria", "Opponent conceded.", 23))
+        self.assertEqual(p.prizes, {"GiovanniKA": 3, "Oponente3": 4})
+        self.assertIn("Mega Golisopod ex", p.pokemon_oponente)
+        self.assertIn((2, "Pokégear 3.0"), p.jogadas)
+
+    def test_rayquaza_derrota_por_prizes(self):
+        p = parse((AMOSTRAS / "2026-11-16_vs-mega-rayquaza_derrota.txt").read_text(encoding="utf-8"))
+        self.assertEqual((p.resultado, p.turnos), ("derrota", 13))
+        self.assertEqual(p.motivo, "Opponent Knocked Out all your Pokémon in play and took all their Prize cards.")
+        self.assertEqual(p.prizes, {"GiovanniKA": 0, "Oponente4": 6})
+        self.assertIn("Mega Rayquaza ex", p.pokemon_oponente)
+
+
 class TestCasosSinteticos(unittest.TestCase):
     def test_habilidade_jogada_como_played_nao_conta_como_carta(self):
         # O log mostra a habilidade do Dudunsparce como "played Dudunsparce."

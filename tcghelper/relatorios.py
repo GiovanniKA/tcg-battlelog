@@ -4,7 +4,12 @@ O relatório é Markdown escrito pelo conselho no template da skill `analisar`. 
 seções, as lições e os treinos. Os treinos vêm de um bloco JSON na seção "## Treinos":
 
     [{"partida": 4, "turno": 8, "licao": 1, "contexto": "…",
-      "alternativas": [{"texto": "…", "certo": false, "explicacao": "…"}, …]}]
+      "alternativas": [{"texto": "…", "certo": false, "explicacao": "…",
+                        "jogadas": [["Festival Grounds", "Pokégear 3.0"]]}, …]}]
+
+"jogadas" é opcional: as sequências de cartas jogadas da mão que contam como aquela alternativa. Quando
+todas as alternativas têm "jogadas", o site deixa o jogador montar a linha tocando nas cartas, em vez de
+mostrar as alternativas.
 
 O arquivo é escrito por agentes, então o bloco é validado como entrada não confiável (tipos e limites).
 """
@@ -74,6 +79,16 @@ def _inteiro(valor, o_que):
     return valor
 
 
+def _jogadas(valor):
+    """[[carta, …], …]: de 1 a 6 sequências, cada uma com 1 a 12 nomes de carta."""
+    ok = (isinstance(valor, list) and 1 <= len(valor) <= 6 and all(
+        isinstance(seq, list) and 1 <= len(seq) <= 12
+        and all(isinstance(c, str) and 0 < len(c) <= 80 for c in seq) for seq in valor))
+    if not ok:
+        raise ValueError('treino: "jogadas" é uma lista de sequências de nomes de carta, como [["Carta A", "Carta B"]].')
+    return valor
+
+
 def _validar_treinos(corpo):
     m = BLOCO_JSON.search(corpo)
     if not m:
@@ -99,8 +114,11 @@ def _validar_treinos(corpo):
             "licao": _inteiro(t["licao"], "licao") if "licao" in t else None,
             "contexto": _texto(t["contexto"], "contexto") if "contexto" in t else "",
             "alternativas": [{"texto": _texto(a.get("texto"), "texto da alternativa"), "certo": a["certo"],
-                              "explicacao": _texto(a.get("explicacao"), "explicacao")} for a in alts],
+                              "explicacao": _texto(a.get("explicacao"), "explicacao"),
+                              "jogadas": _jogadas(a["jogadas"]) if "jogadas" in a else None} for a in alts],
         })
+        # Só é treino por cartas se todas as alternativas tiverem sequências; misturado, vale a múltipla escolha.
+        treinos[-1]["por_cartas"] = all(a["jogadas"] for a in treinos[-1]["alternativas"])
     return treinos
 
 

@@ -74,8 +74,8 @@
       </div>
 
       <div class="coluna">
-        <section class="grupo destaque" aria-labelledby="t-licao">
-          <h2 id="t-licao" data-i18n="licao_titulo">Lição do dia</h2>
+        <section class="grupo destaque" aria-labelledby="t-licao-dia">
+          <h2 id="t-licao-dia" data-i18n="licao_titulo">Lição do dia</h2>
           <div id="licao-do-dia"></div>
         </section>
 
@@ -101,7 +101,13 @@
   <section id="tela-treino" aria-labelledby="t-treino" hidden>
     <h1 id="t-treino" tabindex="-1" data-i18n="treino_titulo">O que você faria?</h1>
     <p class="nota conteudo-pt" data-i18n="conteudo_pt" hidden></p>
-    <div class="estreita" id="treino"></div>
+    <div id="treino"></div>
+  </section>
+
+  <section id="tela-licao" aria-labelledby="t-licao" hidden>
+    <h1 id="t-licao" tabindex="-1"></h1>
+    <p class="nota conteudo-pt" data-i18n="conteudo_pt" hidden></p>
+    <div class="estreita" id="licao"></div>
   </section>
 
   <section id="tela-relatorio" aria-labelledby="t-relatorio" hidden>
@@ -112,5 +118,25 @@
 
   <noscript><p class="aviso">Este site precisa de JavaScript para ler o histórico local.</p></noscript>
 </main>
+
+<!-- O professor: mascote próprio (uma carta de óculos e capelo). O script clona este desenho onde ele fala. -->
+<template id="mascote">
+  <svg class="mascote" viewBox="0 0 64 64" aria-hidden="true">
+    <ellipse class="m-sombra" cx="32" cy="60.5" rx="15" ry="2.5"/>
+    <rect class="m-corpo" x="14" y="14" width="36" height="44" rx="7"/>
+    <rect class="m-moldura" x="18.5" y="19" width="27" height="34.5" rx="4"/>
+    <circle class="m-lente" cx="25" cy="33" r="6"/>
+    <circle class="m-lente" cx="39" cy="33" r="6"/>
+    <path class="m-aro" d="M31 33h2"/>
+    <circle class="m-olho" cx="25.6" cy="33.4" r="2"/>
+    <circle class="m-olho" cx="38.4" cy="33.4" r="2"/>
+    <path class="m-boca b-normal" d="M28 44.5c2.5 2 5.5 2 8 0"/>
+    <path class="m-boca b-feliz" d="M27 43.5c1.5 5.5 8.500 5.500 10 0z"/>
+    <path class="m-boca b-pensa" d="M28.5 46c2-1.500 5-1.500 7 0"/>
+    <path class="m-capelo" d="M32 3L9 11.500l23 8.500 23-8.500z"/>
+    <path class="m-borla" d="M51 13v9"/>
+    <circle class="m-pingente" cx="51" cy="23.500" r="2.200"/>
+  </svg>
+</template>
 </body>
 </html>

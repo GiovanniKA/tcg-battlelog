@@ -62,6 +62,20 @@ class TestEstado(unittest.TestCase):
         self.assertEqual([f.turno for f in fotos], [2])
         self.assertEqual(fotos[0].eu["mao"], {"Ultra Ball": 2})
 
+    def test_special_red_card_e_run_away_draw(self):
+        # Partida vs Golisopod: o Special Red Card manda 6 cartas da minha mão para o fundo do deck,
+        # e o "Dudunsparce used Run Away Draw" embaralha o próprio Pokémon (não a mão dele).
+        texto = (AMOSTRAS / "2026-11-16_vs-golisopod-dudunsparce_vitoria_desistencia.txt").read_text(encoding="utf-8")
+        fotos = {f.turno: f for f in estado.reconstruir(texto, analise.ler_deck())}
+        self.assertIsNone(fotos[22].aviso)
+        self.assertEqual(sum(fotos[22].eu["mao"].values()), fotos[22].eu["mao_n"])
+
+    def test_crispin_liga_energia_do_deck(self):
+        # #9: o Crispin do T9 liga Darkness do deck num Munkidori (sub-linha). No T14 há 2 Darkness em jogo.
+        texto = (AMOSTRAS / "2026-11-16_vs-golisopod-dudunsparce_vitoria_desistencia.txt").read_text(encoding="utf-8")
+        fotos = {f.turno: f for f in estado.reconstruir(texto, analise.ler_deck())}
+        self.assertEqual(fotos[14].oponente["campo"].get("Basic Darkness Energy"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
