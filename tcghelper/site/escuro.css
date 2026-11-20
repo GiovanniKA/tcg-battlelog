@@ -29,7 +29,9 @@ body.escuro {
   color: var(--f-texto);
 }
 /* No treino o topo do site e as abas saem de cena: o treino tem o próprio topo. */
-body.em-aula > .topo, body.em-aula .abas, body.em-aula #t-treino, body.em-aula .conteudo-pt { display: none; }
+body.em-aula > .topo, body.em-aula .abas, body.em-aula .conteudo-pt { display: none; }
+/* o título do treino sai da tela, mas fica para o leitor de tela (ele recebe o foco ao abrir o treino) */
+body.em-aula #t-treino { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 body.em-aula main { max-width: none; padding: 0; }
 body.escuro :focus-visible { outline-color: var(--f-acento); }
 
@@ -94,6 +96,7 @@ button.cr:disabled { cursor: default; opacity: 0.45; }
 /* Também em jogo: tamanho fixo (não cresce com a escala) e quebra em linhas, para caber ao lado do Ativo. */
 .solto { display: flex; flex-wrap: wrap; align-content: center; gap: 6px; --l: 36px; }
 .solto .rotulo { width: 100%; white-space: nowrap; }
+.solto .cr .vezes { right: -6px; top: -8px; padding: 1px 5px; font-size: 11px; }
 .pilhas { display: grid; gap: 8px; justify-items: center; --l: var(--c-pilha); }
 .prizes { display: grid; grid-template-columns: repeat(3, var(--c-prize)); gap: 6px; --l: var(--c-prize); }
 .pilha { position: relative; display: block; padding: 0; border: 0; background: none; color: inherit; border-radius: 6px; }
@@ -220,7 +223,7 @@ div.alt-tr { display: grid; gap: 6px; cursor: default; }
   .contagem { display: block; text-align: center; font-size: 12px; font-weight: 600; color: rgb(255 255 255 / 0.7); }
   .campo, .lado.meu .campo { grid-template-columns: auto auto; grid-template-areas: "mao ativo" "banco banco"; gap: 10px 16px; justify-content: center; }
   .lado.meu .campo { grid-template-areas: "ativo solto" "banco banco"; }
-  .lado.dele .campo { grid-template-areas: "mao solto" "ativo ativo"; }
+  .lado.dele .campo { grid-template-areas: "mao solto" "banco banco" "ativo ativo"; }
   .lado.dele .banco .casa { display: none; } /* no celular as casas vazias do Banco dele só ocupam espaço */
   .solto { justify-self: start; justify-content: start; } .solto .rotulo { text-align: left; }
   .lado.dele .banco { --l: calc(var(--c-banco) * 0.62); }
@@ -259,7 +262,7 @@ body.escuro .btn.compacto { border-radius: 0; background: var(--f-bloco-2); colo
 body.escuro main > section > h1 { font-size: 44px; line-height: 0.95; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.02em; }
 body.escuro .conteudo-pt { color: var(--f-apoio); margin-bottom: 12px; }
 body.escuro #tela-trilha, body.escuro #tela-licao, body.escuro #tela-relatorio { max-width: 58rem; margin-inline: auto; }
-body.escuro #trilha, body.escuro #licao, body.escuro #relatorio { max-width: none; gap: 18px; }
+body.escuro #trilha, body.escuro #licao, body.escuro #relatorio, body.escuro #partida { max-width: none; gap: 18px; }
 
 /* ================= Trilha: cada lição é uma fileira de cartas ================= */
 .unidade-tr { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: center; padding: 24px; background: var(--f-bloco);
@@ -352,8 +355,10 @@ body.escuro #tela-boas-vindas[hidden], body.escuro #tela-inicio[hidden] { displa
 .amostra .cr:nth-child(1) { transform: rotate(-12deg); } .amostra .cr:nth-child(2) { transform: rotate(-3deg) translateY(-8px); } .amostra .cr:nth-child(3) { transform: rotate(8deg); }
 #licao-do-dia:has(.amostra) { padding-right: 260px; }
 /* partidas */
-.partidas-tr li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; box-shadow: 0 1px 0 var(--f-fio); --l: 44px; }
+.partidas-tr li { box-shadow: 0 1px 0 var(--f-fio); }
 .partidas-tr li:last-child { box-shadow: none; }
+.partidas-tr a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; --l: 44px; transition: transform 120ms; }
+@media (hover: hover) { .partidas-tr a:hover { transform: translateX(4px); } .partidas-tr a:hover .nome { color: var(--f-acento); } }
 .partidas-tr .nome { font-weight: 700; }
 .partidas-tr .det { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--f-apoio); }
 .res { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; font-size: 12px; font-weight: 900; font-style: italic; background: var(--f-acento); color: var(--f-sobre-acento); }
@@ -436,3 +441,48 @@ body.escuro #tela-boas-vindas[hidden], body.escuro #tela-inicio[hidden] { displa
   .licao-rel .botoes-tr { grid-column: 1; } .licao-rel .btn-tr { flex: 1; }
 }
 @media (max-width: 480px) { .licao-rel .botoes-tr { flex-direction: column; } }
+
+/* ================= Revisão da partida (estilo Chess.com) ================= */
+body.escuro #tela-partida { max-width: 1280px; margin-inline: auto; }
+body.escuro #t-partida { font-size: 40px; }
+/* cores dos selos (contraste conferido sobre --f-bloco nos dois temas) */
+.s-boa { --selo: #3ddc84; } .s-boa_azar { --selo: #5ab0ff; } .s-discutivel { --selo: #ffa94d; }
+.s-imprecisao { --selo: #ffd166; } .s-erro { --selo: #ff6b6b; } .s-pergunta, .s-neutro { --selo: var(--f-apoio); }
+.resumo-rev { grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px; --l: 64px; }
+.resumo-rev .nome { font-size: 18px; font-weight: 800; }
+.resumo-rev .pips { justify-items: start; margin-top: 8px; }
+.contagem-rev { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 26rem; }
+.selo-rev { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--selo); }
+.selo-rev b { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 50%; background: var(--selo); color: #10121a; font-size: 14px; font-weight: 900; font-style: italic; }
+.contagem-rev .selo-rev { padding: 4px 10px 4px 4px; background: var(--f-bloco-2); border-radius: 999px; }
+.corpo-rev { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 20px; align-items: start; }
+.linha-rev { display: grid; gap: 12px; }
+.item-rev { display: grid; gap: 10px; padding: 16px 18px; background: var(--f-bloco); box-shadow: inset 4px 0 0 var(--selo); }
+.item-rev.aberto { box-shadow: inset 4px 0 0 var(--selo), inset 0 0 0 1.5px var(--selo); }
+.cab-rev { display: flex; align-items: center; gap: 12px; }
+.cab-rev strong { font-size: 15px; font-weight: 800; color: var(--selo); }
+.item-rev .prosa { font-size: 14px; line-height: 1.5; color: var(--f-texto); }
+.item-rev .prosa ul { display: grid; gap: 4px; padding-left: 18px; list-style: disc; }
+.turnos-rev { display: flex; flex-wrap: wrap; gap: 8px; }
+.turno-rev { --corte: 8px; min-height: 36px; padding: 0 14px; border: 0; background: var(--f-bloco-2); color: var(--f-texto); font: italic 800 13px/1 var(--fonte); text-transform: uppercase; cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte))); }
+.turno-rev.atual { background: var(--f-acento); color: var(--f-sobre-acento); }
+.mesa-rev { position: sticky; top: 12px; display: grid; gap: 10px; }
+/* a mesa da revisão é menor que a do treino: ela divide a tela com a linha do tempo */
+.mesa-rev .mesa-tr { --c-ativo: 104px; --c-banco: 64px; --c-mao: 92px; --c-pilha: 46px; --c-prize: 26px; padding-bottom: 10px; }
+.mesa-rev .mao-tr { margin-bottom: 0; overflow-x: auto; justify-content: flex-start; padding: 22px 12px 0; scrollbar-width: thin; }
+.mesa-rev .mesa-tr { position: relative; top: auto; }
+/* na revisão a mesa é estreita: prizes, deck e descarte viram uma linha de texto (como no celular) */
+.mesa-rev .lado { grid-template-columns: 1fr; gap: 8px; }
+.mesa-rev .lado .pilhas { display: none; }
+.mesa-rev .contagem { display: block; text-align: center; font-size: 12px; font-weight: 600; color: rgb(255 255 255 / 0.7); }
+@media (max-width: 1100px) {
+  .corpo-rev { grid-template-columns: 1fr; }
+  .mesa-rev { position: static; order: -1; }
+}
+@media (max-width: 820px) {
+  body.escuro #t-partida { font-size: 28px; }
+  .resumo-rev { grid-template-columns: 52px minmax(0, 1fr); --l: 52px; }
+  .contagem-rev { grid-column: 1 / -1; justify-content: flex-start; }
+  .mesa-rev .mesa-tr { --c-ativo: 84px; --c-banco: 50px; --c-mao: 72px; }
+}

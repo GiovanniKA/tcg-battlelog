@@ -288,6 +288,30 @@ def get_estado(con, srv, consulta, pid):
     return {"partida": int(pid), "eu": p.eu, "oponente": p.oponente, "turnos": fotos}
 
 
+def get_revisao(con, srv, consulta, pid):
+    """A revisão turno a turno da partida (do relatório mais novo que a cobre), com a mesa de cada turno citado."""
+    pid = int(pid)
+    data, p = _achar_partida(con, pid)
+    revisao, nome = None, None
+    for caminho in reversed(relatorios.todos(srv.pasta_relatorios)):
+        texto = caminho.read_text(encoding="utf-8")
+        try:
+            r = relatorios.ler(texto)
+        except ValueError:  # bloco de treinos inválido não impede de ler a revisão
+            r = relatorios.ler(texto.split("\n## Treinos")[0])
+        revisao = next((x for x in r["revisao"] if x["partida"] == pid), None)
+        if revisao:
+            nome = caminho.stem
+            break
+    fotos = _fotos(con, pid, p)
+    citados = {t for d in (revisao or {}).get("decisoes", []) if d["turnos"]
+               for t in range(d["turnos"][0], d["turnos"][1] + 1)}
+    mesas = {f["turno"]: {"estado": f, "tipos": _tipos(con, pid, p, f)} for f in fotos if f["turno"] in citados}
+    return {"partida": _partida(con, pid, data, p, analise.ler_arquetipos()), "relatorio": nome,
+            "titulo": revisao["titulo"] if revisao else None,
+            "decisoes": revisao["decisoes"] if revisao else [], "mesas": mesas}
+
+
 def get_painel(con, srv, consulta):
     return analise.numeros([p for _, _, p in historico.listar(con)], analise.ler_arquetipos())
 
@@ -371,7 +395,10 @@ def post_responder(con, srv, corpo):
     return 200, {"analisada": True, "escolhida": escolha, "acertou": alts[escolha]["certo"],
                  "certa": [a["certo"] for a in alts].index(True),
                  "textos": [a["texto"] for a in alts], "explicacoes": [a["explicacao"] for a in alts],
-                 "buscas": _buscas_respondidas(con, treino), "progresso": historico.progresso(con)}
+                 "buscas": _buscas_respondidas(con, treino),
+                 # Comentário de estilo do líder: só depois da resposta, e só em decisão discutível.
+                 "discutivel": treino["discutivel"], "estilos": treino["estilos"],
+                 "progresso": historico.progresso(con)}
 
 
 def _treino_pedido(srv, corpo):
@@ -425,6 +452,7 @@ ROTAS = [
     ("GET", re.compile(r"/api/partidas"), get_partidas),
     ("POST", re.compile(r"/api/partidas"), post_partidas),
     ("GET", re.compile(r"/api/partidas/(\d{1,9})/estado"), get_estado),
+    ("GET", re.compile(r"/api/partidas/(\d{1,9})/revisao"), get_revisao),
     ("GET", re.compile(r"/api/painel"), get_painel),
     ("GET", re.compile(r"/api/chance"), get_chance),
     ("GET", re.compile(r"/api/relatorios"), get_relatorios),

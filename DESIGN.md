@@ -71,7 +71,10 @@ Só o necessário: brilho lento do foil, carta que sobe ao passar o mouse, passo
 - Teclado com foco visível no acento; o título recebe o foco ao trocar de tela; regiões `status`/`alert` no treino e no registro.
 - Cartas jogáveis são botões com rótulo ("Jogar Pokégear 3.0"); cartas decorativas ficam fora do leitor de tela.
 - Sem estouro horizontal de 320 a 1440 px (conferido no navegador em 2026-11-19, tela por tela).
-- Pendente: zoom de 200%, leitor de tela de ponta a ponta e contraste por script nos dois temas.
+- **Zoom de 200%** (janela de 640 px): sem estouro em nenhuma das seis telas (2026-11-19).
+- **Contraste:** `tests/test_contraste.py` lê os tokens dos dois temas e exige 4,5:1 em todo par texto/fundo; todos passam.
+- **Leitor de tela** (árvore de acessibilidade, 2026-11-19): toda tela tem um h1; todo botão e link tem nome; imagens têm alt ou ficam fora da árvore. O título do treino fica só para o leitor; a "Sua linha" é um grupo com rótulo.
+- Pendente: teste com VoiceOver de verdade, de ponta a ponta.
 
 ## 8. Desvios conscientes
 - **Só tema escuro:** decisão do redesenho; o site não segue o claro do aparelho.

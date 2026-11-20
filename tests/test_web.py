@@ -32,6 +32,14 @@ RELATORIO = """# Relatório — teste (2026-11-12) — deck X v1, 1 partida
 ### 2. Segunda lição.
 - Texto.
 
+## Revisão detalhada das decisões (por partida)
+
+**#1 vs Iron Thorns (vitória, 14 turnos)**
+- **T8, erro claro:** Pokégear guardado (lição 1).
+  - Detalhe recuado.
+- **T2–T4, boa jogada:** Banco montado cedo.
+- Texto solto, sem turno.
+
 ## Treinos
 ```json
 [{"partida": 1, "turno": 8, "licao": 1, "contexto": "O Iron Thorns está sozinho.",
@@ -46,6 +54,7 @@ RELATORIO = """# Relatório — teste (2026-11-12) — deck X v1, 1 partida
      "jogadas": [["Festival Grounds", "Pokégear 3.0"]]},
     {"texto": "Só o Petrel.", "certo": false, "explicacao": "O Pyroduct fica.",
      "jogadas": [["Team Rocket's Petrel"]]}],
+  "discutivel": true, "estilos": {"faisca": "Pokégear já: pode fechar agora.", "aurora": "Pokégear também: olhar antes de escolher."},
   "buscas": [{"carta": "Pokégear 3.0", "olha": 7, "pega": "apoiador", "ramos": [
     {"se": "A Hilda veio.", "carta": "Hilda", "melhor": "Hilda e ataque."},
     {"se": "Não veio.", "melhor": "Petrel → Hilda."}]}]}]
@@ -65,7 +74,9 @@ class TestRelatorios(unittest.TestCase):
     def test_ler_separa_secoes_licoes_e_treinos(self):
         r = relatorios.ler(RELATORIO)
         self.assertTrue(r["titulo"].startswith("Relatório — teste"))
-        self.assertEqual([s["titulo"] for s in r["secoes"]], ["Veredito"])
+        # A revisão continua como seção (o relatório a mostra) e também vira dados em r["revisao"].
+        self.assertEqual([s["titulo"] for s in r["secoes"]], ["Veredito", "Revisão detalhada das decisões (por partida)"])
+        self.assertEqual(r["revisao"][0]["partida"], 1)
         self.assertEqual([l["titulo"] for l in r["licoes"]], ["Pokégear antes do Apoiador.", "Segunda lição."])
         self.assertIn("Detalhe aninhado", r["licoes"][0]["texto"])
         self.assertEqual([t["por_cartas"] for t in r["treinos"]], [False, True])
@@ -406,6 +417,41 @@ class TestServidorCartasEBuscas(_Servidor):
         self.assertEqual([(t["id"], t["atual"]) for t in treinos],
                          [("2026-11-10-velho#1", False), ("2026-11-10-velho#2", False),
                           ("2026-11-12-teste#1", True), ("2026-11-12-teste#2", True)])
+
+    def test_estilos_so_chegam_com_a_resposta(self):
+        t = self.api("/api/treinos")[1]["treinos"][1]
+        self.assertNotIn("estilos", t)
+        self.assertNotIn("discutivel", t)
+        r = self.api("/api/treinos/responder", corpo={"treino": t["id"], "jogadas": ["Festival Grounds", "Pokégear 3.0"]})[1]
+        self.assertEqual((r["discutivel"], sorted(r["estilos"])), (True, ["aurora", "faisca"]))
+        # O primeiro treino não é discutível: sem estilos.
+        r = self.api("/api/treinos/responder", corpo={"treino": "2026-11-12-teste#1", "alternativa": 1})[1]
+        self.assertEqual((r["discutivel"], r["estilos"]), (False, None))
+
+    def test_estilos_invalidos_sao_recusados(self):
+        for ruim in ('"discutivel": true, "estilos": {"faisca": "x"},', '"discutivel": false, "estilos": {"faisca": "x", "aurora": "y"},',
+                     '"discutivel": "sim", "estilos": {"faisca": "x", "aurora": "y"},'):
+            with self.assertRaises(ValueError, msg=ruim):
+                relatorios.ler(RELATORIO.replace(
+                    '"discutivel": true, "estilos": {"faisca": "Pokégear já: pode fechar agora.", "aurora": "Pokégear também: olhar antes de escolher."},', ruim))
+        sem = RELATORIO.replace('"discutivel": true, "estilos": {"faisca": "Pokégear já: pode fechar agora.", "aurora": "Pokégear também: olhar antes de escolher."},', '"discutivel": true,')
+        with self.assertRaises(ValueError):
+            relatorios.ler(sem)
+
+    def test_revisao_da_partida_com_selos_e_mesas(self):
+        status, r = self.api("/api/partidas/1/revisao")
+        self.assertEqual((status, r["relatorio"], r["partida"]["id"]), (200, "2026-11-12-teste", 1))
+        self.assertEqual([(d["turnos"], d["selo"]) for d in r["decisoes"]], [([8, 8], "erro"), ([2, 4], "boa"), (None, "neutro")])
+        self.assertIn("Detalhe recuado", r["decisoes"][0]["texto"])
+        self.assertEqual(r["decisoes"][2]["texto"], "Texto solto, sem turno.")
+        self.assertIn("8", r["mesas"])  # a mesa do turno citado, com os tipos para desenhar as cartas
+        self.assertEqual(r["mesas"]["8"]["estado"]["eu"]["ativo"], "Crustle")
+        self.assertEqual(self.api("/api/partidas/99/revisao")[0], 404)
+
+    def test_selos_da_revisao(self):
+        rev = relatorios.ler_revisao("**#3 vs X**\n- **T2, decisão boa com resultado ruim:** a\n- **T5, erro de margem pequena:** b\n"
+                                     "- **T6, discutível, puxando para o Boss:** c\n- **T7, pergunta:** d\n- **T9:** e")
+        self.assertEqual([d["selo"] for d in rev[0]["decisoes"]], ["boa_azar", "imprecisao", "discutivel", "pergunta", "neutro"])
 
     def test_busca_sem_ramo_de_resto_e_recusada(self):
         ruim = RELATORIO.replace('{"se": "Não veio.", "melhor": "Petrel → Hilda."}',

@@ -79,6 +79,13 @@ const TEXTOS = {
     trilha_fala: (n) => `${n === 1 ? "Uma lição saída" : `${n} lições saídas`} das suas partidas. Leia a lição e faça o treino dela; o próximo passo fica aceso.`,
     licao_fala: "Guarde a regra e a exceção. Embaixo estão o turno em que ela apareceu, o que foi feito e o porquê.",
     lido: "Lida",
+    revisao_titulo: (n) => `Revisão da partida #${n}`, "aba_partida": "Revisão", resumo_selos: "Resumo das decisões",
+    selos: { boa: "boa jogada", boa_azar: "boa, deu azar", discutivel: "discutível", imprecisao: "imprecisão", erro: "erro", pergunta: "pergunta", neutro: "observação" },
+    ver_mesa: (t) => `Mesa do T${t}`, mesa_turno: (t) => `Mesa no início do turno ${t}`,
+    sem_mesa: "Sem mesa deste turno: é turno do oponente ou o log não mostra.",
+    sem_revisao: "O conselho ainda não revisou esta partida. Rode /analisar no Claude Code.",
+    discutivel_selo: "Discutível: o estilo do time",
+    caminho_claro: "Aqui não tem estilo: o caminho é claro, e os dois times jogam igual.",
     // boas-vindas, times e início
     bv_titulo: "Escolha seu time", "aba_boas-vindas": "Boas-vindas",
     bv_texto: "Os dois treinam com as suas partidas e dão o mesmo veredito. Muda quem ensina e o jeito de comentar as jogadas que não têm uma resposta única. Dá para trocar depois, no botão do time, no topo.",
@@ -172,6 +179,13 @@ const TEXTOS = {
     trilha_fala: (n) => `${n === 1 ? "One lesson" : `${n} lessons`} taken from your matches. Read the lesson and do its drill; the next step is lit.`,
     licao_fala: "Remember the rule and the exception. Below: the turn where it showed up, what was played and why.",
     lido: "Read",
+    revisao_titulo: (n) => `Review of match #${n}`, "aba_partida": "Review", resumo_selos: "Summary of the decisions",
+    selos: { boa: "good play", boa_azar: "good, unlucky", discutivel: "debatable", imprecisao: "inaccuracy", erro: "mistake", pergunta: "question", neutro: "note" },
+    ver_mesa: (t) => `Board on T${t}`, mesa_turno: (t) => `Board at the start of turn ${t}`,
+    sem_mesa: "No board for this turn: it's the opponent's turn or the log doesn't show it.",
+    sem_revisao: "The council hasn't reviewed this match yet. Run /analisar in Claude Code.",
+    discutivel_selo: "Debatable: the team's style",
+    caminho_claro: "No style here: the path is clear, and both teams play it the same way.",
     bv_titulo: "Choose your team", "aba_boas-vindas": "Welcome",
     bv_texto: "Both train with your matches and give the same verdict. What changes is who teaches and how they comment on plays without a single answer. You can switch later with the team button at the top.",
     bv_fala_titulo: "How the leader comments",
@@ -193,7 +207,7 @@ const TEXTOS = {
   },
 };
 
-const TELAS = ["boas-vindas", "inicio", "trilha", "treino", "licao", "relatorio"]; // "licao" atende #licao-1, #licao-2…
+const TELAS = ["boas-vindas", "inicio", "trilha", "treino", "licao", "relatorio", "partida"]; // "partida" atende #partida-9… // "licao" atende #licao-1, #licao-2…
 const MAX_LOG = 1_000_000; // igual a historico.MAX_LOG
 const TOKEN = document.querySelector('meta[name="tcg-token"]').content;
 const $ = (seletor, raiz = document) => raiz.querySelector(seletor);
@@ -203,6 +217,8 @@ const estado = {
   padroes: [], treinos: [], avisoTreinos: null, progresso: { xp: 0, sequencia: 0, certos: [] },
   treinoAtual: 0, resposta: null, // resposta: {escolhida, acertou, certa, textos, explicacoes, ganhouXP}
   dica: false, // a dica do professor (a regra da lição) foi pedida neste treino
+  revisoes: {}, // {partida: resposta de /api/partidas/N/revisao}; turnoRevisao: o turno aberto na revisão
+  turnoRevisao: null,
   linha: [], avisoLinha: "", // treino por cartas: [{nome, de?}] na ordem (de = a busca que trouxe a carta) e o recado
   reveladas: {}, // {carta de busca: {cartas, de, tipos}}: o sorteio do que ela mostrou
 };
@@ -414,13 +430,13 @@ function desenharInicio() {
   const lista = $("#partidas");
   $("#deck-atual").textContent = estado.deck ? T.deck(estado.deck) : T.sem_deck;
   const pips = (tomados, classe) => el("span", { class: classe }, ...Array.from({ length: 6 }, (_, k) => el("i", { class: k < tomados ? "on" : "" })));
-  lista.replaceChildren(...[...estado.partidas].reverse().map((p) => el("li", {},
+  lista.replaceChildren(...[...estado.partidas].reverse().map((p) => el("li", {}, el("a", { href: `#partida-${p.id}` },
     p.carta ? cartaReal(p.carta, "pokemon", { "aria-hidden": "true" }) : versoTr(),
     el("p", { class: "nome" },
       el("span", { class: "res " + (p.resultado === "vitoria" ? "v" : "d"), "aria-label": p.resultado === "vitoria" ? T.vitoria : p.resultado === "derrota" ? T.derrota : T.sem_resultado },
         p.resultado === "vitoria" ? "V" : p.resultado === "derrota" ? "D" : "?"),
       `#${p.id} ${T.contra(p.arquetipo)}`, el("span", { class: "det" }, T.linha_partida(p))),
-    el("div", { class: "pips", role: "img", "aria-label": T.prizes(p.prizes[0], p.prizes[1]) }, pips(p.prizes[0], "eu"), pips(p.prizes[1], "ele")))));
+    el("div", { class: "pips", role: "img", "aria-label": T.prizes(p.prizes[0], p.prizes[1]) }, pips(p.prizes[0], "eu"), pips(p.prizes[1], "ele"))))));
   if (!estado.partidas.length) lista.replaceChildren(el("li", { class: "vazio" }, T.sem_partidas));
 
   // Placar da semana: o XP desta semana joga pelo seu time; o rival joga com o XP da semana passada.
@@ -621,18 +637,20 @@ function maoRestante(t) {
 function ladoDaMesa(t, S, quem) {
   const tipos = t.tipos || {};
   // O log não diz onde cada Energia ou Ferramenta está presa: elas ficam juntas em "Também em jogo".
+  // Pokémon do Banco um por um (cada um ocupa uma casa); o resto, uma carta por nome com o número de cópias.
   const banco = [], soltos = [];
   for (const n of Object.keys(S.campo).sort()) {
     const qtd = S.campo[n] - (n === S.ativo ? 1 : 0);
     if (qtd < 1 || tipos[n] === "estadio") continue;
-    for (let k = 0; k < qtd; k++) (tipos[n] === "pokemon" ? banco : soltos).push(n);
+    if (tipos[n] === "pokemon") for (let k = 0; k < qtd; k++) banco.push(n);
+    else soltos.push([n, qtd]);
   }
   const nomesDescarte = Object.keys(S.descarte || {}), nDescarte = soma(S.descarte);
   const botaoDescarte = (classe) => {
     const b = el("button", { type: "button", class: classe, "aria-label": T.ver_descarte(quem, nDescarte) },
       classe === "pilha" ? (nDescarte ? cartaReal(nomesDescarte[nomesDescarte.length - 1], tipos[nomesDescarte[nomesDescarte.length - 1]]) : casaVazia()) : T.descarte_n(nDescarte),
       classe === "pilha" ? el("b", {}, String(nDescarte)) : null);
-    b.addEventListener("click", () => abrirDescarte(S, quem));
+    b.addEventListener("click", () => abrirDescarte(S, quem, tipos));
     return b;
   };
   const prizes = el("div", { class: "pilhas" }, el("span", { class: "rotulo" }, T.prizes_de(quem, S.prizes)),
@@ -644,7 +662,12 @@ function ladoDaMesa(t, S, quem) {
   const bancoEl = el("div", { class: "banco", role: "group", "aria-label": T.banco_de(quem) },
     ...banco.map((n) => cartaParaVer(n, tipos[n])), ...Array.from({ length: Math.max(0, 5 - banco.length) }, casaVazia));
   const soltosEl = soltos.length ? el("div", { class: "solto", title: T.tambem_dica },
-    el("span", { class: "rotulo" }, T.tambem_em_jogo), ...soltos.map((n) => cartaParaVer(n, tipos[n]))) : null;
+    el("span", { class: "rotulo" }, T.tambem_em_jogo), ...soltos.map(([n, q]) => {
+      const c = cartaParaVer(n, tipos[n]);
+      if (q > 1) c.append(el("span", { class: "vezes", "aria-hidden": "true" }, `${q}×`));
+      if (q > 1) c.setAttribute("aria-label", `${T.ver_carta(n)} (${q}×)`);
+      return c;
+    })) : null;
   const maoDele = quem === "dele" ? el("div", { class: "mao-dele" },
     el("div", { class: "leque", "aria-hidden": "true" }, ...Array.from({ length: Math.min(S.mao_n, 10) }, versoTr)),
     el("span", { class: "rotulo" }, T.mao_dele(S.mao_n))) : null;
@@ -659,7 +682,7 @@ function ladoDaMesa(t, S, quem) {
 /** A mesa do turno: oponente em cima, você embaixo, o Estádio no meio e a mão no rodapé, em leque. */
 function mesaDoTreino(t, jogavel) {
   const E = t.estado.eu, tipos = t.tipos || {}, estadio = t.estado.estadio;
-  const restante = maoRestante(t), cartasDaMao = [];
+  const restante = jogavel ? maoRestante(t) : { ...E.mao }, cartasDaMao = [];
   for (const n of Object.keys(E.mao).sort()) for (let k = 0; k < restante[n]; k++) cartasDaMao.push(n);
   const mao = cartasDaMao.map((n, k) => {
     const li = el("li", {},
@@ -697,8 +720,7 @@ function gaveta(titulo, ...conteudo) {
   if (!d.open) d.showModal();
   return d;
 }
-function abrirDescarte(S, quem) {
-  const tipos = (estado.treinos[estado.treinoAtual] || {}).tipos || {};
+function abrirDescarte(S, quem, tipos = {}) {
   const lista = Object.entries(S.descarte || {}).map(([n, q]) =>
     el("li", {}, cartaParaVer(n, tipos[n]), q > 1 ? el("span", { class: "vezes" }, `${q}×`) : null));
   gaveta(`${T.descarte_de(quem)} · ${soma(S.descarte)}`, lista.length ? el("ul", { class: "grade" }, ...lista) : el("p", {}, T.nenhum));
@@ -833,7 +855,7 @@ function desenharTreino() {
       el("span", { lang: "pt-BR" }, texto, r && (k === r.certa || k === r.escolhida) ? el("span", { class: "porque" }, r.explicacoes[k]) : null)))) : null;
 
   const acao = r ? null : el("form", { class: "acao-tr", novalidate: true },
-    porCartas ? el("div", { class: "linha-tr", id: "linha", tabindex: "-1" }, el("p", { class: "sobre-tr" }, T.sua_linha), el("ol", {}, ...linha)) : opcoes,
+    porCartas ? el("div", { class: "linha-tr", id: "linha", tabindex: "-1", role: "group", "aria-label": T.sua_linha }, el("p", { class: "sobre-tr" }, T.sua_linha), el("ol", {}, ...linha)) : opcoes,
     msg,
     el("div", { class: "botoes-tr" },
       licao && !estado.dica ? botao("dica", "neutro", T.dica) : null,
@@ -844,6 +866,10 @@ function desenharTreino() {
     el("div", { class: "cabeca" }, mascoteDoTime(r.acertou),
       el("div", {}, el("p", { class: "sobre-tr" }, r.acertou ? T.veredito_certo : T.veredito_errado), el("p", { class: "titulo-tr" }, r.acertou ? T.acertou : T.errou)),
       r.ganhouXP ? el("span", { class: "moeda-xp" }, el("b", {}, `+${r.ganhouXP}`), "XP") : null),
+    // O líder comenta pelo estilo do time só quando o conselho marcou a decisão como discutível.
+    r.discutivel && r.estilos
+      ? falaDoLider(el("span", { class: "selo-tr neutro" }, T.discutivel_selo), el("p", { lang: "pt-BR" }, r.estilos[timeAtual() === "b" ? "faisca" : "aurora"]))
+      : falaDoLider(el("p", {}, T.caminho_claro)),
     el("div", { class: "botoes-tr" }, botao("de-novo", r.acertou ? "neutro" : "principal", T.de_novo),
       botao("proximo", r.acertou ? "principal" : "neutro", n > 1 ? T.proximo : T.continuar))) : null;
 
@@ -946,6 +972,74 @@ function desenharRelatorio() {
   raiz.replaceChildren(...blocos);
 }
 
+// ---------- revisão da partida, turno a turno (estilo Chess.com) ----------
+function partidaAtual() {
+  const m = location.hash.match(/^#partida-(\d{1,9})$/);
+  return m ? Number(m[1]) : 0;
+}
+/** Selos na ordem do resumo: símbolo (como no xadrez) e classe de cor. "!?" é a jogada discutível. */
+const SELOS = [["boa", "!"], ["boa_azar", "!"], ["discutivel", "!?"], ["imprecisao", "?!"], ["erro", "?"], ["pergunta", "…"], ["neutro", "·"]];
+async function abrirRevisao(n) {
+  if (!n) return;
+  if (!estado.revisoes[n]) {
+    $("#partida").replaceChildren(el("p", { class: "nota-tr" }, T.carregando));
+    try {
+      estado.revisoes[n] = await api(`/api/partidas/${n}/revisao`);
+    } catch (erro) {
+      return $("#partida").replaceChildren(el("a", { class: "volta-tr", href: "#inicio" }, "‹ " + T.aba_inicio), el("p", { class: "cartao-tr" }, erro.message));
+    }
+  }
+  const r = estado.revisoes[n];
+  const primeiro = r.decisoes.find((d) => d.turnos && r.mesas[d.turnos[0]]);
+  estado.turnoRevisao = primeiro ? primeiro.turnos[0] : null;
+  desenharRevisao();
+}
+function desenharRevisao() {
+  const n = partidaAtual(), r = estado.revisoes[n], raiz = $("#partida");
+  if (!r) return;
+  const p = r.partida;
+  $("#t-partida").textContent = T.revisao_titulo(n);
+  const pips = (tomados, classe) => el("span", { class: classe }, ...Array.from({ length: 6 }, (_, k) => el("i", { class: k < tomados ? "on" : "" })));
+  const contagem = SELOS.filter(([s]) => s !== "neutro").map(([s, simbolo]) => [s, simbolo, r.decisoes.filter((d) => d.selo === s).length]).filter(([, , q]) => q);
+  const resumo = el("header", { class: "cartao-tr resumo-rev" },
+    p.carta ? cartaReal(p.carta, "pokemon", { "aria-hidden": "true" }) : versoTr(),
+    el("div", {},
+      el("p", { class: "nome" }, el("span", { class: "res " + (p.resultado === "vitoria" ? "v" : "d") }, p.resultado === "vitoria" ? "V" : "D"),
+        `#${p.id} ${T.contra(p.arquetipo)}`),
+      el("p", { class: "nota-tr" }, T.linha_partida(p) + (r.relatorio ? ` · ${T.relatorio_arquivo(r.relatorio + ".md")}` : "")),
+      el("div", { class: "pips", role: "img", "aria-label": T.prizes(p.prizes[0], p.prizes[1]) }, pips(p.prizes[0], "eu"), pips(p.prizes[1], "ele"))),
+    contagem.length ? el("ul", { class: "contagem-rev", "aria-label": T.resumo_selos }, ...contagem.map(([s, simbolo, q]) =>
+      el("li", { class: "selo-rev s-" + s }, el("b", { "aria-hidden": "true" }, simbolo), el("span", {}, `${q} ${T.selos[s]}`)))) : null);
+
+  // A linha do tempo: um item por decisão; tocar num item com mesa mostra a mesa daquele turno.
+  const linha = r.decisoes.map((d) => {
+    const [, simbolo] = SELOS.find(([s]) => s === d.selo);
+    const turnos = d.turnos ? Array.from({ length: d.turnos[1] - d.turnos[0] + 1 }, (_, k) => d.turnos[0] + k).filter((t) => r.mesas[t]) : [];
+    const aberto = turnos.includes(estado.turnoRevisao);
+    const cabeca = el("div", { class: "cab-rev" },
+      el("span", { class: "selo-rev s-" + d.selo, "aria-hidden": "true" }, el("b", {}, simbolo)),
+      el("p", {}, el("strong", {}, d.rotulo || T.selos.neutro), el("span", { class: "so-leitor" }, ` (${T.selos[d.selo]})`)));
+    const botoes = turnos.map((t) => {
+      const b = el("button", { type: "button", class: "turno-rev" + (t === estado.turnoRevisao ? " atual" : ""), "aria-pressed": String(t === estado.turnoRevisao) }, T.ver_mesa(t));
+      b.addEventListener("click", () => { estado.turnoRevisao = t; desenharRevisao(); $("#partida .mesa-rev")?.scrollIntoView({ block: "nearest" }); });
+      return b;
+    });
+    return el("li", { class: "item-rev s-" + d.selo + (aberto ? " aberto" : "") }, cabeca, prosa(d.texto),
+      botoes.length ? el("div", { class: "turnos-rev" }, ...botoes) : (d.turnos ? el("p", { class: "nota-tr" }, T.sem_mesa) : null));
+  });
+  const t = estado.turnoRevisao && r.mesas[estado.turnoRevisao];
+  const mesa = t ? el("section", { class: "mesa-rev", "aria-label": T.mesa_turno(estado.turnoRevisao) },
+    el("p", { class: "sobre-tr" }, T.mesa_turno(estado.turnoRevisao)), mesaDoTreino(t, false)) : null;
+  raiz.replaceChildren(el("a", { class: "volta-tr", href: "#inicio" }, "‹ " + T.aba_inicio), resumo,
+    r.decisoes.length ? el("div", { class: "corpo-rev" }, el("ol", { class: "linha-rev" }, ...linha), mesa)
+      : el("p", { class: "cartao-tr" }, T.sem_revisao));
+  const artigo = $("#partida .mesa-rev");
+  if (artigo) {
+    artigo.addEventListener("click", (e) => { const ver = e.target.closest("[data-ver]"); if (ver) abrirCarta(ver.dataset.nome, ver.dataset.tipo); });
+    ligarLupa(artigo);
+  }
+}
+
 function desenharTudo() {
   desenharTopo(); desenharBoasVindas(); desenharInicio(); desenharTrilha(); desenharLicao(); desenharTreino(); desenharRelatorio();
 }
@@ -971,7 +1065,8 @@ function aplicarIdioma(idioma) {
 function telaAtual() {
   const id = location.hash.slice(1);
   if (licaoAtual()) return "licao";
-  return TELAS.includes(id) && id !== "licao" ? id : "inicio";
+  if (partidaAtual()) return "partida";
+  return TELAS.includes(id) && id !== "licao" && id !== "partida" ? id : "inicio";
 }
 /** Telas já redesenhadas (todas menos o relatório) ficam escuras, no tema do time; o treino esconde topo e abas. */
 function aplicarModo() {
@@ -994,11 +1089,12 @@ function mostrarTela(focar) {
   const id = telaAtual();
   for (const t of TELAS) $(`#tela-${t}`).hidden = t !== id;
   if (id === "licao") desenharLicao();
+  if (id === "partida") abrirRevisao(partidaAtual());
   if (id === "trilha") desenharTrilha(); // a lição aberta acende o próximo passo
   if (id === "inicio" || id === "boas-vindas") { aplicarModo(); desenharTopo(); desenharBoasVindas(); desenharInicio(); }
   aplicarModo();
   for (const a of document.querySelectorAll(".abas a")) {
-    if (a.dataset.aba === (id === "licao" ? "trilha" : id)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    if (a.dataset.aba === ({ licao: "trilha", partida: "inicio", "boas-vindas": "inicio" }[id] || id)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   tituloDaAba();
   if (focar) focarTitulo(id);

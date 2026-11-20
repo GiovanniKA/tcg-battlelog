@@ -19,7 +19,12 @@ mostrar as alternativas.
 
 Quando o jogador põe a carta na linha, o site sorteia as cartas vistas entre as que ele não conhecia
 (simulação, não a partida real). Depois da resposta, mostra cada ramo com a chance (calculada pelo
-servidor) e a melhor jogada nele. O ramo sem "carta" é o "nenhuma das anteriores". "pega" (opcional) é o tipo de carta que a busca deixa
+servidor) e a melhor jogada nele. "discutivel" e "estilos" (opcionais, no treino): quando há mais de uma linha razoável, o conselho marca
+"discutivel": true e escreve o que cada time faria, {"faisca": "…", "aurora": "…"} (Faísca: pressão e
+velocidade; Aurora: paciência e controle). O veredito não muda com o time; o site só mostra o comentário
+do líder depois da resposta.
+
+O ramo sem "carta" é o "nenhuma das anteriores". "pega" (opcional) é o tipo de carta que a busca deixa
 pôr na mão (o Pokégear só pega Apoiador), como em regras.tipo_da_carta.
 
 O arquivo é escrito por agentes, então o bloco é validado como entrada não confiável (tipos e limites).
@@ -70,17 +75,68 @@ def _partes(texto, marcador):
 
 
 def ler(texto):
-    """Markdown do relatório → {titulo, secoes, licoes, treinos}. Levanta ValueError se o bloco de treinos for inválido."""
+    """Markdown do relatório → {titulo, secoes, licoes, treinos, revisao}.
+
+    Levanta ValueError se o bloco de treinos for inválido. revisao: ver ler_revisao.
+    """
     titulo = next((l[2:].strip() for l in texto.splitlines() if l.startswith("# ")), "")
-    secoes, licoes, treinos = [], [], []
+    secoes, licoes, treinos, revisao = [], [], [], []
     for nome, corpo in _partes(texto, "## "):
+        if nome.lower().startswith("revisão detalhada"):
+            revisao = ler_revisao(corpo)
         if nome.lower() == "treinos":
             treinos = _validar_treinos(corpo)
         elif "lições" in nome.lower() and "### " in corpo:
             licoes = [{"titulo": re.sub(r"^\d+\.\s*", "", t), "texto": c} for t, c in _partes(corpo, "### ")]
         else:
             secoes.append({"titulo": nome, "texto": corpo})
-    return {"titulo": titulo, "secoes": secoes, "licoes": licoes, "treinos": treinos}
+    return {"titulo": titulo, "secoes": secoes, "licoes": licoes, "treinos": treinos, "revisao": revisao}
+
+
+# ---------- revisão turno a turno (estilo Chess.com) ----------
+# Selos, do rótulo do item ("T6, erro claro"). A ordem importa: "decisão boa com resultado ruim" não é "boa";
+# "erro de margem pequena" é imprecisão, não erro.
+SELOS = (("boa_azar", ("resultado ruim",)), ("imprecisao", ("pequen", "margem", "imprecis")),
+         ("discutivel", ("discutível", "discutivel")), ("erro", ("erro",)), ("pergunta", ("pergunta",)),
+         ("boa", ("boa", "ótima", "certa")))
+CABECA_PARTIDA = re.compile(r"^\*\*#(\d{1,6})\b\s*(.*?)\*\*\s*$")
+ITEM = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
+TURNOS = re.compile(r"\bT(\d{1,3})(?:\s*[–-]\s*T?(\d{1,3}))?")
+
+
+def _selo(rotulo):
+    r = rotulo.lower()
+    return next((selo for selo, pistas in SELOS if any(p in r for p in pistas)), "neutro")
+
+
+def ler_revisao(corpo):
+    """Seção "Revisão detalhada das decisões" → [{partida, titulo, decisoes: [{turnos, selo, rotulo, texto}]}].
+
+    Formato do conselho: um cabeçalho "**#9 vs … (…)**" por partida e itens "- **T6, erro claro:** texto",
+    com sublinhas recuadas. turnos = [início, fim] (fim = início quando é um turno só). Linha fora do
+    formato vira item de selo "neutro", nunca erro: o texto é escrito por agentes.
+    """
+    partidas = []
+    for linha in corpo.splitlines():
+        if not linha.strip():
+            continue
+        cab = CABECA_PARTIDA.match(linha.strip())
+        if cab:
+            partidas.append({"partida": int(cab[1]), "titulo": cab[2].strip(), "decisoes": []})
+            continue
+        if not partidas:
+            continue
+        decisoes = partidas[-1]["decisoes"]
+        item = ITEM.match(linha)
+        if item:
+            t = TURNOS.search(item[1])
+            turnos = [int(t[1]), int(t[2] or t[1])] if t else None
+            decisoes.append({"turnos": turnos, "selo": _selo(item[1]), "rotulo": item[1].strip(), "texto": item[2].strip()})
+        elif decisoes and linha.startswith((" ", "\t")):
+            decisoes[-1]["texto"] = (decisoes[-1]["texto"] + "\n" + linha.strip()).strip()
+        else:
+            decisoes.append({"turnos": None, "selo": "neutro", "rotulo": "", "texto": linha.strip().removeprefix("- ")})
+    return partidas
 
 
 def _texto(valor, o_que):
@@ -133,6 +189,21 @@ def _buscas(valor):
     return buscas
 
 
+def _estilos(t):
+    """(discutivel, estilos): estilos é {"faisca", "aurora"} e só existe em treino discutível."""
+    discutivel = t.get("discutivel", False)
+    if not isinstance(discutivel, bool):
+        raise ValueError('treino: "discutivel" é true ou false.')
+    estilos = t.get("estilos")
+    if estilos is None:
+        if discutivel:
+            raise ValueError('treino: um treino "discutivel" traz "estilos": {"faisca": "…", "aurora": "…"}.')
+        return False, None
+    if not discutivel or not isinstance(estilos, dict) or set(estilos) != {"faisca", "aurora"}:
+        raise ValueError('treino: "estilos" ({"faisca", "aurora"}) só vale com "discutivel": true.')
+    return True, {k: _texto(v, f"estilo {k}") for k, v in estilos.items()}
+
+
 def _validar_treinos(corpo):
     m = BLOCO_JSON.search(corpo)
     if not m:
@@ -162,6 +233,7 @@ def _validar_treinos(corpo):
                               "jogadas": _jogadas(a["jogadas"]) if "jogadas" in a else None} for a in alts],
             "buscas": _buscas(t["buscas"]) if "buscas" in t else [],
         })
+        treinos[-1]["discutivel"], treinos[-1]["estilos"] = _estilos(t)
         # Só é treino por cartas se todas as alternativas tiverem sequências; misturado, vale a múltipla escolha.
         treinos[-1]["por_cartas"] = all(a["jogadas"] for a in treinos[-1]["alternativas"])
     return treinos
