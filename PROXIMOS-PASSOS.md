@@ -80,6 +80,7 @@ O site vira um lugar de treino aberto, como um site de xadrez:
 - joga contra um bot, escolhendo a dificuldade e o deck (ou aleatório);
 - o site gera exercícios de situações reais de jogo: alguns tirados das partidas do usuário, outros gerais.
 Isso não fere a seção 3 do PROJETO.md: a regra de "só informação, nunca sugestão" vale para partidas ao vivo no TCG Live, não para o treino dentro do site. Exige um motor de regras do jogo (grande); fica depois da beta.
+- **Decidido em 2026-11-20** (estudo em [docs/estudo-bot.md](docs/estudo-bot.md), seção 9): seis listas do meta da Limitless; bot próprio com algoritmos e aprendizado de máquina, treinado fora do site jogando contra si mesmo; currículo que começa com menos prizes; motor em Python e no navegador; vários níveis de dificuldade.
 
 ## Fase 4 (ao vivo): em espera
 Só com leitura de tela das informações sempre visíveis: mão, mesa e contadores. É um experimento separado e não bloqueia a beta.
