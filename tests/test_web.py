@@ -45,7 +45,10 @@ RELATORIO = """# Relatório — teste (2026-11-12) — deck X v1, 1 partida
     {"texto": "Grounds e Pokégear.", "certo": true, "explicacao": "32,3% de vencer.",
      "jogadas": [["Festival Grounds", "Pokégear 3.0"]]},
     {"texto": "Só o Petrel.", "certo": false, "explicacao": "O Pyroduct fica.",
-     "jogadas": [["Team Rocket's Petrel"]]}]}]
+     "jogadas": [["Team Rocket's Petrel"]]}],
+  "buscas": [{"carta": "Pokégear 3.0", "olha": 7, "pega": "apoiador", "ramos": [
+    {"se": "A Hilda veio.", "carta": "Hilda", "melhor": "Hilda e ataque."},
+    {"se": "Não veio.", "melhor": "Petrel → Hilda."}]}]}]
 ```
 """
 
@@ -99,18 +102,29 @@ class TestRelatorios(unittest.TestCase):
 class TestProgresso(unittest.TestCase):
     def test_xp_conta_cada_treino_certo_uma_vez_e_sequencia_conta_dias_seguidos(self):
         with tempfile.TemporaryDirectory() as tmp, closing(historico.conectar(Path(tmp) / "t.db")) as con:
-            self.assertEqual(historico.progresso(con, "2026-11-13"), {"xp": 0, "sequencia": 0, "certos": []})
+            self.assertEqual(historico.progresso(con, "2026-11-13"), {"xp": 0, "sequencia": 0, "certos": [],
+                             "semana": {"xp": 0, "anterior": 0, "faltam_dias": 2}})
             historico.registrar_treino(con, "r#1", False, "2026-11-11T10:00:00")
             historico.registrar_treino(con, "r#1", True, "2026-11-12T10:00:00")
             historico.registrar_treino(con, "r#1", True, "2026-11-13T10:00:00")
-            self.assertEqual(historico.progresso(con, "2026-11-13"),
-                             {"xp": historico.XP_POR_TREINO, "sequencia": 3, "certos": ["r#1"]})
+            p = historico.progresso(con, "2026-11-13")
+            self.assertEqual((p["xp"], p["sequencia"], p["certos"]), (historico.XP_POR_TREINO, 3, ["r#1"]))
             # Sem treino hoje a sequência ainda vale (o dia não acabou); com um dia inteiro perdido, zera.
             self.assertEqual(historico.progresso(con, "2026-11-14")["sequencia"], 3)
             self.assertEqual(historico.progresso(con, "2026-11-15")["sequencia"], 0)
 
+    def test_semana_conta_o_primeiro_acerto_de_cada_treino(self):
+        with tempfile.TemporaryDirectory() as tmp, closing(historico.conectar(Path(tmp) / "t.db")) as con:
+            historico.registrar_treino(con, "r#1", True, "2026-11-12T10:00:00")  # quinta da semana passada
+            historico.registrar_treino(con, "r#1", True, "2026-11-17T10:00:00")  # repetido: não conta de novo
+            historico.registrar_treino(con, "r#2", True, "2026-11-18T10:00:00")  # quarta desta semana
+            self.assertEqual(historico.progresso(con, "2026-11-19")["semana"],
+                             {"xp": historico.XP_POR_TREINO, "anterior": historico.XP_POR_TREINO, "faltam_dias": 3})
 
-class TestServidor(unittest.TestCase):
+
+class _Servidor(unittest.TestCase):
+    """Servidor em porta efêmera, com banco, relatórios e imagens em pastas temporárias."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         pasta = Path(self.tmp.name)
@@ -122,7 +136,16 @@ class TestServidor(unittest.TestCase):
         with closing(historico.conectar(self.db)) as con:
             historico.definir_deck(con, "Kangaskhan", LISTA.read_text(encoding="utf-8"))
             historico.registrar(con, THORNS.read_text(encoding="utf-8"))
-        self.srv = web.criar_servidor(self.db, porta=0, pasta_relatorios=self.relatorios)
+        # Imagens: cache numa pasta temporária e "internet" falsa que só anota os endereços pedidos.
+        self.imagens, self.baixados = pasta / "imagens", []
+        self.imagens.mkdir()
+        (self.imagens / "Crustle.png").write_bytes(web.PNG + b"crustle")
+        def baixar(url):
+            self.baixados.append(url)
+            return self.resposta_internet
+        self.resposta_internet = web.PNG + b"baixada"
+        self.srv = web.criar_servidor(self.db, porta=0, pasta_relatorios=self.relatorios,
+                                      pasta_imagens=self.imagens, baixar=baixar)
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
         threading.Thread(target=self.srv.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
 
@@ -151,6 +174,8 @@ class TestServidor(unittest.TestCase):
         status, dados = self.pedir(caminho, corpo, **kw)
         return status, json.loads(dados)
 
+
+class TestServidor(_Servidor):
     # ---------- página e segurança ----------
 
     def test_pagina_traz_o_token_e_cabecalhos_de_seguranca(self):
@@ -202,6 +227,7 @@ class TestServidor(unittest.TestCase):
         p = r["partidas"][0]
         self.assertEqual((p["id"], p["resultado"], p["oponente"], p["arquetipo"], p["ordem"], p["prizes"]),
                          (1, "vitoria", "Oponente6", "Iron Thorns", 2, [4, 0]))
+        self.assertEqual(p["carta"], "Iron Thorns ex")
         self.assertEqual(r["deck"], "Kangaskhan (v1)")
 
     def test_registrar_log_novo_repetido_e_invalido(self):
@@ -317,3 +343,72 @@ class TestServidor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestServidorCartasEBuscas(_Servidor):
+    """Imagens e textos das cartas, buscas como o Pokégear e treinos de vários relatórios."""
+
+    def test_imagem_vem_do_cache_sem_token(self):
+        self.assertEqual(self.pedir("/cartas/Crustle.png", token=False), (200, web.PNG + b"crustle"))
+        self.assertEqual(self.baixados, [])
+
+    def test_imagem_que_falta_e_baixada_uma_vez_e_guardada(self):
+        self.assertEqual(self.pedir("/cartas/Basic%20Grass%20Energy.png")[0], 200)
+        self.assertEqual(self.baixados, ["https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/SVE/SVE_001_R_EN.png"])
+        self.assertTrue((self.imagens / "Basic Grass Energy.png").is_file())
+        self.pedir("/cartas/Basic%20Grass%20Energy.png")
+        self.assertEqual(len(self.baixados), 1)  # a segunda vez sai do cache
+
+    def test_imagem_que_nao_e_png_nao_e_guardada(self):
+        self.resposta_internet = b"<html>erro</html>"
+        status, corpo = self.pedir("/cartas/Basic%20Fire%20Energy.png")
+        self.assertEqual((status, corpo.startswith(b"<svg")), (200, True))  # a carta desenhada no lugar
+        self.assertIn(b">Basic Fire<", corpo)
+        self.assertEqual(list(self.imagens.glob("Basic*")), [])
+
+    def test_nome_de_imagem_estranho_e_recusado_sem_ir_a_internet(self):
+        for caminho in ("/cartas/..%2F..%2Fsegredo.png", "/cartas/.oculto.png"):
+            self.assertEqual(self.pedir(caminho)[0], 404, caminho)
+        # Carta sem impressão conhecida: não vai à internet; sai desenhada, com o nome escapado.
+        status, corpo = self.pedir("/cartas/%3Cb%3E.png")
+        self.assertEqual(status, 200)
+        self.assertIn(b"&lt;b&gt;", corpo)
+        self.assertEqual(self.baixados, [])
+
+    def test_impressao_vem_do_titulo_do_resumo(self):
+        self.assertEqual(web.impressao("Aarune"), ("DLR", 89))
+        self.assertEqual(web.impressao("Basic Lightning Energy"), ("SVE", 4))
+        self.assertIsNone(web.impressao("Carta Sem Arquivo"))
+
+    def test_texto_da_carta(self):
+        status, r = self.api("/api/cartas?nome=Aarune")
+        self.assertEqual((status, r["titulo"]), (200, "Aarune (DLR 89) — Apoiador"))
+        self.assertIn("Busca no deck", r["texto"])
+        self.assertEqual(self.api("/api/cartas?nome=..%2Fsegredo")[0], 404)
+
+    def test_busca_sorteia_entre_as_desconhecidas_e_os_ramos_so_vem_com_a_resposta(self):
+        t = self.api("/api/treinos")[1]["treinos"][1]
+        self.assertEqual(t["buscas"], [{"carta": "Pokégear 3.0", "olha": 7, "pega": "apoiador"}])  # sem ramos antes da resposta
+        status, r = self.api("/api/treinos/revelar", corpo={"treino": t["id"], "carta": "Pokégear 3.0"})
+        self.assertEqual((status, len(r["cartas"]), r["pega"]), (200, 7, "apoiador"))
+        desconhecidas = t["estado"]["desconhecidas"]
+        self.assertEqual(r["de"], sum(desconhecidas.values()))
+        self.assertTrue(all(c in desconhecidas for c in r["cartas"]))
+        self.assertEqual(self.api("/api/treinos/revelar", corpo={"treino": t["id"], "carta": "Ultra Ball"})[0], 400)
+        r = self.api("/api/treinos/responder", corpo={"treino": t["id"], "jogadas": ["Festival Grounds", "Pokégear 3.0"]})[1]
+        veio, nao = r["buscas"][0]["ramos"]
+        self.assertEqual((veio["carta"], nao["carta"]), ("Hilda", None))
+        self.assertAlmostEqual(veio["chance"] + nao["chance"], 100, delta=0.15)
+
+    def test_treinos_de_relatorios_antigos_tambem_aparecem(self):
+        (self.relatorios / "2026-11-10-velho.md").write_text(RELATORIO, encoding="utf-8")
+        treinos = self.api("/api/treinos")[1]["treinos"]
+        self.assertEqual([(t["id"], t["atual"]) for t in treinos],
+                         [("2026-11-10-velho#1", False), ("2026-11-10-velho#2", False),
+                          ("2026-11-12-teste#1", True), ("2026-11-12-teste#2", True)])
+
+    def test_busca_sem_ramo_de_resto_e_recusada(self):
+        ruim = RELATORIO.replace('{"se": "Não veio.", "melhor": "Petrel → Hilda."}',
+                                 '{"se": "Não veio.", "carta": "Judge", "melhor": "Petrel → Hilda."}')
+        with self.assertRaises(ValueError):
+            relatorios.ler(ruim)

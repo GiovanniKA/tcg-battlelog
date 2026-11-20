@@ -21,8 +21,19 @@ Atualizado em 2026-11-13. As fases seguem o [PROJETO.md](PROJETO.md).
 O visual do site foi reprovado e está sendo refeito: referências → decisões → maquetes → aprovação → código, tela por tela. Direção em [DESIGN.md](DESIGN.md) ("Direção do redesenho"); maquetes em `web/maquetes/`.
 - **Times (decidido em 2026-11-17):** os temas B "Elétrico" (azul-noite, amarelo) e C "Framboesa" (ameixa, rosa) não competem mais. O usuário escolhe um de dois times rivais, e cada time tem mascote e líder próprios (o líder é quem ensina). Tudo original, nada oficial da Pokémon.
 - **Decidido na mesma data:** Time Faísca (pressão) x Time Aurora (controle); o estilo do líder só aparece em decisões sem caminho 100% certo; placar semanal contra um rival simulado; escolha na boas-vindas e troca nos ajustes; mascotes e líderes em esboço SVG, arte final depois. Detalhes no DESIGN.md.
+- **Maquetes aprovadas em 2026-11-19**, com ajustes para o Treino no site:
+  - mesa maior, ocupando mais da tela, com tamanho ajustável (nunca menor que a maquete);
+  - descarte abre tocando na pilha ou no número (sai o texto "ver cartas");
+  - passar o mouse numa carta a amplia para ler o texto; botão para o professor explicar a carta;
+  - mão clicável de verdade (na maquete era só imagem);
+  - cartas de busca (ex.: Pokégear): depois de jogar, mostrar os ramos possíveis ("veio a Hilda" / "não veio"), com a chance de cada um e a melhor jogada em cada ramo.
 - **Para o site real:** o conselho precisa marcar no bloco `## Treinos` quais decisões são discutíveis e o que cada estilo faria (campo novo, a definir na skill `analisar`).
-- **Depois:** maquete da escolha do time e das telas com mascote e líder; aprovada, aplicar no site na ordem Treino → Trilha e Lição → Início → Relatório.
+- **Aplicado no site em 2026-11-19,** tela por tela e aprovado pelo dono: Treino → Trilha e Lição → Início com boas-vindas e escolha do time → Relatório. DESIGN.md reescrito.
+- **Pendências do redesenho:**
+  - completar `cartas/impressoes.txt` para as cartas sem número de coleção (hoje saem desenhadas pelo servidor);
+  - o conselho marcar decisões discutíveis e o comentário de cada estilo (o exemplo da boas-vindas ainda é ilustrativo);
+  - nomes definitivos de líderes e mascotes, e a arte final deles (hoje são esboços);
+  - zoom de 200%, leitor de tela e contraste por script nos dois temas.
 
 ## Agora: site "Professor de Bolso" (beta web local)
 Situação em 2026-11-13: **a beta roda com dados reais.** `python3 -m tcghelper web` abre o site em `http://127.0.0.1:8765/`.
@@ -35,7 +46,7 @@ Situação em 2026-11-13: **a beta roda com dados reais.** `python3 -m tcghelper
 - **Treino em modo aula, trilha em caminho e página de lição** (referências: Duolingo e Chess.com; Apple no resto), com o professor como mascote próprio. Ver [DESIGN.md](DESIGN.md).
 - **Cartas desenhadas por tipo** (cor e desenho próprios; o tipo sai de `regras.tipo_da_carta`).
 - **Progresso** no SQLite (tabela `progresso`): 20 XP por treino acertado (cada um conta uma vez) e sequência de dias.
-- **Visual:** base Apple com identidade própria, descrito em [DESIGN.md](DESIGN.md). Auditoria `web-design-guidelines` aplicada.
+- **Visual:** redesenhado em 2026-11-19 (times Faísca e Aurora, mesa como a do TCG Live, arte real das cartas), descrito em [DESIGN.md](DESIGN.md).
 - **Testes:** 82, incluindo a API com o servidor em porta efêmera.
 
 **Próximas fatias:**
@@ -62,6 +73,13 @@ Situação em 2026-11-13: **a beta roda com dados reais.** `python3 -m tcghelper
 - **Painel por versão do deck** e comparação entre versões (seção M2 do PROJETO.md).
 - **Calculadora ao vivo no estado:** "chance de comprar X no próximo turno", usando as cartas desconhecidas do turno.
 - **Registro automático ao copiar o Battle Log** (`tcghelper vigiar`), lendo a área de transferência.
+
+## Visão de longo prazo (2026-11-19)
+O site vira um lugar de treino aberto, como um site de xadrez:
+- qualquer pessoa registra os próprios logs;
+- joga contra um bot, escolhendo a dificuldade e o deck (ou aleatório);
+- o site gera exercícios de situações reais de jogo: alguns tirados das partidas do usuário, outros gerais.
+Isso não fere a seção 3 do PROJETO.md: a regra de "só informação, nunca sugestão" vale para partidas ao vivo no TCG Live, não para o treino dentro do site. Exige um motor de regras do jogo (grande); fica depois da beta.
 
 ## Fase 4 (ao vivo): em espera
 Só com leitura de tela das informações sempre visíveis: mão, mesa e contadores. É um experimento separado e não bloqueia a beta.

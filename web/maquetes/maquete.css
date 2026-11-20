@@ -345,7 +345,7 @@ a.passo:hover { transform: translateY(-6px); color: var(--texto); }
 /* a fala do líder: rosto recortado num losango cortado e o texto ao lado */
 .fala { display: flex; align-items: flex-start; gap: 12px; }
 .fala p { flex: 1; padding: 10px 14px; background: var(--bloco-2); font-size: 15px; line-height: 1.45; box-shadow: inset 3px 0 0 var(--acento); }
-.fala p b { display: block; font-size: 12px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acento); }
+.fala p > b:first-child { display: block; font-size: 12px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acento); }
 .avatar { flex: none; width: 48px; height: 48px; background: var(--bloco-2); box-shadow: inset 0 0 0 2px var(--acento); clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%); }
 .fala .rostos { display: flex; flex: none; }
 .fala .rostos .avatar + .avatar { margin-left: -14px; }

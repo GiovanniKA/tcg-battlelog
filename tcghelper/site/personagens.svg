@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- ESBOÇOS dos personagens dos times (maquete, 2026-11-17). Desenho próprio e provisório: a arte final vem depois.
+     Uso: <svg viewBox="0 0 120 140"><use href="personagens.svg#lider-faisca"/></svg>
+     Líderes: viewBox 0 0 120 140. Mascotes: viewBox 0 0 100 100, humores "normal" e "feliz". -->
+
+<!-- Líder do Time Faísca: cabelo espetado com mecha amarela, óculos de proteção na testa, gola alta -->
+<symbol id="lider-faisca" viewBox="0 0 120 140">
+  <path d="M8 140c4-30 24-42 52-42s48 12 52 42z" fill="#1a2340"/>
+  <path d="M40 101l10 14 10-12 10 12 10-14" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="bevel"/>
+  <rect x="52" y="84" width="16" height="18" fill="#d9a07a"/>
+  <ellipse cx="60" cy="64" rx="24" ry="27" fill="#e8b48a"/>
+  <path d="M33 64l-6-24 13 5 1-20 14 13 8-20 8 18 14-10-1 18 12-1-8 21c-6-12-15-18-28-18s-22 6-27 18z" fill="#10162b"/>
+  <path d="M64 21l8 18-10-4z" fill="#ffd60a"/>
+  <rect x="37" y="45" width="46" height="11" rx="5.5" fill="#ffd60a"/>
+  <circle cx="49" cy="50.5" r="4" fill="#3d8bff"/><circle cx="71" cy="50.5" r="4" fill="#3d8bff"/>
+  <path d="M47 64l9 1M64 65l9-1" stroke="#10162b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M53 78q8 4 15-3" fill="none" stroke="#7a3b22" stroke-width="2.6" stroke-linecap="round"/>
+</symbol>
+
+<!-- Líder do Time Aurora: cabelo longo com franja, presilha de estrela laranja, lenço rosa -->
+<symbol id="lider-aurora" viewBox="0 0 120 140">
+  <path d="M30 66c-2-30 12-38 30-38s32 8 30 38l6 48-18-6-2-40H44l-2 40-18 6z" fill="#3a1d3f"/>
+  <path d="M8 140c4-30 24-42 52-42s48 12 52 42z" fill="#2f2439"/>
+  <rect x="52" y="84" width="16" height="16" fill="#d29a77"/>
+  <path d="M38 98c8 8 36 8 44 0l4 8c-10 10-42 10-52 0z" fill="#ff5c93"/>
+  <path d="M70 104l8 22-12-4z" fill="#ff5c93"/>
+  <ellipse cx="60" cy="64" rx="23" ry="26" fill="#e4ad85"/>
+  <path d="M36 62c0-18 10-26 24-26s24 8 24 26c-8-4-14-10-16-18-6 10-18 16-32 18z" fill="#3a1d3f"/>
+  <path d="M80 40l3 6 7 1-5 4 1 7-6-3-6 3 1-7-5-4 7-1z" fill="#ffb23e"/>
+  <path d="M48 66q4-3 8 0M64 66q4-3 8 0" fill="none" stroke="#3a1d3f" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M54 78q6 4 12 0" fill="none" stroke="#7a3b3b" stroke-width="2.6" stroke-linecap="round"/>
+</symbol>
+
+<!-- Mascote do Time Faísca: a moeda de cara ou coroa, com um raio de topete -->
+<symbol id="moeda" viewBox="0 0 100 100">
+  <path d="M58 4l-14 20 10 0-8 16 20-22-10 0z" fill="#ffd60a" stroke="#171200" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="50" cy="58" r="36" fill="#ffd60a" stroke="#b88a00" stroke-width="5"/>
+  <circle cx="50" cy="58" r="27" fill="none" stroke="#b88a00" stroke-width="1.6" stroke-dasharray="3 4"/>
+  <ellipse cx="40" cy="54" rx="4" ry="6" fill="#171200"/><ellipse cx="60" cy="54" rx="4" ry="6" fill="#171200"/>
+  <path d="M40 68q10 8 20 0" fill="none" stroke="#171200" stroke-width="3.2" stroke-linecap="round"/>
+</symbol>
+<symbol id="moeda-feliz" viewBox="0 0 100 100">
+  <path d="M58 4l-14 20 10 0-8 16 20-22-10 0z" fill="#ffd60a" stroke="#171200" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="50" cy="58" r="36" fill="#ffd60a" stroke="#b88a00" stroke-width="5"/>
+  <circle cx="50" cy="58" r="27" fill="none" stroke="#b88a00" stroke-width="1.6" stroke-dasharray="3 4"/>
+  <path d="M35 56q5-7 10 0M55 56q5-7 10 0" fill="none" stroke="#171200" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M38 64h24q-2 13-12 13t-12-13z" fill="#171200"/>
+</symbol>
+
+<!-- Mascote do Time Aurora: o dado de dano; o rosto ocupa o lugar do ponto do meio -->
+<symbol id="dado" viewBox="0 0 100 100">
+  <g transform="rotate(-8 50 54)">
+    <rect x="14" y="18" width="72" height="72" rx="14" fill="#ff5c93" stroke="#a81e52" stroke-width="5"/>
+    <circle cx="30" cy="34" r="5" fill="#fff"/><circle cx="70" cy="34" r="5" fill="#fff"/>
+    <circle cx="30" cy="74" r="5" fill="#fff"/><circle cx="70" cy="74" r="5" fill="#fff"/>
+    <ellipse cx="43" cy="52" rx="3.6" ry="5.4" fill="#2b0412"/><ellipse cx="57" cy="52" rx="3.6" ry="5.4" fill="#2b0412"/>
+    <path d="M44 64q6 5 12 0" fill="none" stroke="#2b0412" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</symbol>
+<symbol id="dado-feliz" viewBox="0 0 100 100">
+  <g transform="rotate(8 50 54)">
+    <rect x="14" y="18" width="72" height="72" rx="14" fill="#ff5c93" stroke="#a81e52" stroke-width="5"/>
+    <circle cx="30" cy="34" r="5" fill="#fff"/><circle cx="70" cy="34" r="5" fill="#fff"/>
+    <circle cx="30" cy="74" r="5" fill="#fff"/><circle cx="70" cy="74" r="5" fill="#fff"/>
+    <path d="M39 53q4-6 8 0M53 53q4-6 8 0" fill="none" stroke="#2b0412" stroke-width="3" stroke-linecap="round"/>
+    <path d="M42 60h16q-1 10-8 10t-8-10z" fill="#2b0412"/>
+  </g>
+</symbol>
+</svg>

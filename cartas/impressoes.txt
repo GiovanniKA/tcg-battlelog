@@ -1,0 +1,5 @@
+# Impressão de cada carta usada para buscar a imagem (coleção e número, como em limitlesstcg.com/cards/COL/NNN).
+# Só é preciso para cartas cujo título em cartas/<nome>.md não traz "(COL NNN": ver web.impressao.
+# Formato: Nome da carta = COL NNN
+Legendary Pyroduct (direita) = DLR 95
+Crustle = DRI 12

@@ -12,6 +12,7 @@
 <!-- Ícone próprio: uma carta em branco com um visto. Nenhuma marca oficial. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='3' fill='%234b44c8'/%3E%3Cpath d='M11 16.5l3.5 3.5 6.5-7' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/escuro.css">
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -43,6 +44,7 @@
     <div class="topo-fim">
       <p class="contador" id="sequencia" hidden></p>
       <p class="contador" id="xp" hidden></p>
+      <a class="ficha-time" id="ficha-time" href="#boas-vindas" hidden></a>
       <button type="button" class="btn compacto" id="idioma"></button>
     </div>
   </div>
@@ -51,42 +53,58 @@
 <main id="conteudo" tabindex="-1">
   <p class="aviso" id="erro-geral" role="alert" hidden></p>
 
-  <section id="tela-inicio" aria-labelledby="t-inicio" hidden>
-    <h1 id="t-inicio" tabindex="-1" data-i18n="aba_inicio">Início</h1>
-    <div class="colunas">
-      <div class="coluna">
-        <form class="grupo" id="form-log" novalidate>
-          <h2 data-i18n="registrar_titulo">Registrar partida</h2>
-          <label for="log" data-i18n="registrar_rotulo">Battle Log, copiado no fim da partida</label>
-          <textarea id="log" name="log" rows="6" spellcheck="false" autocomplete="off"
-                    aria-describedby="log-msg" placeholder="Setup&#10;Jogador chose tails for the opening coin flip…"></textarea>
-          <div class="acoes">
-            <button type="submit" class="btn primario" id="registrar" data-i18n="registrar_botao">Registrar partida</button>
-            <p class="nota" id="log-msg" role="status"></p>
-          </div>
-        </form>
+  <!-- Boas-vindas: na primeira abertura o jogador escolhe o time (tema, líder e mascote). Depois, pelo botão do time no topo. -->
+  <section id="tela-boas-vindas" aria-labelledby="t-boas-vindas" hidden>
+    <h1 id="t-boas-vindas" tabindex="-1" data-i18n="bv_titulo">Escolha seu time</h1>
+    <p class="nota-tr abertura" data-i18n="bv_texto"></p>
+    <div class="times" id="times"></div>
+    <section class="cartao-tr" aria-labelledby="t-fala-exemplo">
+      <h2 class="sobre-tr" id="t-fala-exemplo" data-i18n="bv_fala_titulo">Como o líder comenta</h2>
+      <div class="exemplos" id="exemplos"></div>
+    </section>
+  </section>
 
-        <section class="grupo" aria-labelledby="t-partidas">
-          <h2 id="t-partidas" data-i18n="partidas_titulo">Partidas</h2>
-          <p class="nota" id="deck-atual"></p>
-          <ul class="linhas" id="partidas"></ul>
+  <section id="tela-inicio" aria-labelledby="t-inicio" hidden>
+    <h1 id="t-inicio" tabindex="-1" class="so-leitor" data-i18n="aba_inicio">Início</h1>
+    <div id="inicio-fala"></div>
+    <div class="duas-tr">
+      <div class="coluna-tr">
+        <section class="destaque-tr" aria-labelledby="t-licao-dia">
+          <div>
+            <h2 class="sobre-tr" id="t-licao-dia" data-i18n="licao_titulo">Treino do dia</h2>
+            <div id="licao-do-dia"></div>
+          </div>
+        </section>
+
+        <section class="cartao-tr" aria-labelledby="t-partidas">
+          <h2 class="sobre-tr" id="t-partidas" data-i18n="partidas_titulo">Partidas</h2>
+          <p class="nota-tr" id="deck-atual"></p>
+          <ul class="partidas-tr" id="partidas"></ul>
         </section>
       </div>
 
-      <div class="coluna">
-        <section class="grupo destaque" aria-labelledby="t-licao-dia">
-          <h2 id="t-licao-dia" data-i18n="licao_titulo">Lição do dia</h2>
-          <div id="licao-do-dia"></div>
+      <div class="coluna-tr">
+        <section class="cartao-tr semana-tr" aria-labelledby="t-semana" id="semana"></section>
+
+        <section class="cartao-tr" aria-labelledby="t-placar">
+          <h2 class="sobre-tr" id="t-placar" data-i18n="placar_titulo">Placar</h2>
+          <dl class="placar-tr" id="placar"></dl>
         </section>
 
-        <section class="grupo" aria-labelledby="t-placar">
-          <h2 id="t-placar" data-i18n="placar_titulo">Placar</h2>
-          <dl class="placar" id="placar"></dl>
-        </section>
+        <form class="cartao-tr" id="form-log" novalidate>
+          <h2 class="sobre-tr" data-i18n="registrar_titulo">Registrar partida</h2>
+          <label class="nota-tr" for="log" data-i18n="registrar_rotulo">Battle Log, copiado no fim da partida</label>
+          <textarea id="log" name="log" rows="5" spellcheck="false" autocomplete="off"
+                    aria-describedby="log-msg" placeholder="Setup&#10;Jogador chose tails for the opening coin flip…"></textarea>
+          <div class="botoes-tr">
+            <button type="submit" class="btn-tr principal" id="registrar" data-i18n="registrar_botao">Registrar partida</button>
+          </div>
+          <p class="nota-tr" id="log-msg" role="status"></p>
+        </form>
 
-        <section class="grupo" aria-labelledby="t-padroes">
-          <h2 id="t-padroes" data-i18n="padroes_titulo">Padrões de decisão</h2>
-          <ul class="linhas" id="padroes"></ul>
+        <section class="cartao-tr" aria-labelledby="t-padroes">
+          <h2 class="sobre-tr" id="t-padroes" data-i18n="padroes_titulo">Padrões de decisão</h2>
+          <ul class="padroes-tr" id="padroes"></ul>
         </section>
       </div>
     </div>
@@ -119,24 +137,9 @@
   <noscript><p class="aviso">Este site precisa de JavaScript para ler o histórico local.</p></noscript>
 </main>
 
-<!-- O professor: mascote próprio (uma carta de óculos e capelo). O script clona este desenho onde ele fala. -->
-<template id="mascote">
-  <svg class="mascote" viewBox="0 0 64 64" aria-hidden="true">
-    <ellipse class="m-sombra" cx="32" cy="60.5" rx="15" ry="2.5"/>
-    <rect class="m-corpo" x="14" y="14" width="36" height="44" rx="7"/>
-    <rect class="m-moldura" x="18.5" y="19" width="27" height="34.5" rx="4"/>
-    <circle class="m-lente" cx="25" cy="33" r="6"/>
-    <circle class="m-lente" cx="39" cy="33" r="6"/>
-    <path class="m-aro" d="M31 33h2"/>
-    <circle class="m-olho" cx="25.6" cy="33.4" r="2"/>
-    <circle class="m-olho" cx="38.4" cy="33.4" r="2"/>
-    <path class="m-boca b-normal" d="M28 44.5c2.5 2 5.5 2 8 0"/>
-    <path class="m-boca b-feliz" d="M27 43.5c1.5 5.5 8.500 5.500 10 0z"/>
-    <path class="m-boca b-pensa" d="M28.5 46c2-1.500 5-1.500 7 0"/>
-    <path class="m-capelo" d="M32 3L9 11.500l23 8.500 23-8.500z"/>
-    <path class="m-borla" d="M51 13v9"/>
-    <circle class="m-pingente" cx="51" cy="23.500" r="2.200"/>
-  </svg>
-</template>
+<!-- Treino: um diálogo para o descarte, a carta grande e a explicação; e a "lupa" que amplia a carta sob o mouse. -->
+<dialog class="tr-gaveta" id="gaveta" aria-labelledby="gaveta-titulo"></dialog>
+<div class="lupa" id="lupa" aria-hidden="true" hidden></div>
+
 </body>
 </html>

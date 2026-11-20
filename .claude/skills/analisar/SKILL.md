@@ -106,5 +106,8 @@ A última seção do relatório é `## Treinos`, com um bloco ```json. Cada pont
 - De 2 a 4 alternativas, **todas legais** naquele estado, e exatamente uma com `"certo": true`. A linha jogada entra como alternativa.
 - Nada de hindsight no `contexto` nem nas explicações. Só entra o que o relatório já sustenta com etiqueta de origem.
 - `jogadas` (opcional): as sequências de cartas **jogadas da mão**, na ordem, que contam como aquela alternativa (nomes exatos do log; inclua as ordens equivalentes). Quando todas as alternativas têm `jogadas`, o site deixa o jogador montar a linha tocando nas cartas, sem ver as alternativas. Uma linha que começa por uma dessas sequências e joga mais cartas depois conta como ela. Decisões que não são cartas da mão (ir em 1º ou 2º, qual ataque usar) ficam sem `jogadas` e viram múltipla escolha.
+- `buscas` (opcional, no treino): para cartas que olham o topo do deck, como o Pokégear 3.0. Formato:
+  `"buscas": [{"carta": "Pokégear 3.0", "olha": 7, "pega": "apoiador", "ramos": [{"se": "A Hilda está nas 7 cartas.", "carta": "Hilda", "melhor": "…"}, {"se": "A Hilda não está.", "melhor": "…"}]}]`.
+  Quando o jogador põe a carta na linha, o site sorteia o que ela mostra entre as cartas desconhecidas do turno (simulação) e deixa pegar só o tipo de `pega`. Depois da resposta, mostra cada ramo com a chance, calculada pelo servidor (hipergeométrica), e a melhor jogada nele. Exatamente um ramo fica sem `carta` (o "nenhuma das anteriores"). `melhor` é julgado com o estado do turno, sem hindsight.
 - Sem ponto de decisão claro, o bloco fica `[]`.
 - O revisor confere o bloco como confere as lições.

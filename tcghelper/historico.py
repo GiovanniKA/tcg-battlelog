@@ -156,7 +156,11 @@ def registrar_treino(con, treino: str, acertou: bool, quando=None):
 
 
 def progresso(con, hoje=None):
-    """{xp, sequencia, certos}. A sequência são os dias seguidos com treino, terminando hoje ou ontem."""
+    """{xp, sequencia, certos, semana}. A sequência são os dias seguidos com treino, terminando hoje ou ontem.
+
+    semana = {xp, anterior, faltam_dias}: o XP ganho nesta semana (segunda a domingo) e na anterior, para o
+    placar semanal do time. Cada treino conta na semana do primeiro acerto, como no XP total.
+    """
     certos = [t for (t,) in con.execute("SELECT DISTINCT treino FROM progresso WHERE acertou = 1 ORDER BY treino")]
     dias = {d for (d,) in con.execute("SELECT DISTINCT substr(feito_em, 1, 10) FROM progresso")}
     dia = date.fromisoformat(hoje) if hoje else date.today()
@@ -165,4 +169,11 @@ def progresso(con, hoje=None):
     sequencia = 0
     while dia.isoformat() in dias:
         sequencia, dia = sequencia + 1, dia - timedelta(days=1)
-    return {"xp": XP_POR_TREINO * len(certos), "sequencia": sequencia, "certos": certos}
+    hoje_d = date.fromisoformat(hoje) if hoje else date.today()
+    segunda = hoje_d - timedelta(days=hoje_d.weekday())
+    primeiros = [date.fromisoformat(d[:10]) for (d,) in con.execute(
+        "SELECT MIN(feito_em) FROM progresso WHERE acertou = 1 GROUP BY treino")]
+    semana = {"xp": XP_POR_TREINO * sum(segunda <= d <= hoje_d for d in primeiros),
+              "anterior": XP_POR_TREINO * sum(segunda - timedelta(days=7) <= d < segunda for d in primeiros),
+              "faltam_dias": 6 - hoje_d.weekday()}
+    return {"xp": XP_POR_TREINO * len(certos), "sequencia": sequencia, "certos": certos, "semana": semana}

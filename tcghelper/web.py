@@ -7,18 +7,24 @@ Segurança (o site lê e grava o histórico do jogador, então só a própria p�
   navegador não consegue ler a página (política de mesma origem), logo não consegue o token;
 - POST só com JSON e com corpo limitado a historico.MAX_LOG bytes;
 - os arquivos servidos vêm de uma tabela fixa: nenhum caminho do navegador chega ao disco;
+- a imagem de uma carta só sai de dados/cartas/ com o nome validado; se faltar, o servidor a baixa uma
+  vez de um endereço fixo (Limitless), confere tamanho e assinatura PNG e guarda. A página nunca fala com
+  sites de fora (a CSP continua só 'self');
 - o gabarito dos treinos só sai do servidor depois da resposta do jogador.
 """
 
 import hmac
+from html import escape
 import json
 import re
 import secrets
 import sqlite3
+import textwrap
+import urllib.request
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import analise, estado, historico, regras, relatorios
 from .probabilidade import exatamente, pelo_menos
@@ -28,10 +34,98 @@ ESTATICOS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.css": ("app.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/escuro.css": ("escuro.css", "text/css; charset=utf-8"),
+    "/personagens.svg": ("personagens.svg", "image/svg+xml"),
 }
 PORTA_PADRAO = 8765
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+
+
+# ---------- imagens das cartas ----------
+PASTA_IMAGENS = Path(historico.DB_PADRAO).parent / "cartas"
+IMPRESSOES = regras.CARTAS / "impressoes.txt"
+MAX_IMAGEM = 3_000_000
+PNG = b"\x89PNG\r\n\x1a\n"
+ENDERECO_IMAGEM = "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/{c}/{c}_{n:03d}_R_EN.png"
+# Energias Básicas: a impressão de referência é a da coleção SVE (1 Grama, 2 Fogo… 8 Metal).
+ENERGIAS_BASICAS = {"Grass": 1, "Fire": 2, "Water": 3, "Lightning": 4, "Psychic": 5, "Fighting": 6,
+                    "Darkness": 7, "Metal": 8}
+IMPRESSAO = re.compile(r"\b([A-Z][A-Z0-9]{1,4}) (\d{1,3})\b")
+
+
+def nome_valido(nome):
+    """Nome de carta que pode virar nome de arquivo: curto, sem barra, sem começar com ponto."""
+    return (isinstance(nome, str) and 0 < len(nome) <= 80 and "/" not in nome and "\\" not in nome
+            and not nome.startswith(".") and nome.isprintable())
+
+
+def impressao(nome):
+    """(coleção, número) da impressão usada no deck, ou None se não se sabe.
+
+    Ordem: Energia Básica; linha "Nome = COL NNN" de cartas/impressoes.txt; "(COL NNN" no título de
+    cartas/<nome>.md. A busca por nome na internet não serve: devolve a primeira impressão, nem sempre a do deck.
+    """
+    m = re.fullmatch(r"Basic (\w+) Energy", nome)
+    if m and m[1] in ENERGIAS_BASICAS:
+        return "SVE", ENERGIAS_BASICAS[m[1]]
+    if IMPRESSOES.is_file():
+        for linha in IMPRESSOES.read_text(encoding="utf-8").splitlines():
+            chave, _, valor = linha.partition("=")
+            achou = IMPRESSAO.fullmatch(valor.strip())
+            if chave.strip() == nome and achou:
+                return achou[1], int(achou[2])
+    f = regras.arquivo_da_carta(nome)
+    if f and f.is_file():
+        titulo = f.read_text(encoding="utf-8").partition("\n")[0]
+        achou = IMPRESSAO.search(titulo.partition("(")[2])
+        if achou:
+            return achou[1], int(achou[2])
+    return None
+
+
+def baixar_imagem(url):
+    """Bytes do PNG no endereço, ou None (erro de rede, arquivo grande demais ou que não é PNG)."""
+    try:
+        with urllib.request.urlopen(url, timeout=8) as r:
+            dados = r.read(MAX_IMAGEM + 1)
+    except (OSError, ValueError):
+        return None
+    return dados if len(dados) <= MAX_IMAGEM and dados.startswith(PNG) else None
+
+
+def imagem_da_carta(nome, pasta=PASTA_IMAGENS, baixar=baixar_imagem):
+    """PNG da carta: do cache em dados/cartas/ ou baixado uma vez e guardado. None se não houver."""
+    if not nome_valido(nome):
+        return None
+    pasta = Path(pasta)
+    arquivo = (pasta / f"{nome}.png").resolve()
+    if arquivo.parent != pasta.resolve():
+        return None
+    if arquivo.is_file():
+        return arquivo.read_bytes()
+    qual = impressao(nome)
+    dados = baixar(ENDERECO_IMAGEM.format(c=qual[0], n=qual[1])) if qual else None
+    if not dados or not dados.startswith(PNG) or len(dados) > MAX_IMAGEM:
+        return None
+    pasta.mkdir(parents=True, exist_ok=True)
+    temporario = arquivo.with_suffix(".baixando")
+    temporario.write_bytes(dados)
+    temporario.replace(arquivo)  # troca atômica: nunca fica meia imagem no cache
+    return dados
+
+
+def carta_sem_imagem(nome):
+    """SVG próprio no lugar da arte que falta: moldura, nome e tipo. Evita o 404 e mostra o que é a carta."""
+    tipo = regras.tipo_da_carta(nome) or ""
+    rotulo = {"pokemon": "Pokémon", "apoiador": "Apoiador", "item": "Item", "ferramenta": "Ferramenta",
+              "estadio": "Estádio", "energia": "Energia"}.get(tipo, "")
+    linhas = textwrap.wrap(nome, 16, break_long_words=True)[:4]  # quebra entre palavras
+    texto = "".join(f'<text x="12" y="{30 + 18 * k}">{escape(l)}</text>' for k, l in enumerate(linhas))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 223"><rect width="160" height="223" rx="8" fill="#e9e7f5"/>'
+            f'<rect x="6" y="6" width="148" height="211" rx="5" fill="none" stroke="#9a96c8" stroke-width="2"/>'
+            f'<g font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#17163a">{texto}</g>'
+            f'<text x="12" y="208" font-family="system-ui,sans-serif" font-size="13" fill="#55546e">{escape(rotulo)}</text></svg>').encode()
 
 
 class ErroHTTP(Exception):
@@ -52,6 +146,8 @@ def _partida(con, i, data, p, arquetipos):
     return {
         "id": i, "data": data[:10], "resultado": p.resultado, "oponente": p.oponente,
         "arquetipo": analise.arquetipo(p.pokemon_oponente, arquetipos),
+        # A carta que define o arquétipo (para o site mostrar a arte): o Pokémon-chave da regra, ou o primeiro visto.
+        "carta": next((c for c, _ in arquetipos if c in p.pokemon_oponente), (p.pokemon_oponente or [None])[0]),
         "ordem": 1 if p.comecou == p.eu else 2,
         "prizes": [p.prizes.get(p.eu, 0), p.prizes.get(p.oponente, 0)],
         "turnos": p.turnos, "motivo": p.motivo, "deck": _nome_deck(historico.deck_da_partida(con, i)),
@@ -116,9 +212,44 @@ def _relatorio(pasta):
 
 
 def _treinos(pasta):
-    """[(id, treino)] do relatório mais recente. O id é estável: relatório#posição."""
-    nome, r = _relatorio(pasta)
-    return [(f"{nome}#{n}", t) for n, t in enumerate(r["treinos"], 1)] if r else []
+    """([(id, treino)], avisos) de todos os relatórios. O id é estável: relatório#posição.
+
+    Cada treino ganha "atual": True se vem do relatório mais recente (as lições da trilha são as dele).
+    Um relatório com bloco de treinos inválido vira aviso e não derruba os outros.
+    """
+    caminhos, treinos, avisos = relatorios.todos(pasta), [], []
+    for caminho in caminhos:
+        try:
+            r = relatorios.ler(caminho.read_text(encoding="utf-8"))
+        except ValueError as e:
+            avisos.append(f"{caminho.name}: {e}")
+            continue
+        for n, t in enumerate(r["treinos"], 1):
+            treinos.append((f"{caminho.stem}#{n}", {**t, "atual": caminho == caminhos[-1]}))
+    return treinos, avisos
+
+
+def _foto_do_treino(con, t):
+    """(partida, foto do turno) do treino, ou (None, None) se a partida ou o turno não existem."""
+    p = next((p for i, _, p in historico.listar(con) if i == t["partida"]), None)
+    foto = next((f for f in _fotos(con, t["partida"], p) if f["turno"] == t["turno"]), None) if p else None
+    return (p, foto) if foto else (None, None)
+
+
+def _ramos_com_chance(busca, desconhecidas):
+    """Os ramos da busca com a chance de cada um, pela hipergeométrica sobre as cartas desconhecidas."""
+    N = sum(desconhecidas.values())
+    olha = min(busca["olha"], N)
+    alvos = [r["carta"] for r in busca["ramos"] if r["carta"]]
+    ramos = []
+    for r in busca["ramos"]:
+        if r["carta"]:
+            chance = pelo_menos(N, desconhecidas.get(r["carta"], 0), olha) if N else 0.0
+        else:  # nenhuma das cartas dos outros ramos
+            K = sum(desconhecidas.get(a, 0) for a in set(alvos))
+            chance = exatamente(N, K, olha, 0) if N else 1.0
+        ramos.append({**r, "chance": round(100 * chance, 1)})
+    return ramos
 
 
 # ---------- endpoints ----------
@@ -189,15 +320,10 @@ def get_padroes(con, srv, consulta):
 
 
 def get_treinos(con, srv, consulta):
-    try:
-        treinos = _treinos(srv.pasta_relatorios)
-    except ValueError as e:
-        return {"treinos": [], "aviso": str(e)}
+    treinos, avisos = _treinos(srv.pasta_relatorios)
     arquetipos, prontos, faltam = analise.ler_arquetipos(), [], []
-    partidas = {i: p for i, _, p in historico.listar(con)}
     for tid, t in treinos:
-        p = partidas.get(t["partida"])
-        foto = next((f for f in _fotos(con, t["partida"], p) if f["turno"] == t["turno"]), None) if p else None
+        p, foto = _foto_do_treino(con, t)
         if not foto:
             faltam.append(f"#{t['partida']} T{t['turno']}")
             continue
@@ -207,27 +333,26 @@ def get_treinos(con, srv, consulta):
             faltam.append(f"#{t['partida']} T{t['turno']} (jogada com carta que não está na mão)")
             continue
         prontos.append({
-            "id": tid, "partida": t["partida"], "turno": t["turno"], "licao": t["licao"], "contexto": t["contexto"],
+            "id": tid, "atual": t["atual"], "partida": t["partida"], "turno": t["turno"], "licao": t["licao"],
+            "contexto": t["contexto"],
             "eu": p.eu, "oponente": p.oponente, "arquetipo": analise.arquetipo(p.pokemon_oponente, arquetipos),
             "estado": foto, "tipos": _tipos(con, t["partida"], p, foto),
             # Sem o gabarito. No treino por cartas nem os textos vão: o jogador monta a linha sozinho.
             "modo": "cartas" if t["por_cartas"] else "escolha",
             "alternativas": [] if t["por_cartas"] else [a["texto"] for a in t["alternativas"]],
+            # Só os nomes das cartas de busca: os ramos e a melhor jogada em cada um vêm com a resposta.
+            "buscas": [{"carta": b["carta"], "olha": b["olha"], "pega": b["pega"]} for b in t["buscas"]],
         })
-    r = {"treinos": prontos}
     if faltam:
-        r["aviso"] = f"Treinos sem partida ou turno no histórico: {', '.join(faltam)}."
+        avisos.append(f"Treinos sem partida ou turno no histórico: {', '.join(faltam)}.")
+    r = {"treinos": prontos}
+    if avisos:
+        r["aviso"] = " ".join(avisos)
     return r
 
 
 def post_responder(con, srv, corpo):
-    tid = corpo.get("treino")
-    try:
-        treino = dict(_treinos(srv.pasta_relatorios)).get(tid) if isinstance(tid, str) else None
-    except ValueError as e:
-        raise ErroHTTP(400, str(e)) from None
-    if not treino:
-        raise ErroHTTP(400, "Treino não encontrado.")
+    tid, treino = _treino_pedido(srv, corpo)
     alts = treino["alternativas"]
     if treino["por_cartas"]:
         jogadas = corpo.get("jogadas")
@@ -246,7 +371,50 @@ def post_responder(con, srv, corpo):
     return 200, {"analisada": True, "escolhida": escolha, "acertou": alts[escolha]["certo"],
                  "certa": [a["certo"] for a in alts].index(True),
                  "textos": [a["texto"] for a in alts], "explicacoes": [a["explicacao"] for a in alts],
-                 "progresso": historico.progresso(con)}
+                 "buscas": _buscas_respondidas(con, treino), "progresso": historico.progresso(con)}
+
+
+def _treino_pedido(srv, corpo):
+    tid = corpo.get("treino")
+    treino = dict(_treinos(srv.pasta_relatorios)[0]).get(tid) if isinstance(tid, str) else None
+    if not treino:
+        raise ErroHTTP(400, "Treino não encontrado.")
+    return tid, treino
+
+
+def _buscas_respondidas(con, treino):
+    if not treino["buscas"]:
+        return []
+    _, foto = _foto_do_treino(con, treino)
+    desconhecidas = foto["desconhecidas"] if foto else {}
+    return [{"carta": b["carta"], "olha": b["olha"], "ramos": _ramos_com_chance(b, desconhecidas)}
+            for b in treino["buscas"]]
+
+
+def post_revelar(con, srv, corpo):
+    """Simula o que uma carta de busca (ex.: Pokégear 3.0) mostraria: sorteio entre as cartas desconhecidas
+    do turno. É uma simulação honesta do que se sabia, não o que aconteceu na partida."""
+    _, treino = _treino_pedido(srv, corpo)
+    busca = next((b for b in treino["buscas"] if b["carta"] == corpo.get("carta")), None)
+    if not busca:
+        raise ErroHTTP(400, "Essa carta não é uma busca deste treino.")
+    p, foto = _foto_do_treino(con, treino)
+    if not foto:
+        raise ErroHTTP(400, "Treino sem partida ou turno no histórico.")
+    monte = [c for c, n in sorted(foto["desconhecidas"].items()) for _ in range(n)]
+    vistas = secrets.SystemRandom().sample(monte, min(busca["olha"], len(monte)))
+    return {"cartas": sorted(vistas), "de": len(monte), "pega": busca["pega"],
+            "tipos": {c: regras.tipo_da_carta(c, set(p.pokemon_oponente)) for c in set(vistas)}}
+
+
+def get_carta(con, srv, consulta):
+    """O resumo da carta (cartas/<nome>.md), para o professor explicar o que ela faz."""
+    nome = (consulta.get("nome") or [""])[0]
+    f = regras.arquivo_da_carta(nome) if nome_valido(nome) else None
+    if not f or not f.is_file():
+        raise ErroHTTP(404, "Ainda não há resumo desta carta.")
+    titulo, _, texto = f.read_text(encoding="utf-8").partition("\n")
+    return {"nome": nome, "titulo": titulo.lstrip("# ").strip(), "texto": texto.strip()}
 
 
 def get_progresso(con, srv, consulta):
@@ -263,6 +431,8 @@ ROTAS = [
     ("GET", re.compile(r"/api/padroes"), get_padroes),
     ("GET", re.compile(r"/api/treinos"), get_treinos),
     ("POST", re.compile(r"/api/treinos/responder"), post_responder),
+    ("POST", re.compile(r"/api/treinos/revelar"), post_revelar),
+    ("GET", re.compile(r"/api/cartas"), get_carta),
     ("GET", re.compile(r"/api/progresso"), get_progresso),
 ]
 
@@ -275,11 +445,11 @@ class Pedido(BaseHTTPRequestHandler):
     def log_message(self, *args):  # sem ruído no terminal; erros de pedido já viram resposta JSON
         pass
 
-    def _responder(self, status, corpo, tipo="application/json; charset=utf-8"):
+    def _responder(self, status, corpo, tipo="application/json; charset=utf-8", cache="no-store"):
         self.send_response(status)
         self.send_header("Content-Type", tipo)
         self.send_header("Content-Length", str(len(corpo)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", CSP)
@@ -320,6 +490,16 @@ class Pedido(BaseHTTPRequestHandler):
                 if arquivo == "index.html":
                     corpo = corpo.replace(b"{{TOKEN}}", srv.token.encode())
                 return self._responder(200, corpo, tipo)
+            # Imagens das cartas: <img> não manda o token, e uma imagem de carta não é dado do jogador.
+            if metodo == "GET" and url.path.startswith("/cartas/") and url.path.endswith(".png"):
+                nome = unquote(url.path[len("/cartas/"):-len(".png")])
+                png = imagem_da_carta(nome, srv.pasta_imagens, srv.baixar)
+                if png:
+                    return self._responder(200, png, "image/png", cache="max-age=86400")
+                if not nome_valido(nome):
+                    raise ErroHTTP(404, "Nome de carta inválido.")
+                # Sem imagem: uma carta desenhada pelo próprio servidor (sem cache, para a arte entrar quando houver).
+                return self._responder(200, carta_sem_imagem(nome), "image/svg+xml")
             for m, padrao, funcao in ROTAS:
                 achou = padrao.fullmatch(url.path)
                 if m != metodo or not achou:
@@ -344,10 +524,15 @@ class Pedido(BaseHTTPRequestHandler):
         self._atender("POST")
 
 
-def criar_servidor(caminho_db=historico.DB_PADRAO, porta=PORTA_PADRAO, pasta_relatorios=relatorios.PASTA_PADRAO):
-    """Servidor pronto para serve_forever(). porta=0 escolhe uma porta livre (testes)."""
+def criar_servidor(caminho_db=historico.DB_PADRAO, porta=PORTA_PADRAO, pasta_relatorios=relatorios.PASTA_PADRAO,
+                   pasta_imagens=PASTA_IMAGENS, baixar=baixar_imagem):
+    """Servidor pronto para serve_forever(). porta=0 escolhe uma porta livre (testes).
+
+    pasta_imagens e baixar existem para os testes trocarem o cache e a internet por um falso.
+    """
     srv = ThreadingHTTPServer(("127.0.0.1", porta), Pedido)
     srv.daemon_threads = True
     srv.token = secrets.token_urlsafe(32)
     srv.caminho_db, srv.pasta_relatorios = caminho_db, pasta_relatorios
+    srv.pasta_imagens, srv.baixar = pasta_imagens, baixar
     return srv

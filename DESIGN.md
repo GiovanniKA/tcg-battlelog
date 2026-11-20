@@ -1,6 +1,6 @@
 # DESIGN — Professor de Bolso
 
-Como o site parece, fala e se comporta. Tokens e estilos: [tcghelper/site/app.css](tcghelper/site/app.css).
+Como o site parece, fala e se comporta. Tokens e estilos: [tcghelper/site/escuro.css](tcghelper/site/escuro.css) (temas e telas) sobre [tcghelper/site/app.css](tcghelper/site/app.css) (base, topo e abas).
 Base: Apple Human Interface Guidelines (era Liquid Glass). O ponto de partida foi o sistema do Collé ([docs/design/colle-DESIGN.md](docs/design/colle-DESIGN.md)), mas este projeto é independente e tem identidade própria.
 
 ## Direção do redesenho (decidida em 2026-11-17)
@@ -9,7 +9,7 @@ O visual descrito nas seções abaixo foi reprovado ("ideia boa, execução pés
 - **Só tema escuro.** Um tema só, bem acabado.
 - **Mesa organizada como a do Pokémon TCG Live:** Ativo no centro, Banco atrás, prizes de um lado, deck e descarte do outro, mão embaixo.
 - **Arte real das cartas,** buscada na internet e guardada em `dados/cartas/` (fora do Git). O verso é desenho próprio.
-- **Mascote:** tirado das maquetes v1, mas volta como mascote de TIME (ver "Times" abaixo).
+- **Mascote:** o antigo (carta de óculos e capelo) saiu; cada time tem o seu (ver "Times" abaixo).
 - **Dois temas, um por time:** B "Elétrico" (azul-noite, acento amarelo) e C "Framboesa" (ameixa, acento rosa). O A (verde-lima) saiu.
 - **Personalidade própria, para não parecer o Duolingo:** títulos em itálico pesado e caixa alta; cantos cortados em vez de bolhas; brilho "foil" de carta rara nos destaques (veredito, treino do dia, passo feito); prizes como medidor de progresso; a trilha como fileiras de cartas; silhuetas dos Pokémon da partida ao fundo.
 - **Times (decididos em 2026-11-17):** o usuário escolhe um de dois times rivais; o time define o tema, o mascote e o líder (quem ensina). Tudo original: nada de Pokémon, Treinadores ou equipes oficiais.
@@ -23,92 +23,57 @@ O visual descrito nas seções abaixo foi reprovado ("ideia boa, execução pés
 - **Impressão das cartas:** vale a coleção anotada em `cartas/<nome>.md` (o Crustle do deck é o de Grama, DRI).
 - **Referências aprovadas:** Duolingo, Chess.com, TCG Live e Pocket, Hearthstone, Balatro, Limitless, Untapped, Apple Sports. **Reprovadas:** Lichess, Brilliant, Chessable, Dr. Wolf, Marvel Snap, Runeterra, Magic Arena (sóbrio demais, didático sem personalidade ou mesa carregada). Quadro em [docs/design/referencias/index.html](docs/design/referencias/index.html).
 - **Processo:** maquete aprovada antes de qualquer código do site. Maquetes em `web/maquetes/`.
-
-As seções seguintes descrevem o site como está hoje e serão reescritas quando a maquete for aprovada.
-
-## 0. Três referências
-- **Duolingo e Chess.com** para o que é exercício e lição (treino, trilha, página de lição): uma tarefa por tela, progresso no topo, ação fixa ao alcance do polegar, retorno imediato em verde ou vermelho, caminho de nós, um personagem que explica.
-- **Apple (HIG)** para o resto (Início, Relatório, navegação, listas, tipografia, cores do sistema).
-- Nada é copiado: mascote, cartas, cores e textos são próprios.
+- **Aplicado no site em 2026-11-19,** tela por tela (Treino → Trilha e Lição → Início e boas-vindas → Relatório), cada uma aprovada pelo dono.
 
 ## 1. Essência
-- **O que é:** um professor de Pokémon TCG que ensina com as partidas do próprio jogador.
-- **Identidade própria:**
-  - **acento índigo**, só no que se toca ou está escolhido;
-  - **a mesa do treino:** um tapete índigo pontilhado, com o oponente em cima, você embaixo e a mão no rodapé, como no jogo. O jogador monta a linha tocando nas cartas, na ordem;
-  - **cartas desenhadas:** proporção real (63×88), nome, uma janela na cor do tipo com um desenho próprio em traço (pata, pessoa, sacola, engrenagem, arena, raio) e o tipo por extenso. O verso tem listras em diagonal. Nenhuma arte oficial.
-  - **o professor:** mascote próprio, uma carta de óculos e capelo. Ele apresenta o turno no treino, dá a dica e enuncia a regra na lição. Três humores: normal, feliz (acerto) e pensativo (erro).
-- **Regra de marca:** o conteúdo (o turno, a lição) vem primeiro. Nada de logo, nome ou personagem oficial da Pokémon; o ícone é uma carta em branco com um visto.
-- **Sem hindsight também no visual:** o treino só mostra o que o jogador sabia no início do turno, e o gabarito só chega do servidor depois da resposta.
+- **O que é:** um professor de Pokémon TCG que ensina com as partidas do próprio jogador, com cara de jogo de cartas e não de app de idiomas.
+- **Times:** o jogador escolhe Faísca ou Aurora (seção acima). O time define o tema, o líder que fala em cada tela e o mascote do veredito e do placar da semana.
+- **Conteúdo primeiro:** o turno, a regra e a carta vêm antes de qualquer enfeite. Nada de logo, nome ou personagem oficial da Pokémon; as cartas mostram a arte real (cache local) e, sem ela, uma carta desenhada pelo servidor com nome e tipo.
+- **Sem hindsight também no visual:** o treino só mostra o que o jogador sabia no início do turno; o gabarito e os ramos de uma busca só chegam depois da resposta; o sorteio de uma busca é uma simulação entre as cartas desconhecidas, e a tela diz isso.
 
-## 2. Cor
-Toda cor tem 4 versões (claro, escuro e as duas com "Aumentar contraste"). O site segue o aparelho; não há seletor de tema.
+## 2. Cor e tema
+Só tema escuro. Os tokens ficam em [tcghelper/site/escuro.css](tcghelper/site/escuro.css), por time, e valem também dentro de um elemento com a classe do time (os cartões da boas-vindas, o rival no placar).
 
-| Token | Papel | Claro | Escuro |
+| Token | Faísca (`.tema-b`) | Aurora (`.tema-c`) | Papel |
 |---|---|---|---|
-| `--texto` | Texto principal | #000000 | #FFFFFF |
-| `--secundario` | Texto de apoio | #5C5C61 | #A1A1A8 |
-| `--fundo` | A tela | #F2F2F7 | #000000 |
-| `--grupo` | Blocos sobre a tela | #FFFFFF | #1C1C1E |
-| `--campo` | Campos e a mesa, dentro de um bloco | #F2F2F7 | #2C2C2E |
-| `--acento` / `--sobre-acento` | Ação principal, aba escolhida, links | #4B44C8 / #FFFFFF | #A09BFF / #0B0A2A |
-| `--acento-fundo` | Bloco de destaque (lição do dia) | #ECEBFB | #1D1B3D |
-| `--certo` / `--certo-fundo` | Acerto, vitória | #1A6E2F / #E3F4E7 | #30D158 / #0F2A17 |
-| `--errado` / `--errado-fundo` | Erro, derrota | #B3261E / #FDECEB | #FF6961 / #3A1512 |
+| `--f-fundo` / `--f-bloco` / `--f-bloco-2` | #070b16 / #111829 / #1a2340 | #130f18 / #211a29 / #2f2439 | tela, blocos, campos |
+| `--f-texto` / `--f-apoio` | #f2f5ff / #93a0c4 | #fbf4fa / #b9a8be | texto e apoio |
+| `--f-acento` / `--f-sobre-acento` | #ffd60a / #171200 | #ff5c93 / #2b0412 | ação principal, selos, títulos de destaque |
+| `--f-acento-2` | #3d8bff | #ffb23e | segundo tom: o porquê, as buscas, perguntas |
+| `--feltro` / `--feltro-luz` | #0c142c / #1b2d63 | #25142b / #4b2552 | a mesa |
+| `--f-certo` / `--f-erro` | #3ddc84 / #ff6b6b | iguais | alternativa certa, feito errado, derrota |
 
-- **Cor por tipo de carta** (janela da carta e ponto das fichas; o tipo também vem escrito): Pokémon #E67700, Apoiador #D6336C, Item #1C7ED6, Ferramenta #7048E8, Estádio #2F9E44, Energia #0B7285. A mesa (#2A2769) e as cartas têm as mesmas cores no claro e no escuro, porque são uma ilustração.
-- **Vida:** fundo da tela pontilhado, lição do dia num campo cheio de acento com três cartas viradas no canto, barra verde e vermelha no placar, um tom por unidade da trilha, chama e estrela coloridas no topo.
-- **Um botão de acento cheio por tela,** na ação mais provável. Os outros são secundários (preenchimento + texto em acento).
-- **Cor nunca sozinha:** vitória e derrota vêm com a palavra; certo e errado, com ícone e etiqueta ("Melhor linha", "Sua resposta").
-- **Contraste** (WCAG, calculado por script em 2026-11-13): todo par texto/fundo tem 4,5:1 ou mais nos 4 modos. O menor é o placeholder no campo (4,7:1 no claro).
+- **Foil** (`--foil`): degradê de carta rara só nos destaques (veredito, treino do dia, passo feito, cartão do time).
+- **Um botão principal por bloco,** no acento. Os outros usam `--f-bloco-2`.
+- **Cor nunca sozinha:** vitória e derrota têm V/D; certo e errado têm rótulo ("Melhor linha", "Sua linha").
 
 ## 3. Tipografia
-- Fonte do sistema, uma família só. Nenhum arquivo de fonte.
-- Escala do iPhone em `rem`: título grande 34, título de bloco 22, subtítulo 20, corpo 17, apoio 15, nota 13, legenda 12, mínimo 11.
-- Pesos: regular, medium, semibold e bold. Números tabulares.
+Fonte do sistema. Títulos e rótulos em itálico pesado (900) e caixa alta; corpo em peso normal, 15 a 17 px; números tabulares. Rótulos de seção: 12 px, 800, caixa alta, espaçados, na cor do acento (`.sobre-tr`).
 
-## 4. Espaço, forma e camadas
-- Espaços múltiplos de 4. Margem lateral de 16, 24 e 40 px conforme a largura.
-- Raios concêntricos: bloco 20 → interno 12 (20 − 8); controle 10; botões e barra de abas em cápsula; a carta usa 5%/3,6%.
-- Alvos de toque de 44 px (36 nos controles compactos do topo).
-- Sombra só na barra de abas flutuante. Vidro só nela, e opaco com "Reduzir transparência" ou "Aumentar contraste".
-- Sem degradês de cor, sem emoji, sem rótulos em monospace. As texturas (pontilhado, listras do verso) são padrões repetidos, não degradês.
+## 4. Forma e componentes
+- **Cantos cortados** (clip-path) em blocos, botões e abas, no lugar de cantos arredondados. A carta mantém a proporção real (63×88).
+- **Topo:** marca em itálico, abas cortadas (a atual no acento), sequência, XP, botão do time (mascote) e idioma. No celular as abas ficam numa barra no rodapé. No treino o topo some e o treino tem o seu.
+- **Fala do líder** (`.tr-fala`): rosto recortado e balão com o nome. Aparece no topo de cada tela.
+- **Treino:** mesa como a do TCG Live (oponente em cima, Estádio no meio, você embaixo, mão em leque), prizes e pilhas nas laterais, "Também em jogo" para Energias e Ferramentas (o log não diz onde estão presas). Tamanho ajustável de 100% a 160%. Descarte abre tocando na pilha. Mouse sobre a carta amplia; o "i" abre a carta grande com "O professor explica" (resumo de `cartas/<nome>.md`). Na resposta, veredito em foil com o mascote, a melhor linha, o porquê e os ramos das buscas com a chance de cada um.
+- **Trilha:** cada lição é uma fileira de cartas (ler a lição, depois os treinos); feito em foil com visto, o próximo passo aceso.
+- **Lição:** regra grande com a exceção separada, depois "Onde", "Feito" × "Alternativa" lado a lado, "Por quê" e o resto do relatório.
+- **Início:** treino do dia em foil com cartas da mão, partidas com a carta do oponente e os prizes em pontos, placar da semana (seu XP desta semana contra o da semana passada), placar, registro do log e padrões.
+- **Boas-vindas:** os dois times lado a lado (VS) e um exemplo de como cada líder comenta.
+- **Relatório:** veredito, lições com "Treinar" e "Ler", perguntas e exercício abertos, o resto recolhido.
 
-## 5. Componentes
-- **Abas** (Início, Trilha, Treino, Relatório): cápsula de vidro no rodapé do celular; dentro da barra de topo a partir de 860 px. São links (`#inicio`…), então o endereço guarda a tela.
-- **Blocos** (`.grupo`): sem borda nem sombra; separados da tela pelo tom.
-- **Listas** (`.linhas`): separador fino, valor alinhado à direita.
-- **Mesa do treino** (`.mesa`, `.carta`): dois lados, cartas na proporção real.
-- **Treino em modo aula:** no topo, sair (×) e a barra de progresso; o professor fala o contexto e "Sua vez"; a mesa fica à esquerda e a ação à direita (tela larga). No celular as abas somem e a ação vira uma barra fixa embaixo, que fica verde ou vermelha com o veredito. "Dica" mostra a regra da lição.
-- **Botões de jogo** (`.btn.jogo`): só em treino, trilha e lição. Cantos de 14 px e uma borda embaixo que some ao apertar. No resto do site valem os botões em cápsula.
-- **Trilha:** uma faixa colorida por lição e, abaixo, o caminho de nós em zigue-zague: ler a lição, depois os treinos (dourado quando feito; tracejado quando a lição ainda não tem treino).
-- **Página de lição** (`#licao-N`): a regra no balão do professor e um cartão por tópico do relatório, com cor por papel: Feito (vermelho), Alternativa (verde), Por quê (acento).
-- **Treino por cartas:** as cartas da mão são botões; cada toque põe a carta na "Sua linha", numerada, e tocar nela devolve à mão. O servidor reconhece a linha pela sequência (ver `jogadas` na skill `analisar`). Linha que o conselho não analisou não recebe veredito.
-- **Alternativas (múltipla escolha):** para decisões que não são cartas da mão. Rádios nativos dentro de rótulos grandes; depois da resposta, a melhor linha fica verde e a escolhida errada, vermelha, cada uma com o porquê.
-- **Estados vazios:** explicam e dizem o próximo passo ("rode /analisar").
+## 5. Voz
+Claro, direto, de treinador. Botões começam com verbo. Títulos curtos. Interface em português e inglês; nomes de carta sempre em inglês; lições e treinos do conselho só em português por enquanto.
 
-## 6. Voz
-- Claro, direto, de treinador. Botões começam com verbo ("Registrar partida", "Conferir").
-- Só a primeira letra maiúscula. Erros perto do problema, dizendo como resolver.
-- Interface em português e inglês (botão no topo). Nomes de carta sempre em inglês. As lições e os treinos do conselho são só em português por enquanto, e a interface em inglês avisa isso.
+## 6. Movimento
+Só o necessário: brilho lento do foil, carta que sobe ao passar o mouse, passo da trilha que sobe. Com "Reduzir movimento", tudo para.
 
-## 7. Movimento
-Só o necessário: o botão encolhe ao toque, o retorno do treino sobe 8 px em 220 ms. Só `transform` e `opacity`. Com "Reduzir movimento", tudo é instantâneo.
+## 7. Acessibilidade (critério de pronto)
+- Teclado com foco visível no acento; o título recebe o foco ao trocar de tela; regiões `status`/`alert` no treino e no registro.
+- Cartas jogáveis são botões com rótulo ("Jogar Pokégear 3.0"); cartas decorativas ficam fora do leitor de tela.
+- Sem estouro horizontal de 320 a 1440 px (conferido no navegador em 2026-11-19, tela por tela).
+- Pendente: zoom de 200%, leitor de tela de ponta a ponta e contraste por script nos dois temas.
 
-## 8. Acessibilidade (critério de pronto)
-- Navegação por teclado com foco visível; link "Pular para o conteúdo"; o título recebe o foco ao trocar de tela.
-- Regiões `status`/`alert` para o registro e o retorno do treino.
-- Sem estouro horizontal de 320 a 1280 px (medido com o playwright-cli).
-
-## 9. Verificação (2026-11-13)
-- [x] Auditoria `web-design-guidelines`: achados corrigidos (foco atrás da barra de abas, transições só em `transform`/`opacity`, hierarquia de títulos, espaço que não quebra em "20 XP", `translate="no"` em nomes de carta).
-- [x] Capturas em claro e escuro, celular e desktop; fluxo de treino e de registro exercitados no navegador.
-- [x] Contraste por script (seção 2).
-- [ ] Zoom de 200% e leitor de tela: não testados.
-- [ ] Inspetor da skill `design-taste-frontend`: não rodado. Ele mede páginas de marketing (exige fotos e 8 animações) e não se aplica a este app.
-
-## 10. Desvios conscientes
-- **Títulos e botões em caixa de frase**, não em Title Case (regra das Web Interface Guidelines): português e HIG pedem caixa de frase.
-- **Índigo como acento**, que a skill de gosto evita por ser padrão de IA: foi escolha do dono.
-- **Separadores finos nas listas:** padrão do iOS.
-- **Ícones próprios em traço:** SF Symbols não pode ser usado na web.
+## 8. Desvios conscientes
+- **Só tema escuro:** decisão do redesenho; o site não segue o claro do aparelho.
+- **Caixa alta e itálico nos títulos:** personalidade de jogo de cartas, contra a caixa de frase da HIG.
+- **Imagens das cartas** vêm de um CDN público na primeira vez e ficam em `dados/cartas/` (fora do Git). A página só fala com o próprio servidor (CSP `'self'`).

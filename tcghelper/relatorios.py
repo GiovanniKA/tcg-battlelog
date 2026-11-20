@@ -11,6 +11,17 @@ seções, as lições e os treinos. Os treinos vêm de um bloco JSON na seção 
 todas as alternativas têm "jogadas", o site deixa o jogador montar a linha tocando nas cartas, em vez de
 mostrar as alternativas.
 
+"buscas" (opcional, no treino) descreve cartas que olham o topo do deck, como o Pokégear 3.0:
+
+    "buscas": [{"carta": "Pokégear 3.0", "olha": 7, "pega": "apoiador", "ramos": [
+        {"se": "A Hilda está nas 7 cartas", "carta": "Hilda", "melhor": "Hilda → Growing Grass…"},
+        {"se": "A Hilda não está", "melhor": "Petrel → Hilda"}]}]
+
+Quando o jogador põe a carta na linha, o site sorteia as cartas vistas entre as que ele não conhecia
+(simulação, não a partida real). Depois da resposta, mostra cada ramo com a chance (calculada pelo
+servidor) e a melhor jogada nele. O ramo sem "carta" é o "nenhuma das anteriores". "pega" (opcional) é o tipo de carta que a busca deixa
+pôr na mão (o Pokégear só pega Apoiador), como em regras.tipo_da_carta.
+
 O arquivo é escrito por agentes, então o bloco é validado como entrada não confiável (tipos e limites).
 """
 
@@ -24,17 +35,23 @@ PASTA_PADRAO = RAIZ / "relatorios"
 NOME_RELATORIO = re.compile(r"^\d{4}-\d{2}-\d{2}-.+\.md$")
 BLOCO_JSON = re.compile(r"```json\s*\n(.*?)\n```", re.S)
 MAX_TREINOS, MAX_TEXTO = 30, 1500
+TIPOS_DE_CARTA = {"pokemon", "apoiador", "item", "ferramenta", "estadio", "energia"}  # os de regras.tipo_da_carta
 
 
-def mais_recente(pasta=PASTA_PADRAO):
-    """Caminho do relatório mais novo, ou None. Dossiês, rascunhos e padroes.md não são relatórios."""
+def todos(pasta=PASTA_PADRAO):
+    """Caminhos dos relatórios, do mais velho ao mais novo. Dossiês, rascunhos e padroes.md não são relatórios."""
     pasta = Path(pasta)
     if not pasta.is_dir():
-        return None
+        return []
     candidatos = [f for f in pasta.iterdir()
                   if NOME_RELATORIO.match(f.name) and not f.name.endswith("-rascunho.md")]
     # A data vem do nome; no mesmo dia, vale o arquivo gravado por último.
-    return max(candidatos, key=lambda f: (f.name[:10], f.stat().st_mtime), default=None)
+    return sorted(candidatos, key=lambda f: (f.name[:10], f.stat().st_mtime))
+
+
+def mais_recente(pasta=PASTA_PADRAO):
+    """Caminho do relatório mais novo, ou None."""
+    return (todos(pasta) or [None])[-1]
 
 
 def _partes(texto, marcador):
@@ -89,6 +106,33 @@ def _jogadas(valor):
     return valor
 
 
+def _buscas(valor):
+    """Valida "buscas": de 1 a 3 cartas de busca, cada uma com de 2 a 4 ramos (ver o topo do módulo)."""
+    erro = ValueError('treino: "buscas" é uma lista de {"carta", "olha", "ramos": [{"se", "melhor", "carta"?}]}.')
+    if not isinstance(valor, list) or not 1 <= len(valor) <= 3:
+        raise erro
+    buscas = []
+    for b in valor:
+        if not isinstance(b, dict) or not isinstance(b.get("ramos"), list) or not 2 <= len(b["ramos"]) <= 4:
+            raise erro
+        olha = b.get("olha")
+        if not isinstance(olha, int) or isinstance(olha, bool) or not 1 <= olha <= 20:
+            raise erro
+        ramos = []
+        for r in b["ramos"]:
+            if not isinstance(r, dict) or ("carta" in r and not (isinstance(r["carta"], str) and 0 < len(r["carta"]) <= 80)):
+                raise erro
+            ramos.append({"se": _texto(r.get("se"), "se do ramo"), "melhor": _texto(r.get("melhor"), "melhor do ramo"),
+                          "carta": r.get("carta")})
+        if sum(r["carta"] is None for r in ramos) != 1:
+            raise ValueError('treino: cada busca tem exatamente um ramo sem "carta" (o "nenhuma das anteriores").')
+        pega = b.get("pega")
+        if pega is not None and pega not in TIPOS_DE_CARTA:
+            raise ValueError(f'treino: "pega" é um destes tipos: {", ".join(sorted(TIPOS_DE_CARTA))}.')
+        buscas.append({"carta": _texto(b.get("carta"), "carta da busca"), "olha": olha, "pega": pega, "ramos": ramos})
+    return buscas
+
+
 def _validar_treinos(corpo):
     m = BLOCO_JSON.search(corpo)
     if not m:
@@ -116,6 +160,7 @@ def _validar_treinos(corpo):
             "alternativas": [{"texto": _texto(a.get("texto"), "texto da alternativa"), "certo": a["certo"],
                               "explicacao": _texto(a.get("explicacao"), "explicacao"),
                               "jogadas": _jogadas(a["jogadas"]) if "jogadas" in a else None} for a in alts],
+            "buscas": _buscas(t["buscas"]) if "buscas" in t else [],
         })
         # Só é treino por cartas se todas as alternativas tiverem sequências; misturado, vale a múltipla escolha.
         treinos[-1]["por_cartas"] = all(a["jogadas"] for a in treinos[-1]["alternativas"])
