@@ -78,4 +78,8 @@ Os relatórios ficam em `relatorios/`.
 python3 -m unittest
 ```
 
-Cada log real novo vira amostra em `amostras/logs/` e ganha um teste em `tests/`. Convenções do projeto: [CLAUDE.md](CLAUDE.md).
+Cada log real novo vira amostra em `amostras/logs/` e ganha um teste em `tests/`.
+
+Feito com o [Claude Code](https://claude.com/claude-code): as decisões de produto e as regras são minhas, e o código foi escrito com a IA.
+
+Projeto de fã, sem vínculo com The Pokémon Company. Os apelidos dos adversários foram trocados.
