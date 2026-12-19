@@ -1,0 +1,2 @@
+# Os agentes e a skill em .claude fazem parte do produto (o conselho de análise), descritos em docs/conselho.md.
+ignorar = [".claude/*"]
