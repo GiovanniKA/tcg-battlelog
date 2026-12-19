@@ -1,4 +1,4 @@
-# TCG Helper
+# tcg-battlelog
 
 Companheiro de partidas para o **Pokémon TCG Live**. Ele lê o Battle Log que o jogo exporta e faz quatro coisas:
 - registra cada partida e liga ela ao deck que você estava usando;
