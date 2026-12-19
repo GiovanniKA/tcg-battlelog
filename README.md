@@ -8,7 +8,7 @@ Companheiro de partidas para o **Pokémon TCG Live**. Ele lê o Battle Log que o
 
 Visão e decisões: [PROJETO.md](PROJETO.md) · Próximos passos: [PROXIMOS-PASSOS.md](PROXIMOS-PASSOS.md) · Conselho: [docs/conselho.md](docs/conselho.md) · Formato do log: [docs/fase-0-investigacao.md](docs/fase-0-investigacao.md)
 
-Requer só Python 3.10+, sem dependências externas.
+Requer só Python 3.10+, sem dependências externas. O leitor do Battle Log também existe como pacote independente: [battlelog-parser](https://github.com/GiovanniKA/battlelog-parser).
 
 ## Instalação
 
@@ -79,6 +79,10 @@ python3 -m unittest
 ```
 
 Cada log real novo vira amostra em `amostras/logs/` e ganha um teste em `tests/`.
+
+## Licença
+
+MIT, veja [LICENSE](LICENSE). A licença cobre o código. Marcas, nomes e imagens de cartas pertencem aos seus donos.
 
 Feito com o [Claude Code](https://claude.com/claude-code): as decisões de produto e as regras são minhas, e o código foi escrito com a IA.
 
