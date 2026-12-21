@@ -6,7 +6,7 @@ Data: 2026-11-11.
 
 | Ferramenta | Como captura | Ao vivo? | Observação |
 |---|---|---|---|
-| [PTCGL Prize Tracker](https://inevitable2002.itch.io/ptcgl-prize-tracker) | Mod injetado no cliente (Windows) | Sim, só prizes ao buscar o deck | Quebrou na atualização de nov/2025 e precisou de correção. Viola os termos (mods). |
+| PTCGL Prize Tracker | Mod injetado no cliente (Windows) | Sim, só prizes ao buscar o deck | Quebrou na atualização de nov/2025 e precisou de correção. Viola os termos (mods). |
 | DeckProf | Colar o Battle Log depois da partida | Não | Mesmo modelo do nosso registro. |
 | VS Log, PokeDuel (iPhone) | Digitação manual | Não | Só resultado. |
 | [pokedata.ovh](https://pokedata.ovh) | Lista do deck | Não | Simula mãos iniciais e prizes (probabilidade). |
